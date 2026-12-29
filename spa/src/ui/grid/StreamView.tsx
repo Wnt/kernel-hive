@@ -25,6 +25,7 @@ import { useDeviceScreenReady } from '../device/deviceScreenGate';
 import { deviceDrawingFor, deviceHardwareFor } from '../device/deviceRegistry';
 import { DebugOverlay } from './StreamView/DebugOverlay';
 import { StageMenu } from './StreamView/StageMenu';
+import { PictureRoom } from './StreamView/PictureRoom';
 import { StatusOverlays } from './StreamView/StatusOverlays';
 import { useStreamSession } from './StreamView/useStreamSession';
 import { useStreamInput } from './StreamView/useStreamInput';
@@ -404,6 +405,7 @@ export default function StreamView({
   });
 
   // ---- picture style: pixelation + pinch-zoom + present-aspect (videoStyle.ts)
+  const shape = device ? (device.views ? null : device.viewBox) : present ?? control?.getResolution() ?? null;
   const videoStyle = videoStyleFor({ nativeWidth: control?.getResolution()?.w ?? 0, zoom, present, pointerless });
 
   // ---- STREAMHOST codec / ABR overlay rows (Section 4) ---------------------
@@ -472,9 +474,7 @@ export default function StreamView({
 
       <div className="sv-main">
       <div ref={stageRef} className="sv-stage" style={S.stage}>
-        {/* The exhibit's only chrome: a hamburger in the stage's top-left and
-            every control behind it. In fullscreen it auto-hides with the rest
-            of the chrome and comes back on the top-edge reveal / ⌘-Ctrl+N. */}
+        {/* In fullscreen it auto-hides and comes back on the top-edge reveal / ⌘-Ctrl+N. */}
         {menuVisible && (
           <StageMenu
             osId={os.osId}
@@ -505,9 +505,10 @@ export default function StreamView({
           <PosterCard os={os} displayName={displayName}
             note="This browser cannot show the live picture. Try Chrome, or a browser on a computer." />
         ) : streamable ? (
-          device ? (
-            <DeviceStage drawing={device} handle={control} hardware={deviceHardware}>{picture}</DeviceStage>
-          ) : picture
+          <PictureRoom aspect={shape && !fs && !docked ? shape.w / shape.h : null} badges={touchChrome && !device}
+            scrolls={!!device && device.viewBox.w >= device.viewBox.h}>
+            {device ? <DeviceStage drawing={device} handle={control} hardware={deviceHardware}>{picture}</DeviceStage> : picture}
+          </PictureRoom>
         ) : transport === 'showcase' ? (
           <PosterCard os={os} displayName={displayName}
             note="This machine can only be looked at and read about." />

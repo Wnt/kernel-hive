@@ -242,7 +242,7 @@ export function useTouchGestures({
           trackpad().setBounds(res);
           // Re-read the picture's scale per contact: the exhibit can change
           // resolution and the stage can be resized or rotated under us.
-          trackpad().setTrack(track ? track() : guestPerCssPx(stageRef.current, res, presentAspect));
+          trackpad().setTrack(track ? track() : guestPerCssPx(stageRef.current?.querySelector<HTMLElement>('.sv-picture') ?? stageRef.current, res, presentAspect));
           // Re-read the live pinch-zoom scale per contact: zoomed in, the same
           // finger travel must cover the same distance ON GLASS, so the cursor
           // gets finer the further the visitor magnifies.
