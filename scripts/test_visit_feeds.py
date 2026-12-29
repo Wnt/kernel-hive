@@ -17,6 +17,7 @@ EXCHANGE = {
         {"name": "magiccap-out", "station": "magiccap"},
         {"name": "win95", "station": "win95"},
         {"name": "datarover", "station": "datarover", "kind": "sound"},
+        {"name": "nokia9300", "station": "nokia9300", "kind": "pages"},
     ]
 }
 
@@ -40,6 +41,9 @@ class LabEventsTest(unittest.TestCase):
             {"kind": "modem", "line": "datarover", "what": "dialled", "number": "5550150"},
             {"kind": "call", "line": "datarover", "to": "408 555 0150"},
             {"kind": "modem", "line": "datarover", "what": "fax delivered", "number": "5550150"},
+            {"kind": "modem", "line": "nokia9300", "what": "dialled", "number": "5550184"},
+            {"kind": "handed-over", "line": "nokia9300", "to": "408 555 0184", "dialled": "5550184"},
+            {"kind": "modem", "line": "nokia9300", "what": "fax delivered", "number": "5550184"},
             {"kind": "printer-dialled", "dialled": "5550195", "rings": "win95"},
             {"kind": "modem", "line": "win95", "what": "tx frames", "frames": ["ff138c"]},
         ):
@@ -51,6 +55,8 @@ class LabEventsTest(unittest.TestCase):
                 ("magiccap", "faxed", 1),
                 ("datarover", "fax", 1),
                 ("datarover", "faxed", 1),
+                ("nokia9300", "fax", 1),
+                ("nokia9300", "faxed", 1),
                 ("hpm477", "fax", 1),
                 ("hpm477", "faxed", 1),
             ],

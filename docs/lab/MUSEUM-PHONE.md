@@ -77,6 +77,11 @@ bytes of a page are the sender's own.
   busy or stopped machine is called every 50 s for a quarter of an hour, and then the log says `FAX DROPPED`.
   They wait in `/var/lib/kh-phone/outgoing`. The printer says "sent" before the machine rings; a page takes about two
   minutes in all instead of one and a half. A fax to the DataRover goes the same way and then over its line of sound.
+- **Between two lines that keep faxes there is no call.** The printer's memory, its outgoing faxes, the DataRover
+  and the Nokia each take a fax whole. When one of them has a fax for another, the pages change hands at once
+  (`FarEnd.hand_to`, `handed-over` in the log). A call there took the page's whole time once more: 46 s of the three
+  minutes from the printer to the DataRover (2026-12-29). `fax delivered` on such a line means that the other
+  line has it; the machine has it when its own call ends.
 - **XOFF is a pause, five seconds at most**, and never page data.
 - **The phone wakes a paused station, and nothing disturbs a call.** While a call is up, and
   90 s after, the exchange holds the wake lease of the machines in it, the printer's too. So none

@@ -51,8 +51,8 @@ class Phone:
 
     def __init__(self, exchange: dict):
         self._station = {m["name"]: m["station"] for m in exchange.get("modems", [])}
-        #: They ring the exchange once and are passed on in as many calls as it takes.
-        self._sound = {m["name"] for m in exchange.get("modems", []) if m.get("kind") == "sound"}
+        #: They ring the exchange once and are passed on in as many calls as it takes, or in none.
+        self._kept = {m["name"] for m in exchange.get("modems", []) if m.get("kind") in ("sound", "pages")}
         self._from_printer: set = set()
 
     def read(self, line: str) -> list[tuple[str, str, int]]:
@@ -71,7 +71,7 @@ class Phone:
             return []
         if kind == "call-end":
             self._from_printer.discard(name)
-        elif name in self._sound:
+        elif name in self._kept:
             if what == "dialled":
                 return [(station, "fax", 1)]
             if what == "fax delivered":

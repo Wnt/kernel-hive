@@ -189,6 +189,15 @@ class FarEnd:
         """A fax came in."""
         raise NotImplementedError
 
+    def hand_to(self, other: FarEnd) -> None:
+        """The number we dial is another line that keeps faxes: it gets the pages at once. A call
+        between two ends of our own would only take the time of the page once more. What the last
+        machine cannot do, the Sender that calls it puts right."""
+        fax, self.call = self.outbox[0], None
+        other._note("fax kept for the machine", pages=len(fax.pages))
+        other._keep(Fax(list(fax.pages), fax.sender))
+        self._delivered(self.outbox.pop(0))
+
     def _delivered(self, fax: Fax) -> None:
         self._note("fax delivered", number=fax.number)
 
