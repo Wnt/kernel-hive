@@ -25,4 +25,6 @@ Apple announced the first A/UX in February 1988. The cheapest computer that came
 
 In the same year Apple sued Microsoft and Hewlett-Packard over programs that looked like the Macintosh. Richard Stallman, whose Free Software Foundation gave its programs away, called for a boycott of Apple with two other programmers. The foundation declared that Apple's computers would get no support from it while the company tried to establish that kind of monopoly, and Emacs, its text editor, came with a file named APPLE that set out the reasons. That September somebody asked in an online discussion whether the next A/UX would include Emacs and, if it did, whether Apple would leave the file in.
 
+The tower here is the Workgroup Server 95 from 1993, the big server Apple sold with A/UX. The computer you're using is an imitation of a smaller Macintosh from the same year, the Quadra 800, which has the same kind of processor.
+
 The boycott lasted until 1995, which was also the year of the last A/UX.
