@@ -26,7 +26,7 @@ itself. With `set kmem_flags=0xf` in `/etc/system` the old driver panics at the 
 corrected one went through three starts and a login. Any station with an older build of the driver has the fault in its checkpoint.
 
 **Sound:** QEMU's AC97 on Solaris' `audio810`, after `update_drv -a -i '"pci8086,2415"' audio810`. The driver takes 100 interrupts a second while it plays.
-`audioplay` does not return at the end of the file: it waits in `AUDIO_DRAIN`. Ctrl-C ends it. What a browser hears was not measured here.
+`audioplay` does not return at the end of the file: it waits in `AUDIO_DRAIN`. Ctrl-C ends it. In a browser on another machine the sound starts 0.3 s after Enter (the signal was measured, nobody listened).
 
 ## Disk
 
@@ -84,4 +84,6 @@ On the retronet at `10.99.0.6`, fixed, without a default route: Mozilla opens th
 | memory (RSS) | 650 MB after a restore |
 
 With one viewer on the live station at 1920x1200, windows dragged and Java 2D Demo running, 11 samples of 5 s: the emulator took 7 to 91 % of one core and the
-stream daemon 5 to 69 %, at most 160 % together. A frame was encoded in about 5 ms, and the stream ran at 43 to 50 frames a second while the picture moved.
+stream daemon 5 to 69 %, at most 160 % together. A second measurement during steady dragging gave 119 % and 90 %, about two cores for moments. A frame was encoded in about 5 ms, and the stream ran at 43 to 50 frames a second while the picture moved.
+In a browser on another machine: about 34 frames a second while a Mozilla window was dragged, with one pause of 0.6 s, and about 46 in Java 2D Demo. The pointer was
+within 2 pixels at three points; capitals, special characters, double click, drag and the right button work.
