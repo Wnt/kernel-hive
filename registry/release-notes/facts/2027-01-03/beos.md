@@ -11,4 +11,7 @@ BeOS takes 4 to 5 % of a processor core instead of 30 %.
 The sound had a simple cause: QEMU's AC97 card held its interrupt line up when the guest left one status bit alone, and
 BeOS drowned in interrupts at its first note. Eight lines in QEMU mend it.
 
+The pointer now moves with the hand. Until now it stood still and jumped when the hand stopped, and a window dragged by its
+tab did the same.
+
 Links: https://kernelhive.madekivi.fi/os/beos

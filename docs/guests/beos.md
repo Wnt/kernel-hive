@@ -99,7 +99,7 @@ station's device set uses.
 
 ### KVM: MSR 0, and a disk that must come up on DMA
 
-The station runs on KVM since 2026-12-29 (`/opt/qemu-museum-11`). Two things had kept it on TCG:
+The station runs on KVM since 2026-12-29 (`/opt/qemu-museum-12`). Two things had kept it on TCG:
 
 - **R5 writes MSR 0** (a machine check register of the Pentium) in its idle thread. KVM answers with a real
   `#GP`, trap `0d`, and R5 stops. TCG ignores the write, and so does `-accel kvm,lenient-msrs=on`.
@@ -171,7 +171,7 @@ qemu-system-x86_64 -accel kvm,lenient-msrs=on -M pc-i440fx-11.0 -cpu pentium3 \
   Full derivation, the disproof of both adapter routes, and the framebuffer
   proof: [`docs/lab/BEOS-ABSOLUTE-POINTER.md`](../lab/BEOS-ABSOLUTE-POINTER.md).
 - **Sound: AC97 on R5's own `i801` driver**, since 2026-12-29 (the driver says "This Codec is not tested, hope it works!"
-  on COM1). It needs `/opt/qemu-museum-11`. Before, R5 hung in its first sound, on TCG and KVM alike: the driver
+  on COM1). It needs `/opt/qemu-museum-12`. Before, R5 hung in its first sound, on TCG and KVM alike: the driver
   runs with the "last buffer" interrupt disabled and never clears that status bit, and QEMU's card then
   held the interrupt line up for good. The guest did nothing but serve the interrupt. ES1370 stalled too and was not tried again.
   To hear it: `/boot/beos/apps/MediaPlayer /boot/beos/etc/sounds/BeStartup.wav`, in a telnet session that
