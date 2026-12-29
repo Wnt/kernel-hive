@@ -174,7 +174,7 @@
         "forkCommit": "c042a7d59e777332f740e009fe7e6d532c57ccbd",
         "patches": [],
         "configure": "scripts/provision/build-museum-qemu.sh",
-        "binarySha256": "abae94a0b0371e2f49d15e545994b2f82ed65d6bd2953ae93087dfcd8663911b",
+        "binarySha256": "0d8a601ce525fc8cfeb2c9b06f6037962c8e744388a4af3edcea2b540cece7b1",
         "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
       }
     }
