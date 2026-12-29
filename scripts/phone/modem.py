@@ -114,9 +114,11 @@ def museum_modem(base, find_hdlc=lambda data: None):
             if self._page is not None or self.mode != "data-tx" or tx["kind"] != "ftm" or tx.get("whole"):
                 return
             if Page.ready(tx, time.monotonic() - tx.setdefault("since", time.monotonic())):
+                if not any(tx["data"]):  # a test signal
+                    return
                 if self.is_hdlc(bytes(tx["data"])):
                     tx["whole"] = True
-                elif any(tx["data"]):
+                else:
                     self._begin_page(tx)
 
         def _begin_page(self, tx):

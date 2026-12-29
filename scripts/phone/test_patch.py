@@ -151,6 +151,11 @@ class BigPage(unittest.TestCase):
         got = [part.strip(b"\x00") for part in bytes(self.b.got).split(b"\x00\x01")]
         self.assertEqual([part for part in got if part], lines)
 
+    def test_slow_error_correction_is_not_taken_for_a_page(self):
+        with unittest.mock.patch("time.monotonic", lambda: self.t / exchange.NS):
+            self.run_for(3, bytearray(b"\x7e" * 60 + b"\x55" * 5000), 500)  # too little yet to find a frame in
+        self.assertIsNone(self.a._page)
+
     def test_a_test_signal_and_hdlc_frames_are_taken_whole(self):
         self.a._tx_data(bytes(2701))
         self.assertIsNone(self.a._page)

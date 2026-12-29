@@ -17,7 +17,7 @@ NS = 1_000_000_000
 PIECE_S = 2.5  # the longest piece, and as much waits here before the machine is stopped
 SHORT_S = 1.0  # no shorter piece while there is time
 WAIT_S = 1.2  # after so long the carrier starts with less: efax listens for it for 3 s
-LEAST_S = 0.4  # but with this much, which shows if it is a page or HDLC frames
+LEAST_S = 0.4  # but with this much, and only if a line's end is in the first bytes
 LATE_NS = 700_000_000  # the line runs dry: whatever there is goes out now
 
 
@@ -42,7 +42,9 @@ class Page:
     def ready(tx: dict, waited: float = 0.0) -> bool:
         """Enough of it is here to begin. A white page comes slowly from a slow machine (the Power
         Mac G5 gives 900 bytes a second); it is filled up with zeros on the way."""
-        return len(tx["data"]) >= (LEAST_S if waited >= WAIT_S else PIECE_S) * rate_of(tx["mod"])
+        # Error correction begins with flags: whether that is a page takes more bytes to tell.
+        early = waited >= WAIT_S and 0 in tx["data"][:32]
+        return len(tx["data"]) >= (LEAST_S if early else PIECE_S) * rate_of(tx["mod"])
 
     def full(self) -> bool:
         return not self.ended and len(self.data) >= PIECE_S * self.rate
