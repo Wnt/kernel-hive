@@ -308,6 +308,24 @@
       "udp_port": 54116,
       "notes": "exec: labctl exec atarist \"<cmd>\" (ssh root@:5816, key bridge_key)"
     },
+    "ataritt": {
+      "dir": "/data/vms/streamhost/stations/ataritt",
+      "qmp": "/data/vms/streamhost/stations/ataritt/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": 7788,
+      "exec_host": "10.99.0.48",
+      "exec_kind": "sh_tcp",
+      "exec_user": "root",
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "fb",
+      "udp_port": 54156,
+      "notes": "Root shell through the exec channel, sh_tcp at 10.99.0.48:7788. Pointer: x11warp. Reset = loadvm golden."
+    },
     "aux": {
       "dir": "/data/vms/streamhost/stations/aux",
       "qmp": "/data/vms/streamhost/stations/aux/qmp.sock",
@@ -343,6 +361,24 @@
       "console": "x11",
       "udp_port": 54129,
       "notes": "HOST-NATIVE (de-bridged 2026-08-12): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/bbcmicro/sta."
+    },
+    "bebox": {
+      "dir": "/data/vms/streamhost/stations/bebox",
+      "qmp": "/data/vms/streamhost/stations/bebox/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_host": null,
+      "exec_kind": "none",
+      "exec_user": null,
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "fb",
+      "udp_port": 54158,
+      "notes": "Root shell on the first serial line, serial.sock: one user at a time. Pointer absolute through kh-ptr on ptr.sock (artistptr/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
     },
     "beos": {
       "dir": "/data/vms/streamhost/stations/beos",
@@ -722,6 +758,24 @@
       "udp_port": 54130,
       "notes": "HOST-NATIVE (de-bridged 2026-08-12): MAME runs on the host, no QEMU/QMP, no guest OS, no exec channel. Frames drawshm->shm, keys ctlsock keymap, audio FIFO. Launcher stations/mame-native/x11-runtime.sh; reset=relaunch restores the golden savestate in /data/vms/streamhost/stations/dragon32/sta."
     },
+    "drsnx": {
+      "dir": "/data/vms/streamhost/stations/drsnx",
+      "qmp": "/data/vms/streamhost/stations/drsnx/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": 7788,
+      "exec_host": "10.99.0.47",
+      "exec_kind": "sh_tcp",
+      "exec_user": "root",
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "fb",
+      "udp_port": 54155,
+      "notes": "Root shell through the exec channel, sh_tcp at 10.99.0.47:7788. Pointer: x11warp. Reset = loadvm golden."
+    },
     "fmtowns": {
       "dir": "/data/vms/streamhost/stations/fmtowns",
       "qmp": null,
@@ -901,6 +955,24 @@
       "console": "fb",
       "udp_port": 54099,
       "notes": "no exec channel: use 'labctl sh' (blind) or clone (solaris clone has ssh) for real exec"
+    },
+    "hp370": {
+      "dir": "/data/vms/streamhost/stations/hp370",
+      "qmp": "/data/vms/streamhost/stations/hp370/qmp.sock",
+      "pointer_mode": "rel",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": 7788,
+      "exec_host": "10.99.0.49",
+      "exec_kind": "sh_tcp",
+      "exec_user": "root",
+      "exec_key": null,
+      "exec_shell": null,
+      "exec_subshell": null,
+      "console": "fb",
+      "udp_port": 54157,
+      "notes": "Root shell through the exec channel, sh_tcp at 10.99.0.49:7788. Pointer: dbus-rel. Reset = loadvm golden."
     },
     "hpm477": {
       "dir": "/data/vms/streamhost/stations/hpm477",

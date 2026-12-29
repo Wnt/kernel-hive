@@ -1,0 +1,238 @@
+{
+  "schemaVersion": 1,
+  "id": "ataritt",
+  "era_year": 1990,
+  "stationDir": "ataritt",
+  "lifecycle": "production",
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 157,
+        "prelude": "",
+        "value": {
+          "key": "ataritt",
+          "script": "tiles/ataritt.sh",
+          "outputDir": "streamhost/assets/ataritt",
+          "class": "licensed",
+          "estimated": "~1m",
+          "automation": "supplied",
+          "produces": "ataritt-base.qcow2 (Atari System V with its desktop) and the TOS 3.06 ROM, hash verified; carried in by hand, with the checkpoint taken on the development Mac (docs/guests/ataritt.md)",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "actionMap": {
+      "key": "ataritt",
+      "value": {
+        "os": "Atari System V Release 4 (LEMU ataritt)",
+        "win": "qemu",
+        "mouse": {
+          "a": [
+            300,
+            300
+          ],
+          "b": [
+            980,
+            810
+          ]
+        },
+        "kbd": "none",
+        "kbd_reset": "Escape",
+        "kbd_note": "the xterm has a root shell; click it first",
+        "audio_trigger": null,
+        "validated": false,
+        "note": "1280x960, pointer x11warp (x11-warp-absolute). TCG station on /opt/qemu-museum-4."
+      }
+    },
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/ataritt",
+      "qmp": "/data/vms/streamhost/stations/ataritt/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": 7788,
+      "exec_host": "10.99.0.48",
+      "exec_kind": "sh_tcp",
+      "exec_user": "root",
+      "exec_key": null,
+      "console": "fb",
+      "udp_port": 54156,
+      "notes": "Root shell through the exec channel, sh_tcp at 10.99.0.48:7788. Pointer: x11warp. Reset = loadvm golden."
+    }
+  },
+  "render": {
+    "signalOrder": 157,
+    "stationsManifestOrder": 157,
+    "stationsManifestPrelude": "\n# ataritt (slot 156): Atari System V Release 4 (LEMU ataritt), TCG.\n",
+    "bringUpGroup": 0,
+    "bindingOrder": 164,
+    "bindingPrelude": "",
+    "goldenOrder": 157,
+    "actionMapOrder": 81
+  },
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54156,
+    "fps": 30,
+    "audio": false,
+    "touch": false,
+    "pointer": {
+      "transport": "abs",
+      "backend": "x11warp",
+      "method": "x11-warp-absolute",
+      "absolute": true,
+      "present": true,
+      "device": "guest X server (motion) + IKBD mouse (buttons)",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 156
+  },
+  "guestDoc": "docs/guests/ataritt.md",
+  "credentialsRef": "guest/ataritt",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "ataritt",
+      "SH_QMP": "/data/vms/streamhost/stations/ataritt/qmp.sock",
+      "SH_PORT": "54156",
+      "SH_FPS": "30",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_CURSOR_OFF_X": "0",
+      "SH_CURSOR_OFF_Y": "0",
+      "SH_AUDIO": "off",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/ataritt/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/ataritt/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10"
+    },
+    "bringUpOrder": 164,
+    "vmidLabel": 156,
+    "qemu": {
+      "mode": "verbatim",
+      "emitArgs": [
+        "--tile",
+        "ataritt",
+        "--vmid",
+        "156",
+        "--udp",
+        "54156",
+        "--pointer",
+        "abs",
+        "--input-backend",
+        "x11warp",
+        "--cursor-scale",
+        "1.0",
+        "--cursor-off-x",
+        "0",
+        "--cursor-off-y",
+        "0",
+        "--audio",
+        "off",
+        "--fps",
+        "30",
+        "--launcher-file",
+        "$T/ataritt/qemu-streamhost.sh",
+        "--env-append-file",
+        "$T/ataritt/station.env.fixture"
+      ],
+      "deviceSetId": "ataritt-lemu-ataritt",
+      "launcher": "streamhost/stations/ataritt/qemu-streamhost.sh",
+      "envFixture": "streamhost/stations/ataritt/station.env.fixture",
+      "binary": "/opt/qemu-museum-4/bin/qemu-system-m68k",
+      "machine": "ataritt",
+      "accel": "tcg",
+      "cpu": "m68030",
+      "memoryMB": 64,
+      "smp": 1,
+      "vga": "TT shifter",
+      "deviceSetSummary": [
+        "/opt/qemu-museum-4/bin/qemu-system-m68k",
+        "-M ataritt,riebl-addr=0x10000 -m 64 -bios $A/tos306us.img",
+        "-drive file=$D/disk.qcow2 (overlay on assets/ataritt/ataritt-base.qcow2),if=scsi,index=0",
+        "-netdev tap,id=rn0,ifname=atarittrn0 -net nic,model=atari-riebl,netdev=rn0",
+        "-display dbus,p2p=on -audio none",
+        "-serial unix:$D/serial.sock",
+        "-qmp unix:$D/qmp.sock -pidfile $D/qemu.pid"
+      ],
+      "launcherParity": {
+        "status": "byte-identical",
+        "reason": "the tracked verbatim launcher is the deployed launcher; the checkpoint was taken on the development Mac with the same device set and MAC"
+      },
+      "qemuBuild": {
+        "prefix": "/opt/qemu-museum-4",
+        "forkUrl": "github.com/Wnt/qemu",
+        "forkBranch": "museum",
+        "forkCommit": "66961f7e6311beb890a6b3aa51158e3b39ac1308",
+        "patches": [],
+        "configure": "scripts/provision/build-museum-qemu.sh",
+        "binarySha256": "8f96aacaf23cc1bb72b1fe2acbe7f3414ed09f514682b4e4268c9453181d88f4",
+        "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
+      }
+    }
+  },
+  "reset": {
+    "stationDir": "ataritt",
+    "pointer": "abs",
+    "touch": false,
+    "resetMode": "loadvm",
+    "snapshot": "golden",
+    "mouse": "Not yet tried from a browser.",
+    "keyboard": "Not yet tried from a browser.",
+    "fixture": "Motif in black and white at 1280x960: the WISh2 desktop, a terminal, a clock and a calculator"
+  },
+  "spa": {
+    "archetypeId": "beige-tower-crt",
+    "transport": "streamhost",
+    "accentColor": "#8a8f98",
+    "eraLabel": "1990 · Atari TT030 · Atari System V",
+    "pointerRel": false
+  },
+  "museum": {
+    "id": "ataritt",
+    "displayName": "Atari TT030",
+    "year": 1990,
+    "lineage": "UNIX System V Release 4 → Atari System V",
+    "arch": "Motorola 68030, 32-bit",
+    "ramMB": 64,
+    "era": "1990s",
+    "accent": "#8a8f98",
+    "eraSoftware": [
+      "Atari System V",
+      "OSF/Motif",
+      "WISh2 desktop",
+      "X Window System",
+      "GNU C"
+    ],
+    "periodBrowser": "none",
+    "iconicApps": [
+      "WISh2",
+      "xterm",
+      "xcalc",
+      "xclock"
+    ],
+    "blurb": "Atari made a Unix computer for scientists and engineers, and finished its Unix two years late. It is on the screen in sharp black and white.",
+    "notes": "You are root. Everything you do is undone by a reset, and nothing here reaches the real internet."
+  },
+  "emulator": {
+    "family": "QEMU",
+    "version": "11.1.93",
+    "source": "github.com/Wnt/qemu branch museum, in /opt/qemu-museum-4 (docs/lab/MUSEUM-QEMU.md)",
+    "driver": "ataritt"
+  },
+  "ui": "desktop",
+  "notes": [
+    "The disk is carried in by hand; docs/guests/ataritt.md has the origin of the media and the hashes."
+  ],
+  "listing": {
+    "state": "hidden",
+    "since": "2026-12-29",
+    "reason": "Dark launch at /os/ataritt, until the station has been tried by a person and has its place in the hall."
+  }
+}

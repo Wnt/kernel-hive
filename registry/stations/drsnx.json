@@ -1,0 +1,241 @@
+{
+  "schemaVersion": 1,
+  "id": "drsnx",
+  "era_year": 1993,
+  "stationDir": "drsnx",
+  "lifecycle": "production",
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 156,
+        "prelude": "",
+        "value": {
+          "key": "drsnx",
+          "script": "tiles/drsnx.sh",
+          "outputDir": "streamhost/assets/drsnx",
+          "class": "licensed",
+          "estimated": "~1m",
+          "automation": "supplied",
+          "produces": "drsnx-base.qcow2 (DRS/NX 7 with its desktop), hash verified; carried in by hand, with the checkpoint taken on the development Mac (docs/guests/drsnx.md)",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "actionMap": {
+      "key": "drsnx",
+      "value": {
+        "os": "ICL DRS/NX 7 (LEMU isapc, Pentium)",
+        "win": "qemu",
+        "mouse": {
+          "a": [
+            300,
+            300
+          ],
+          "b": [
+            724,
+            618
+          ]
+        },
+        "kbd": "none",
+        "kbd_reset": "Escape",
+        "kbd_note": "The UNIX Desktop has no terminal open; xtetris takes keys after Start",
+        "audio_trigger": null,
+        "validated": false,
+        "note": "1024x768, pointer x11warp (x11-warp-absolute). TCG station on /opt/qemu-museum-4."
+      }
+    },
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/drsnx",
+      "qmp": "/data/vms/streamhost/stations/drsnx/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": 7788,
+      "exec_host": "10.99.0.47",
+      "exec_kind": "sh_tcp",
+      "exec_user": "root",
+      "exec_key": null,
+      "console": "fb",
+      "udp_port": 54155,
+      "notes": "Root shell through the exec channel, sh_tcp at 10.99.0.47:7788. Pointer: x11warp. Reset = loadvm golden."
+    }
+  },
+  "render": {
+    "signalOrder": 156,
+    "stationsManifestOrder": 156,
+    "stationsManifestPrelude": "\n# drsnx (slot 155): ICL DRS/NX 7 (LEMU isapc, Pentium), TCG.\n",
+    "bringUpGroup": 0,
+    "bindingOrder": 163,
+    "bindingPrelude": "",
+    "goldenOrder": 156,
+    "actionMapOrder": 80
+  },
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54155,
+    "fps": 30,
+    "audio": false,
+    "touch": false,
+    "pointer": {
+      "transport": "abs",
+      "backend": "x11warp",
+      "method": "x11-warp-absolute",
+      "absolute": true,
+      "present": true,
+      "device": "guest X server (motion) + PS/2 mouse (buttons)",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 155
+  },
+  "guestDoc": "docs/guests/drsnx.md",
+  "credentialsRef": "guest/drsnx",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "drsnx",
+      "SH_QMP": "/data/vms/streamhost/stations/drsnx/qmp.sock",
+      "SH_PORT": "54155",
+      "SH_FPS": "30",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_CURSOR_OFF_X": "0",
+      "SH_CURSOR_OFF_Y": "0",
+      "SH_AUDIO": "off",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/drsnx/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/drsnx/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10"
+    },
+    "bringUpOrder": 163,
+    "vmidLabel": 155,
+    "qemu": {
+      "mode": "verbatim",
+      "emitArgs": [
+        "--tile",
+        "drsnx",
+        "--vmid",
+        "155",
+        "--udp",
+        "54155",
+        "--pointer",
+        "abs",
+        "--input-backend",
+        "x11warp",
+        "--cursor-scale",
+        "1.0",
+        "--cursor-off-x",
+        "0",
+        "--cursor-off-y",
+        "0",
+        "--audio",
+        "off",
+        "--fps",
+        "30",
+        "--launcher-file",
+        "$T/drsnx/qemu-streamhost.sh",
+        "--env-append-file",
+        "$T/drsnx/station.env.fixture"
+      ],
+      "deviceSetId": "drsnx-lemu-isapc",
+      "launcher": "streamhost/stations/drsnx/qemu-streamhost.sh",
+      "envFixture": "streamhost/stations/drsnx/station.env.fixture",
+      "binary": "/opt/qemu-museum-4/bin/qemu-system-i386",
+      "machine": "isapc",
+      "accel": "tcg",
+      "cpu": "pentium",
+      "memoryMB": 32,
+      "smp": 1,
+      "vga": "et4000",
+      "deviceSetSummary": [
+        "/opt/qemu-museum-4/bin/qemu-system-i386",
+        "-M isapc -cpu pentium -m 32 -rtc base=1995-06-01 -no-fd-bootchk -boot order=c,menu=off",
+        "-vga none -device et4000",
+        "-drive file=$D/disk.qcow2 (overlay on assets/drsnx/drsnx-base.qcow2) -device ide-hd,cmd-during-drq=on,cyls=1015,heads=16,secs=63",
+        "-netdev tap,id=rn0,ifname=drsnxrn0 -device wd8003,netdev=rn0,iobase=0x280,irq=3",
+        "-display dbus,p2p=on -audio none",
+        "-serial unix:$D/serial.sock",
+        "-qmp unix:$D/qmp.sock -pidfile $D/qemu.pid"
+      ],
+      "launcherParity": {
+        "status": "byte-identical",
+        "reason": "the tracked verbatim launcher is the deployed launcher; the checkpoint was taken on the development Mac with the same device set and MAC"
+      },
+      "qemuBuild": {
+        "prefix": "/opt/qemu-museum-4",
+        "forkUrl": "github.com/Wnt/qemu",
+        "forkBranch": "museum",
+        "forkCommit": "66961f7e6311beb890a6b3aa51158e3b39ac1308",
+        "patches": [],
+        "configure": "scripts/provision/build-museum-qemu.sh",
+        "binarySha256": "abae94a0b0371e2f49d15e545994b2f82ed65d6bd2953ae93087dfcd8663911b",
+        "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
+      }
+    }
+  },
+  "reset": {
+    "stationDir": "drsnx",
+    "pointer": "abs",
+    "touch": false,
+    "resetMode": "loadvm",
+    "snapshot": "golden",
+    "mouse": "Tried on the development Mac 2026-12-29 through the guest's X server, 4 to 25 ms. Not yet tried from a browser.",
+    "keyboard": "Typed at the login screen on the development Mac. Not yet tried from a browser.",
+    "fixture": "UNIX Desktop of the user owner, 1024x768 in 256 colours, on ICL's wave background: a folder window, xtetris, xv with a sailing ship, oclock"
+  },
+  "spa": {
+    "archetypeId": "beige-tower-crt",
+    "transport": "streamhost",
+    "accentColor": "#6fcfb8",
+    "eraLabel": "1993 · ICL DRS/NX 7",
+    "pointerRel": false
+  },
+  "museum": {
+    "id": "drsnx",
+    "displayName": "ICL DRS/NX",
+    "year": 1993,
+    "lineage": "UNIX System V → SVR4.2 → DRS/NX 7",
+    "arch": "i386, 32-bit x86",
+    "ramMB": 32,
+    "era": "1990s",
+    "accent": "#6fcfb8",
+    "eraSoftware": [
+      "DRS/NX 7",
+      "UNIX Desktop",
+      "xv",
+      "xtetris",
+      "xfig",
+      "xpaint"
+    ],
+    "periodBrowser": "none",
+    "iconicApps": [
+      "UNIX Desktop",
+      "xtetris",
+      "xv",
+      "xpaint",
+      "xfig"
+    ],
+    "blurb": "An office server from Britain's big computer company, for up to a hundred people at once. Press Start in the Tetris window to play.",
+    "notes": "You are the user owner. Everything you do is undone by a reset, and nothing here reaches the real internet."
+  },
+  "emulator": {
+    "family": "QEMU",
+    "version": "11.1.93",
+    "source": "github.com/Wnt/qemu branch museum, in /opt/qemu-museum-4 (docs/lab/MUSEUM-QEMU.md)",
+    "driver": "isapc"
+  },
+  "ui": "desktop",
+  "notes": [
+    "The disk is carried in by hand; docs/guests/drsnx.md has the origin of the media and the hashes."
+  ],
+  "listing": {
+    "state": "hidden",
+    "since": "2026-12-29",
+    "reason": "Dark launch at /os/drsnx, until the station has been tried by a person and has its place in the hall."
+  }
+}

@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 1,
+  "id": "hp370",
+  "era_year": 1988,
+  "stationDir": "hp370",
+  "lifecycle": "production",
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 158,
+        "prelude": "",
+        "value": {
+          "key": "hp370",
+          "script": "tiles/hp370.sh",
+          "outputDir": "streamhost/assets/hp370",
+          "class": "licensed",
+          "estimated": "~1m",
+          "automation": "supplied",
+          "produces": "hp370-base.qcow2 (HP-UX 7.0) and the boot ROM, hash verified; carried in by hand, with the checkpoint taken on the development Mac (docs/guests/hp370.md)",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "actionMap": {
+      "key": "hp370",
+      "value": {
+        "os": "HP-UX 7.0 with Windows/9000 (LEMU hp9k370)",
+        "win": "qemu",
+        "mouse": {
+          "a": [
+            300,
+            300
+          ],
+          "b": [
+            980,
+            874
+          ]
+        },
+        "kbd": "none",
+        "kbd_reset": "Escape",
+        "kbd_note": "wconsole has a root shell; click it first",
+        "audio_trigger": null,
+        "validated": false,
+        "note": "1280x1024, pointer dbus-rel (qemu-hil-relative). TCG station on /opt/qemu-museum-4."
+      }
+    },
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/hp370",
+      "qmp": "/data/vms/streamhost/stations/hp370/qmp.sock",
+      "pointer_mode": "rel",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": 7788,
+      "exec_host": "10.99.0.49",
+      "exec_kind": "sh_tcp",
+      "exec_user": "root",
+      "exec_key": null,
+      "console": "fb",
+      "udp_port": 54157,
+      "notes": "Root shell through the exec channel, sh_tcp at 10.99.0.49:7788. Pointer: dbus-rel. Reset = loadvm golden."
+    }
+  },
+  "render": {
+    "stationsManifestOrder": 158,
+    "bindingOrder": 165,
+    "goldenOrder": 158,
+    "bringUpGroup": 7,
+    "signalOrder": 158,
+    "actionMapOrder": 82,
+    "stationsManifestPrelude": "\n# hp370 (slot 157): HP-UX 7.0 with Windows/9000 (LEMU hp9k370), TCG.\n",
+    "bindingPrelude": ""
+  },
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54157,
+    "fps": 30,
+    "audio": false,
+    "touch": false,
+    "pointer": {
+      "transport": "rel",
+      "backend": "dbus-rel",
+      "method": "qemu-hil-relative",
+      "absolute": false,
+      "present": true,
+      "device": "HP-HIL mouse",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 157
+  },
+  "guestDoc": "docs/guests/hp370.md",
+  "credentialsRef": "guest/hp370",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "hp370",
+      "SH_QMP": "/data/vms/streamhost/stations/hp370/qmp.sock",
+      "SH_PORT": "54157",
+      "SH_FPS": "30",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_CURSOR_OFF_X": "0",
+      "SH_CURSOR_OFF_Y": "0",
+      "SH_AUDIO": "off",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/hp370/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/hp370/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10"
+    },
+    "bringUpOrder": 165,
+    "vmidLabel": 157,
+    "qemu": {
+      "mode": "verbatim",
+      "emitArgs": [
+        "--tile",
+        "hp370",
+        "--vmid",
+        "157",
+        "--udp",
+        "54157",
+        "--pointer",
+        "rel",
+        "--input-backend",
+        "dbus-rel",
+        "--cursor-scale",
+        "1.0",
+        "--cursor-off-x",
+        "0",
+        "--cursor-off-y",
+        "0",
+        "--audio",
+        "off",
+        "--fps",
+        "30",
+        "--launcher-file",
+        "$T/hp370/qemu-streamhost.sh",
+        "--env-append-file",
+        "$T/hp370/station.env.fixture"
+      ],
+      "deviceSetId": "hp370-lemu-hp9k370",
+      "launcher": "streamhost/stations/hp370/qemu-streamhost.sh",
+      "envFixture": "streamhost/stations/hp370/station.env.fixture",
+      "binary": "/opt/qemu-museum-4/bin/qemu-system-m68k",
+      "machine": "hp9k370",
+      "accel": "tcg",
+      "cpu": "m68030",
+      "memoryMB": 32,
+      "smp": 1,
+      "vga": "98550",
+      "deviceSetSummary": [
+        "/opt/qemu-museum-4/bin/qemu-system-m68k",
+        "-M hp9k370,gfx=98550 -m 32 -L $A/rom",
+        "-drive file=$D/disk.qcow2 (overlay on assets/hp370/hp370-base.qcow2) -device scsi-hd,scsi-id=0",
+        "-netdev tap,id=rn0,ifname=hp370rn0 -net nic,model=hp98643,netdev=rn0",
+        "-display dbus,p2p=on -audio none",
+        "-serial unix:$D/serial.sock",
+        "-qmp unix:$D/qmp.sock -pidfile $D/qemu.pid"
+      ],
+      "launcherParity": {
+        "status": "byte-identical",
+        "reason": "the tracked verbatim launcher is the deployed launcher; the checkpoint was taken on the development Mac with the same device set and MAC"
+      },
+      "qemuBuild": {
+        "prefix": "/opt/qemu-museum-4",
+        "forkUrl": "github.com/Wnt/qemu",
+        "forkBranch": "museum",
+        "forkCommit": "66961f7e6311beb890a6b3aa51158e3b39ac1308",
+        "patches": [],
+        "configure": "scripts/provision/build-museum-qemu.sh",
+        "binarySha256": "8f96aacaf23cc1bb72b1fe2acbe7f3414ed09f514682b4e4268c9453181d88f4",
+        "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
+      }
+    }
+  },
+  "reset": {
+    "stationDir": "hp370",
+    "pointer": "rel",
+    "touch": false,
+    "resetMode": "loadvm",
+    "snapshot": "golden",
+    "mouse": "Tried on the development Mac 2026-12-29, 33 to 63 ms. Not yet tried from a browser.",
+    "keyboard": "Not yet tried from a browser.",
+    "fixture": "Windows/9000 at 1280x1024: wconsole with a root shell, the HP calculator, a calendar, a clock and a CGM picture"
+  },
+  "spa": {
+    "archetypeId": "sparc-pizzabox",
+    "transport": "streamhost",
+    "accentColor": "#4f7fa8",
+    "eraLabel": "1988 · HP 9000 Model 370 · HP-UX 7.0",
+    "pointerRel": true
+  },
+  "museum": {
+    "id": "hp370",
+    "displayName": "HP 9000 Model 370",
+    "year": 1988,
+    "lineage": "UNIX System III → HP-UX → HP-UX 7.0",
+    "arch": "Motorola 68030, 32-bit",
+    "ramMB": 32,
+    "era": "1980s",
+    "accent": "#4f7fa8",
+    "eraSoftware": [
+      "HP-UX 7.0",
+      "HP Windows/9000",
+      "Starbase graphics"
+    ],
+    "periodBrowser": "none",
+    "iconicApps": [
+      "HP calculator",
+      "calendar",
+      "clock",
+      "shell"
+    ],
+    "blurb": "An engineer's workstation from the time before everybody's windows looked alike. The calculator has no equals sign.",
+    "notes": "You are root, without a password, and a reset undoes everything you do. Nothing here reaches the real internet."
+  },
+  "emulator": {
+    "family": "QEMU",
+    "version": "11.1.93",
+    "source": "github.com/Wnt/qemu branch museum, in /opt/qemu-museum-4 (docs/lab/MUSEUM-QEMU.md)",
+    "driver": "hp9k370"
+  },
+  "ui": "desktop",
+  "notes": [
+    "The disk is carried in by hand; docs/guests/hp370.md has the origin of the media and the hashes."
+  ],
+  "listing": {
+    "state": "hidden",
+    "since": "2026-12-29",
+    "reason": "Dark launch at /os/hp370, until the station has been tried by a person and has its place in the hall."
+  }
+}
