@@ -330,6 +330,13 @@
       "nick": "ultra40",
       "client": "gaim1.5",
       "onboarded": false
+    },
+    {
+      "station": "xserve2008",
+      "uin": "16200",
+      "nick": "xserve2008",
+      "client": "ichat4",
+      "onboarded": true
     }
   ]
 }

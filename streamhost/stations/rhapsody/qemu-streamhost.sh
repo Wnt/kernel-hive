@@ -4,7 +4,7 @@
 # hinge between the nextstep station and the macos poster.
 # See docs/guests/rhapsody.md and docs/lab/research/candidate-rhapsody.md.
 #
-#   * qemu-system-i386 from /opt/qemu-museum-12 — the kernel-hive QEMU fork
+#   * qemu-system-i386 from /opt/qemu-museum-8 — the kernel-hive QEMU fork
 #     (11.0.2 + fast-poll) plus streamhost/qemu-patches/0006-i8259-lenient-
 #     spurious-cascade.patch, enabled by KH_I8259_LENIENT_CASCADE=1. Without it
 #     Rhapsody's Mach kernel loses every IDE interrupt after the first time the
@@ -71,7 +71,7 @@
 #     the daemon wakes it); cold disk boot otherwise (install phase / rebake).
 set -e
 D=/data/vms/streamhost/stations/rhapsody
-QEMU=/opt/qemu-museum-12/bin/qemu-system-i386
+QEMU=/opt/qemu-museum-8/bin/qemu-system-i386
 B="$(dirname "$0")"
 # The retronet tap + its fail-closed guard chain. Idempotent, and re-asserted on
 # EVERY launch so a station relaunch or a host reboot cannot leave the guest on

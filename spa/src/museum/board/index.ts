@@ -78,7 +78,7 @@ const STATIONS: [Board, string[]][] = [
   [EXTENDED_II, ['aux', 'macos753', 'g3aio']],
   [APPLE_PRO, ['macos9', 'macosx', 'g4cube']],
   [APPLE_WHITE, ['g5']],
-  [APPLE_ALUMINIUM, ['xserve']],
+  [APPLE_ALUMINIUM, ['xserve', 'xserve2008']],
   [HP_ENHANCED, ['hpuxvue', 'c3700']],
   [HP_ITF, ['hp370']],
   [SGI_AT101, ['irix', 'indigo2']],

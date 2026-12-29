@@ -226,7 +226,7 @@ const TYPES: Type[] = [
     hd: { kit: 'toshibahdwr', rpm: 7200, seek: [1, 8.5], head: 0.86, body: 440, level: 1 },
     cd: { kit: 'cdrom', turn: 1.4, head: 1.17, body: 960, level: 0.99 } },
   // Xserve
-  { stations: 'xserve', box: { lid: 6500, ring: 150, level: 0.6 },
+  { stations: 'xserve xserve2008', box: { lid: 6500, ring: 150, level: 0.6 },
     hd: { kit: 'toshibahdwr', rpm: 7200, seek: [1, 8.5], head: 1.06, body: 560, level: 0.96 },
     cd: { kit: 'cdrom', turn: 1.16, head: 0.97, body: 350, level: 1.3 } },
   // NeXTstation
