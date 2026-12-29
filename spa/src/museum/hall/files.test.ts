@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchPacked, HallMissing, haveSmaller, modelFile, patiently, pictureOf, secondOf, TextureShelf } from './files';
+import { addressOf, fetchPacked, fetchTexture, HallGone, HallMissing, haveSmaller, modelFile, patiently, pictureOf, secondOf, TextureShelf } from './files';
 
 describe('fetching the hall', () => {
   it('tries again when the line drops', async () => {
@@ -47,6 +47,25 @@ describe('a model several machines have', () => {
     await Promise.all([fetchPacked('hq/terminal.near.glb', signal), fetchPacked('hq/terminal.near.glb')]);
     expect(fetched).toHaveBeenCalledTimes(2);
     expect(fetched).toHaveBeenCalledWith(expect.any(String), { signal });
+  });
+});
+
+describe('a picture that is not on the server', () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
+
+  it('means that the hall is gone, if it is one of its own', async () => {
+    const fetched = vi.fn(async () => new Response('', { status: 404 }));
+    vi.stubGlobal('fetch', fetched);
+    await expect(fetchTexture('aula-light.webp')).rejects.toThrow(HallGone);
+    expect(fetched.mock.calls).toEqual([[addressOf('aula-light.webp')]]);
+  });
+
+  it('is only a missing picture, if it is the museum\'s', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 404 })));
+    const coming = fetchTexture('/posters/vt100/desktop.webp').catch((error: unknown) => error);
+    await vi.runAllTimersAsync();
+    expect(await coming).not.toBeInstanceOf(HallGone);
   });
 });
 

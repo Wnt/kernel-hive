@@ -34,7 +34,7 @@ import { keepWhatOneCarries } from './keptPocket';
 import { pocket, type Printout } from './pocket';
 import PrinterSeat from './PrinterSeat';
 import Seat from './Seat';
-import { renewPage } from './staleHall';
+import { renewPage, reportGone } from './staleHall';
 import TakeApart from './TakeApart';
 import ThumbStick from './ThumbStick';
 import { useMachinePrints } from './useMachinePrints';
@@ -82,7 +82,7 @@ export default function MuseumView() {
   const [tour, setTour] = useState<Tour | null>(null);
   const [error, setError] = useState<unknown>(null);
   const fail = useCallback((reason: unknown) => {
-    if (!(reason instanceof HallGone && renewPage())) setError(reason);
+    if (!(reason instanceof HallGone && renewPage(reason))) setError(reason);
   }, []);
   useEffect(() => {
     beginHallEpisode();
@@ -205,6 +205,8 @@ function Visit({ tour, onError }: {
       name: vm.displayName, year: yearOn(vm), sorted: vm.era_year, machine: hardwareOf(tour, vm.id), blurb: vm.blurb,
     }]));
     let made: Hall;
+    /** Where the visitor is, which the address does not tell of one who walks. */
+    let room: string | undefined;
     const drawn = canvas.current!;
     const anew = () => {
       setApart(null);
@@ -216,11 +218,17 @@ function Visit({ tour, onError }: {
     };
     try {
       made = new Hall(drawn, tour, labels, {
-        onMove: setState, onThing: setThing,
+        onMove: (now) => {
+          setState(now);
+          room = now.part ? `room:${now.part}` : undefined;
+        },
+        onThing: setThing,
         onError: (error) => {
           console.warn('[museum]', error);
           // Not under the hands of somebody who uses a machine.
-          if (error instanceof HallGone && !hall.current?.away) renewPage();
+          if (!(error instanceof HallGone)) return;
+          if (hall.current?.away) reportGone(error);
+          else renewPage(error, room);
         },
         onPrinterLeft: () => printerLeft.current(),
         onLost: anew,

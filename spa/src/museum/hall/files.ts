@@ -87,6 +87,8 @@ async function fetchPicture(address: string): Promise<Blob> {
   const ahead = await take(address)?.catch(() => null);
   if (ahead) return ahead;
   const response = await fetch(address);
+  // Without a picture of its own the hall does not open; one of the museum's may be missing.
+  if (response.status === 404 && address.startsWith(addressOf(''))) throw new HallGone(address);
   if (!response.ok) throw new Error(`${address}: ${response.status}`);
   return response.blob();
 }
