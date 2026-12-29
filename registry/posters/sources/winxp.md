@@ -8,5 +8,5 @@
 - First Windows for the home not built on Windows 95 or MS-DOS: https://en.wikipedia.org/wiki/Windows_XP
 - Gates typed "exit" at a DOS prompt, New York, 25 October 2001, "the end of the MS-DOS era": https://www.internetnews.com/developer/with-fanfare-microsoft-unleashes-xp/
 - The browser reaches the museum's offline web, not today's internet: docs/lab/retronet/WEB-STATION-winxp.md
-- Card, WordPad and the big printer: spa/src/museum/manuals/winxp.json
+- Card, WordPad and the big printer: tried on the machine for its paper guide, which was taken away on 2026-12-29
 - Rows: registry/stations/winxp.json; memory from streamhost/stations/winxp/qemu-streamhost.sh; browser from docs/guests/winxp.md. Pinball left out of Programs, as only the build script names it

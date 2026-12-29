@@ -22,4 +22,4 @@ The developers did have a scanner they'd tested, but the people preparing the sh
 
 The Second Edition followed in June 1999. It let several computers in a home share one internet connection, and if you already had Windows 98 you could order the changes on a CD for 19.95 dollars plus postage.
 
-The window that's open when you arrive belongs to ICQ, a chat program. If you write to HiveBot, a robot, you'll get an answer even when it's shown as offline.
+The window that's open when you arrive belongs to ICQ, a chat program. If you write to HiveBot, a robot, you'll get an answer even when it's shown as offline. To send a fax you have to be signed in to the museum. Send a Fax is on the desktop, and the printer in the hall is in its address book as HP Printer.
