@@ -35,12 +35,16 @@ As root on the serial console: `scripts/octane/guest/retronet-bake.sh`, then `ic
 then `retronet-finish.sh`, which clears left-over windows and halts. The emulator's `cow commit` then writes the disk.
 
 - **Address**: `/etc/hosts`, a /24 mask, `nameserver 10.99.0.2`, no route out.
-- **Web**: Mozilla 1.7.12, on the disk already. Its home page is `http://search.retronet/`, set for every account in
+- **Web**: Mozilla 1.7.12, on the disk already. Its home page is `http://www.sgi.com/octane/`, set for every account in
   `defaults/pref/aa-museum.js`: IRIX reads that folder in reverse order, so the name must sort first. `/usr/local/bin/web`
   opens a window in the running Mozilla or starts one; the desktop's `Web_Browser` and the Toolchest use it.
 - **Printing**: the disk's `lp` and `lpr` belong to ESP Print Pro (CUPS), whose own converters want a licence. The queue
   `hpm477` therefore has an interface script, `/etc/cups/interfaces/hpm477`: PostScript goes as it is, text through IRIX's
   `lptops`, SGI pictures through `imgcopy`, to the printer's port 9100. `cupsd` listens on 127.0.0.1 only.
+- **Printing from programs**: `scripts/sgi/print-apps.sh`, run in the guest as root, gives `hpm477` to the programs with
+  settings of their own: xpdf (also as `acroread`) and GSview. Each had an empty or a wrong print command.
+  jot, NEdit, ImageView and Mozilla use the queue as it is.
+- **OpenOffice** is not on this disk. Its icons in the Icon Catalog led nowhere and are gone.
 - **ICQ**: Gaim 0.64 as on the O2 ([`STATION-o2.md`](STATION-o2.md), "Gaim"), started at login and by the desktop's `Gaim`.
 - **Closed**: every service of inetd but the desktop's file monitor, IRIX's `lpsched` and XDMCP. Open: the port mapper
   (111), the file monitor's port and X (6000), which refused a stranger. `root` and `demos` have no password.

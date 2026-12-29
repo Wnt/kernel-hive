@@ -36,12 +36,17 @@ golden made with the port empty does not fit.
 `scripts/o2/guest/retronet-bake.sh`, then `icq-bake.sh`, both as root on the serial console; boot afterwards.
 
 - **Address**: `/etc/hosts`, a /24 mask, no `static-route.options`, `routed` and `timed` off, `nameserver 10.99.0.2`.
-- **Web**: Mozilla 1.7.12, on the disk already. Its home page is `http://search.retronet/`, set for every account in
+- **Web**: Mozilla 1.7.12, on the disk already. Its home page is `http://www.sgi.com/`, set for every account in
   `defaults/pref/aa-museum.js`. `/usr/local/bin/web` opens a window in the running Mozilla or starts one; the
   desktop's `Web_Browser` and the Toolchest use it.
 - **Printing**: the disk's `lp`, `lpr` and `lpstat` belong to ESP Print Pro (CUPS), whose own converters want a licence.
   The queue `hpm477` therefore has an interface script, `/etc/cups/interfaces/hpm477`: PostScript goes as it is, text
   through IRIX's `lptops`, to the printer's port 9100. `cupsd` listens on 127.0.0.1 only.
+- **Printing from programs**: `scripts/sgi/print-apps.sh`, run in the guest as root, gives `hpm477` to the programs with
+  settings of their own: OpenOffice, xpdf (also as `acroread`) and GSview. Each had an empty or a wrong print command.
+  jot, NEdit, ImageView and Mozilla use the queue as it is.
+- **OpenOffice**: `scripts/sgi/openoffice-profile.sh` gives `demos` a profile that is past its first start, so nobody meets the
+  address book pilot or the registration question.
 - **ICQ**: Gaim 0.64 (below), started at login by `.sgisession` and by the desktop's `Gaim`.
 - **Closed**: every service of inetd but the desktop's file monitor, IRIX's `lpsched` and XDMCP. X still listens on
   port 6000, but `xhost` lets in only the machine itself. `root` and `demos` have no password; nothing takes a login.

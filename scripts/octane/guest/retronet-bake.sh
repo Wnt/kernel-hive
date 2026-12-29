@@ -40,7 +40,7 @@ grep requestPort $X >/dev/null || echo 'DisplayManager.requestPort:		0' >>$X
 # so aa- is the last word.
 cat >/var/netscape/mozilla/defaults/pref/aa-museum.js <<'EOF'
 pref("browser.startup.page", 1);
-pref("browser.startup.homepage", "http://search.retronet/");
+pref("browser.startup.homepage", "http://www.sgi.com/octane/");
 pref("browser.startup.homepage_override.1", false);
 pref("browser.startup.homepage_override.mstone", "ignore");
 pref("startup.homepage_override_url", "");
@@ -90,7 +90,7 @@ mkdir -p /usr/local/bin
 cat >/usr/local/bin/web <<'EOF'
 #!/bin/sh
 # web [url] : a new window in the running Mozilla, or a new Mozilla.
-u=${1:-http://search.retronet/}
+u=${1:-http://www.sgi.com/octane/}
 M=/usr/bin/X11/mozilla
 PATH=/var/netscape/mozilla:/usr/sbin:/usr/bin/X11:/usr/bin:/bin; export PATH
 LD_LIBRARYN32_PATH=/var/netscape/mozilla mozilla-xremote-client "openURL($u,new-window)" >/dev/null 2>&1 && exit 0
