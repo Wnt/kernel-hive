@@ -41,14 +41,14 @@ same work from the same checkpoint, single runs on a busy host:
 Solid fills and screen copies of the Rage Pro go a row at a time. 1500 random ones gave the same video memory in both builds.
 
 **Pointer:** `reject-short=on` of `kh-ptr`. The guest is busy right after a restore, and homing sometimes took a stop short of the corner for the corner; every
-click was then 40 to 280 pixels off until the next connection. Restores with the arrow off its target: 3 of 24 without it, RSTULOS with it, on build 8.
+click was then 40 to 280 pixels off until the next connection. Restores with the arrow off its target: 3 of 24 without it, none of 34 with it, on build 8.
 
 ## Disk
 
 | File | Bytes | SHA-256 |
 |---|---|---|
 | `assets/ultra45/ultra45-base.qcow2` | 1 158 528 512 | `0cea3010d8ce1a0ae121f294dd6886bcfff7be14a6da3b0dee11afdd0c957f57` |
-| `stations/ultra45/disk.qcow2`, an overlay with the checkpoint, before the first start | 964 558 919 | `ff5aeb80b35d9e21a9f797822e0721226a9fb0bdb563447790e109b7bd2c1986` |
+| `stations/ultra45/disk.qcow2`, an overlay with the checkpoint, before the first start | 1 516 765 184 | `4058033101ffb4b8c5865b9d6dbf0202fb933af5d8d05bd1289874ac6834e0fb` |
 
 Our own installation from Sun's DVD, archive.org item `solaris-10-6-06-enterprise-system`, `Solaris10_606_Sparc.iso`, 4 180 193 280 bytes, SHA-1
 `cd61740d2fce9d38852ae3285110de664ede5370` as the item states it. Only the parts that the installation needs were fetched, so the sum of the
