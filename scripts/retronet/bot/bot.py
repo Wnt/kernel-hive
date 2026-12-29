@@ -111,6 +111,7 @@ STATION_BLURB: dict[str, str] = {
     "g4cube": "a Power Mac G4 Cube running Mac OS X 10.1",
     "g5": "a Power Mac G5 running Mac OS X 10.4",
     "xserve": "an Apple Xserve running Mac OS X Server",
+    "xserve2008": "an Apple Xserve of 2008 running Mac OS X Server",
     "ps2m80": "an IBM PS/2 Model 80 running OS/2 2.0",
     "kolibrios": "a PC running KolibriOS, a tiny operating system written in assembly that fits on one floppy disk",
 }

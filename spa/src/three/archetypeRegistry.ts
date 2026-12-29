@@ -7,7 +7,7 @@ import type { RuntimeVMManifestEntry } from '../types';
 //  ---------------------------------------------------------------------------
 //  Generated view (source of truth: registry/stations/*.json) mapping every OS to:
 //    - archetypeId : which era-accurate model renders it
-//    - transport   : how its LIVE framebuffer texture is obtained (158 of the 160
+//    - transport   : how its LIVE framebuffer texture is obtained (159 of the 161
 //                    bindings are streamhost — WebTransport + WebCodecs against
 //                    the Rust daemon, signaled same-origin via /signal/<osId>.json)
 //    - accentColor : OS accent
@@ -114,7 +114,7 @@ export interface OSBinding {
   resetKeepsStream?: boolean;
 }
 
-// One entry per OS. 158 rows are streamhost; 2 are showcase posters.
+// One entry per OS. 159 rows are streamhost; 2 are showcase posters.
 export const OS_BINDINGS: Record<string, OSBinding> = {
   // ---- streamhost tiles (WebTransport + WebCodecs; signaled via /signal/<osId>.json) ----
   freedos:     { osId: 'freedos', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#5fa85f', eraLabel: '2022 · FreeDOS 1.3', pointerRel: true },
@@ -291,6 +291,7 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   bebox:       { osId: 'bebox', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#3a56c5', eraLabel: '1995 · BeBox · BeOS 1.1', pointerRel: false },
   win2008:     { osId: 'win2008', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#3f7f9f', eraLabel: '2002 · HP Workstation zx6000 · Windows Server 2008', pointerRel: false },
   ultra40:     { osId: 'ultra40', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#54529c', eraLabel: '2006 · Sun Ultra 40 · Solaris 10 and the Java Desktop System', pointerRel: false },
+  xserve2008:  { osId: 'xserve2008', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#8a94a6', eraLabel: '2007 · Apple Xserve (Early 2008) · Mac OS X Server 10.5', pointerRel: false },
 };
 
 /** Adapt one validated runtime manifest row to the existing streaming seam. */
