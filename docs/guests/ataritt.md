@@ -39,6 +39,12 @@ commands only: no browser, ICQ client or print queue is in the checkpoint yet, s
 * The clock is two years ahead.
 * Mosaic 2.7 is in `/usr/local/bin`, not started and not tried on the retronet.
 
+## Dragging
+
+mwm grabs the X server for a move, so a drag is relative (`SH_X11WARP_GRAB=relative`). The launcher has
+`seamless=off`: with the IKBD's absolute pointer present QEMU's D-Bus refuses relative motion. The checkpoint
+loads with either value.
+
 ## Measured
 
 On labhost in the museum network with /opt/qemu-museum-6, one core and nice 19, 2026-12-29: restore, three of three pointer targets exact, pointer 25 to 93 ms on the screen, idle 10 % of a core. In a Linux container on the development Mac: 40 % idle before the emulator was corrected, 1.4 to 1.9 % after.

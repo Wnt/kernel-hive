@@ -917,7 +917,19 @@ Some stations cannot be driven naively:
   resize too: a move that works proves nothing about it.
 - **A title bar that answers no click at all, with the pointer moving normally, is a modifier
   left down in the guest.** `QueryPointer`'s mask shows it (0x1 Shift, 0x2 Caps Lock, 0x4 Ctrl);
-  `key-trace.py` shows the press without a release.
+  `key-trace.py` shows the press without a release. When the release IS in the trace, the guest
+  lost it: netbsd14's X server loses about one key release in a hundred when a mouse event comes
+  within some 6 ms before it, though its kernel read the scancode (`pckbd_kbd_read_data 0xaa`;
+  measured with QMP alone). So a press on an `x11warp` station first releases every Shift, Ctrl and
+  Alt that the guest holds and no session does (`x11_mods.rs`, `[x11warp] the guest holds a
+  modifier nobody does` in the log).
+- **`RelMotion ERR ... Mouse is not relative`**: QEMU's D-Bus refuses relative motion as long as the
+  machine has any absolute pointer (`query-mice`), even one the guest does not use. QMP's
+  `input-send-event` has no such check, so a clone driven by QMP drags and the station does not
+  (ataritt, `seamless=off` in its launcher).
+- **A quick drag that leaves the window short of the pointer** can be the guest's own: Window
+  Maker (debian22) and Enlightenment (redhat62, a window in the background) do it with plain PS/2
+  motion too. So does a background window under mwm (drsnx): a drag of 0.3 s only activates it.
 
 ## Thresholds, and what they are sized against
 

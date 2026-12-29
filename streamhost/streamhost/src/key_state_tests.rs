@@ -159,3 +159,13 @@ fn each_session_orders_its_own_stamps() {
         "its own late datagram"
     );
 }
+
+#[test]
+fn the_books_know_which_keys_the_guest_was_told_are_down() {
+    tell(0xb8, true);
+    tell(0x36, true);
+    tell(0x36, false);
+    assert!(told_down(0xb8) && !told_down(0x36) && !told_down(0x400));
+    tell(0xb8, false);
+    assert!(!told_down(0xb8));
+}

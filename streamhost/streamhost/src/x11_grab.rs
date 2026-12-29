@@ -67,7 +67,7 @@ const NUDGE_MOVES: u32 = 3;
 const NUDGE_PACE: Duration = Duration::from_millis(60);
 
 /// The relative channel, taken from the capture at the first button edge.
-static RELATIVE: OnceLock<(tokio::runtime::Handle, zbus::Connection)> = OnceLock::new();
+pub(super) static RELATIVE: OnceLock<(tokio::runtime::Handle, zbus::Connection)> = OnceLock::new();
 
 pub(super) fn offer_relative(conn: Option<&zbus::Connection>) {
     if let (None, Some(conn)) = (RELATIVE.get(), conn) {
@@ -92,7 +92,8 @@ fn steps(dx: i32, dy: i32) -> Vec<(i32, i32)> {
         .collect()
 }
 
-type Answer = Result<(i32, i32), String>;
+/// Where the pointer is, and the state of buttons and modifiers.
+type Answer = Result<((i32, i32), u16), String>;
 
 pub(super) struct Grabs {
     conn: Arc<X11Conn>,
@@ -102,6 +103,8 @@ pub(super) struct Grabs {
     /// Where the guest's pointer is: its own readback, plus what was sent
     /// relatively since.
     pos: (i32, i32),
+    /// The state that came with the last answer.
+    state: u16,
     held: bool,
     /// Motions sent since the press.
     moves: u32,
@@ -144,7 +147,12 @@ impl Grabs {
                     .and_then(|_| asker.query_pointer(root))
                     .map_err(|e| e.to_string())
                     .and_then(|c| c.reply().map_err(|e| e.to_string()))
-                    .map(|r| (i32::from(r.root_x), i32::from(r.root_y)));
+                    .map(|r| {
+                        (
+                            (i32::from(r.root_x), i32::from(r.root_y)),
+                            u16::from(r.mask),
+                        )
+                    });
                 if answer.send(got).is_err() {
                     return;
                 }
@@ -155,6 +163,7 @@ impl Grabs {
             ask,
             answers,
             pos: (0, 0),
+            state: 0,
             held: false,
             moves: 0,
             silent_since: None,
@@ -197,7 +206,7 @@ impl Grabs {
     /// twice per drag (once at the press, once at the first motion), so that
     /// restate may meet a grab too; `pos` is then still the guest's own answer.
     fn answered(&mut self, shared: &Shared, got: Answer) -> anyhow::Result<()> {
-        self.pos = got.map_err(anyhow::Error::msg)?;
+        (self.pos, self.state) = got.map_err(anyhow::Error::msg)?;
         self.silent_since = None;
         let (x, y) = {
             let p = shared
@@ -230,7 +239,7 @@ impl Grabs {
         self.ask.send((x, y))?;
         match self.answers.recv_timeout(wait) {
             Ok(got) => {
-                self.pos = got.map_err(anyhow::Error::msg)?;
+                (self.pos, self.state) = got.map_err(anyhow::Error::msg)?;
                 Ok(Some(self.pos))
             }
             Err(RecvTimeoutError::Timeout) => {
@@ -311,6 +320,9 @@ impl Grabs {
                     None => {}
                 }
                 break;
+            }
+            if self.held && verdict == READBACK_CONFIRMED {
+                super::mods::release_stuck(self.state);
             }
         }
         if (dragging || self.silent_since.is_some()) && self.relative(w.x, w.y) {

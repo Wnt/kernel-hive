@@ -179,8 +179,10 @@ fn run_connection(
         // the exclusion window is armed FIRST, so no motion can slip between
         // the confirmation and the injection.
         let mut ok = false;
+        let mut state = 0;
         for _try in 0..VERIFY_TRIES {
             let r = conn.query_pointer(root)?.reply()?;
+            state = u16::from(r.mask);
             if (r.root_x as i32, r.root_y as i32) == (w.x as i32, w.y as i32) {
                 ok = true;
                 break;
@@ -197,6 +199,9 @@ fn run_connection(
         }
         answered = Instant::now();
         if ok {
+            if held {
+                mods::release_stuck(state);
+            }
             shared.counters.confirmed.fetch_add(1, Ordering::Relaxed);
             shared.armed.store(true, Ordering::Release);
             armed_since = Some(Instant::now());

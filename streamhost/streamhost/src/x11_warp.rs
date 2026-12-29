@@ -122,6 +122,9 @@ const READBACK_RELATIVE: u8 = 3;
 #[path = "x11_grab.rs"]
 mod grab;
 /// The thread that owns the connection to the guest's X server.
+#[path = "x11_mods.rs"]
+mod mods;
+
 #[path = "x11_warp_worker.rs"]
 mod worker;
 

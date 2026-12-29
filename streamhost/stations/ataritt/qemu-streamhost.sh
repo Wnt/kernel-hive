@@ -12,7 +12,9 @@
 # SCREEN: the TT's own high resolution, 1280x960 in black and white, X11 with Motif.
 #
 # POINTER: absolute, the daemon warps it in the guest's X server (x11warp, 10.99.0.48:6000). The
-# session runs "xhost +gateway", and gateway is 10.99.0.1 in the guest's /etc/hosts.
+# session runs "xhost +gateway", and gateway is 10.99.0.1 in the guest's /etc/hosts. A drag is relative
+# (SH_X11WARP_GRAB). seamless=off takes away the IKBD's absolute pointer, which is for GEM: while a
+# machine has one, QEMU's D-Bus refuses relative motion and no window can be dragged.
 #
 # NETWORK: a bridged port on the retronet (rn-tapnet.sh), static address 10.99.0.48, no default
 # route. The MAC is in the golden's device state: the real one is RN_ATARITT_MAC in the box's
@@ -37,7 +39,7 @@ export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into flags
 nohup kh-emu-run ataritt -- "$Q/bin/qemu-system-m68k" -L "$Q/share/qemu" \
   -name streamhost-ataritt \
-  -M ataritt,nvram=$D/asv.nvram,riebl-addr=0x10000 -m 64 -bios "$A/tos306us.img" \
+  -M ataritt,nvram=$D/asv.nvram,riebl-addr=0x10000,seamless=off -m 64 -bios "$A/tos306us.img" \
   -drive file=$DISK,format=qcow2,if=scsi,index=0 \
   -net nic,model=atari-riebl,netdev=rn0,macaddr="$RN_ATARITT_MAC" \
   -display dbus,p2p=on -audio none \
