@@ -39,7 +39,7 @@ By hand: Workgroup Manager's limits of `operator` (the four people; passwords, p
 *This Server*, and for the group Workgroup *Allow anyone to view these services*.
 
 The server administration module has the same local change as on the G4. A disk built anew needs it before it is opened to visitors: see
-`LOCAL-CHANGES.md` and `server-module.sh` in the station folder.
+`LOCAL-CHANGES.md`, `server-module.sh` and `keychain.py` in the station folder.
 
 Riverside Print Studio is that of the G4: four people, the groups design, office, pressroom and workgroup, and `operator`, who may administer AFP, SMB and
 iChat, watch iCal, Open Directory and Web, and edit the four people. `sudo`, `su` and the setuid bit of ARDAgent are off.
