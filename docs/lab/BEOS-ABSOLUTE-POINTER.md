@@ -1,13 +1,13 @@
 # beos — an absolute pointer by writing BeOS R5's own coordinate
 
 **Status: LIVE since 2026-08-31.** `SH_INPUT_BACKEND=ramabs`. Since 2026-12-29 the golden
-is a new one, baked under KVM on `/opt/qemu-museum-9`, and the address is
-`KH_RAMABS_ADDR=0x039e9ae4`; the rest of this page tells of the first bake and its `0x03a5fae4`.
+is a new one, baked under KVM on `/opt/qemu-museum-11`, and the address is
+`KH_RAMABS_ADDR=0x038b7ae4`; the rest of this page tells of the first bake and its `0x03a5fae4`.
 
 **A quicker way to the address**, used for the 2026-12-29 golden: push the pointer into the four corners with
 relative events, read the guest's whole RAM from `/proc/<pid>/mem` each time, and keep the pairs of int32
 that read `0,0`, `1023,0`, `0,767` and `1023,767`. Four pairs were left. Writing one and nudging the mouse
-by one unit shows which is the input: again the third, `...e4` beside its copy `...ec`.
+by one unit shows which is the input: again the third, `...e4` beside its copy `...ec`. The pointer rests at `640,730` in it.
 
 This document is four things: the disproof of the two adapter routes (so nobody
 spends a week rediscovering it), the recipe for deriving the address (which is

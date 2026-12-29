@@ -888,7 +888,7 @@ emit hpuxvue \
 #   under SeaBIOS) and multiprocessor_support disabled (PCI IRQs via the PIC).
 emit beos \
   --tile beos --vmid 143 --udp 54143 --pointer abs --input-backend ramabs \
-  --audio off --fps 30 --launcher-file "$T/beos/qemu-streamhost.sh" \
+  --audio on --fps 30 --launcher-file "$T/beos/qemu-streamhost.sh" \
   --env-append-file "$T/beos/station.env.fixture"
 
 # newsos (slot 148) — Sony NEWS-OS 4.1R on an NWS-3260 (MIPS R3000, 1120x780
