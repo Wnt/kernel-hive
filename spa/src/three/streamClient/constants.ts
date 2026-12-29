@@ -42,7 +42,8 @@ export const T_STATS = 10;
 
 // idle-frame-stall watchdog (Item 4): no decoded frame painted for this long while
 // the transport is still open ⇒ raise the stall flag. Chosen > the ~250ms freeze
-// window so it flags a genuine multi-frame stall, not a single dropped GOP.
+// window so it flags a genuine multi-frame stall, not a single dropped GOP. The
+// floor only: a picture that has painted gets its heartbeat's time (frameStallMs).
 export const FRAME_STALL_MS = 2000;
 // A watched streamhost session emits a keyframe heartbeat even for a perfectly
 // static desktop. Missing decoded output for two advertised heartbeat windows
