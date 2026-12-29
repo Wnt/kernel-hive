@@ -1,7 +1,7 @@
 #!/bin/bash
 # Launch station 'v120' (slot 254): Solaris 9 with CDE. Kill only by pidfile.
 #
-# The emulator is /opt/qemu-museum-5, docs/lab/MUSEUM-QEMU.md. The firmware is still that of the
+# The emulator is /opt/qemu-museum-8, docs/lab/MUSEUM-QEMU.md. The firmware is still that of the
 # LEMU build the checkpoint was made with, /opt/qemu-lemu:
 # scripts/build-guests/emulators/build-qemu-lemu.sh. SPARC64 has no KVM: TCG only.
 # The machine it models is a Sun Ultra 5/10 (sun4u, UltraSPARC-IIi, OpenBoot 3.31),
@@ -9,7 +9,8 @@
 #
 # POINTER: a serial Sun mouse, relative on the wire. kh-ptr reads the hardware cursor of
 # the Rage Pro back and converges on the daemon's target, over artistptr/1. While its
-# socket is connected nothing else may move the mouse.
+# socket is connected nothing else may move the mouse. reject-short=on: right after a restore the
+# guest reads its mouse late, and without it kh-ptr gave up finding the corner in most starts.
 #
 # romsize=16384: the checkpoint was taken on an arm64 Mac, whose pages are 16 KB. QEMU rounds the
 # RAM block of the card option ROM to the page of the host, so with the default size (8 KB)
@@ -22,7 +23,7 @@
 set -e
 D=/data/vms/streamhost/stations/v120
 L=/opt/qemu-lemu # firmware
-QEMU=/opt/qemu-museum-5/bin/qemu-system-sparc64
+QEMU=/opt/qemu-museum-8/bin/qemu-system-sparc64
 DISK=$D/disk.qcow2 # overlay on assets/v120/v120-base.qcow2
 [ -f "$D/qemu.pid" ] && kill "$(cat "$D/qemu.pid")" 2>/dev/null || true
 sleep 0.3
@@ -47,7 +48,7 @@ nohup kh-emu-run v120 -- "$QEMU" -L "$L/share/qemu" \
   -net nic,model=sunhme,netdev=rn0,macaddr="$RN_V120_MAC" -boot c \
   -serial unix:$D/serial.sock,server=on,wait=off \
   -chardev socket,id=ptr0,path=$D/ptr.sock,server=on,wait=off \
-  -device kh-ptr,chardev=ptr0 \
+  -device kh-ptr,chardev=ptr0,reject-short=on \
   $LOADVM \
   -qmp unix:$D/qmp.sock,server=on,wait=off \
   -pidfile $D/qemu.pid \
