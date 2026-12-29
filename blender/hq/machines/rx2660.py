@@ -177,3 +177,8 @@ def build(a, arts):
         "bays": {"system": ((ux - 210, uy + SEAM + 130, 4), (ux + 210, uy + B - 92, 76))},
         "units": by,
     }  # fmt: skip
+
+
+from machines.rx2660_open import open_art, open_kit  # noqa: E402
+
+__all__ = ["art", "build", "open_art", "open_kit"]
