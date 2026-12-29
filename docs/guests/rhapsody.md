@@ -64,7 +64,7 @@ mouse; the installed system's device set is what the launcher ships — see
    ~1 MB/min through retries). Under KVM it happens on the first ATAPI read.
    This is the "endless lockups with the EIDE driver" the community reports for
    every QEMU newer than ~0.9, and the reason VOM pins 0.8.2.
-4. Dead ends tried: KVM (worse), `-M isapc` + the generic "EIDE and ATAPI"
+4. Dead ends tried: KVM with its own in-kernel PIC (worse; KVM with QEMU's PIC works, see "KVM and disk DMA"), `-M isapc` + the generic "EIDE and ATAPI"
    driver (garbage screen under KVM), QEMU 7.0.0 build (moot once the root
    cause was found — its IDE/PIC core is the same as 11's).
 
@@ -95,6 +95,43 @@ otherwise. Built as a station-specific `qemu-system-i386` from the kernel-hive
 QEMU fork (11.0.2 + fast-poll) into **`/opt/qemu-rhapsody`**, like
 `/opt/qemu-hppa` for hpuxvue; patch source
 `streamhost/qemu-patches/0006-i8259-lenient-spurious-cascade.patch`.
+
+## KVM and disk DMA (2026-12-29)
+
+The station ran on TCG until 2026-12-29 and was slow to use. It runs on KVM since,
+and needs two things for that. Either one missing makes it unusable.
+
+1. **The PIC must be QEMU's**: `-machine ...,accel=kvm,kernel-irqchip=split` with
+   `KH_I8259_LENIENT_CASCADE=1`. KVM's in-kernel PIC does not have the cascade fix
+   above, and the guest wedges in the boot's first disk reads with the same end
+   state (master `isr=04`, slave `irr=c0`). `kernel-irqchip=off` works too, but
+   only with `-cpu pentium2,-apic`.
+2. **The disk must be on bus-master DMA.** Apple's EIDE driver does PIO with a loop
+   of single 32-bit `in` instructions, one KVM exit each: about 300 KB/s, slower
+   than TCG. DMA has two switches:
+   - `"Bus Master" = "Yes";` in `/private/Drivers/i386/EIDE.config/Instance0.table`
+     (the old file is beside it as `Instance0.table.pio`);
+   - bit 2 of the IDE function's PCI command register. The driver reads it and
+     stays on PIO when it is clear. A period BIOS sets it, SeaBIOS does not. The
+     launcher sets it over QMP on a cold boot, while the boot prompt counts down.
+     The golden carries the bit, so a reset needs nothing.
+
+   `dmesg` says `hc0: PCI bus master DMA: Enabled` and `hd0: using DMA transfers.`
+
+A golden made under TCG does not run under KVM: `KVM: entry failed, hardware error
+0x80000021` (the saved task register is marked available, not busy; that is the
+likely reason, not a proven one). So the move took a cold boot and a new golden.
+
+Measured on two clones side by side, the old golden on TCG and the new one on KVM:
+
+| | TCG, PIO | KVM, DMA |
+|---|---|---|
+| perl loop, 300 000 rounds | 2.38 s | 0.19 s |
+| 20 MB from the raw disk | 9.64 s | 0.26 s |
+| TextEdit, double-click to its window | 9.5 s | 1.3 s |
+
+About 50 s of disk reads and copies with the mouse moving throughout lost no
+interrupt. The emulator's idle CPU use is the same as before, about 40 % of a core.
 
 ## Install (what was done, in order)
 
@@ -156,8 +193,8 @@ QEMU fork (11.0.2 + fast-poll) into **`/opt/qemu-rhapsody`**, like
 
 - Builder: `scripts/build-guests/tiles/rhapsody.sh` (TODO — recipe from the rig)
 - Canonical output: `rhapsody-golden.qcow2` + internal `golden` snapshot
-- QEMU: `/opt/qemu-rhapsody/bin/qemu-system-i386`, `pc-i440fx-11.0`, TCG
-  (KVM to be re-tested with the fixed PIC), `pentium2`, 64 MB, `-vga cirrus`
+- QEMU: `/opt/qemu-museum-8/bin/qemu-system-i386`, `pc-i440fx-11.0`, KVM with
+  `kernel-irqchip=split`, `pentium2`, 64 MB, `-vga cirrus`
   (GD5446, 800x600x16), IDE disk 2 GB, `-device tulip` on the retronet tap
   `rhaprn0` (was `-device i82557b` user-net), PS/2 mouse, COM1 to
   `serial.log`, `-display dbus,p2p=on`.
@@ -191,7 +228,7 @@ autolaunched apps start hidden; the Dock is not scriptable):
 ## The pointer is an absolute write, not a loop and not a device
 
 Rhapsody DR2 keeps **its own** pointer coordinate in guest RAM, as a
-`Point{int16 x, int16 y}` at guest-physical **`0x0050fdac`**. So the browser's
+`Point{int16 x, int16 y}` at guest-physical **`0x00515dac`**. So the browser's
 absolute pixel is not dead-reckoned and not converged on — it is **written
 there**, and published with one small relative event.
 
@@ -218,17 +255,17 @@ fractional accumulator, so a 2-unit nudge is 1 px on 38 of 40 measured trials an
 write, not a loop step: no gain, and each attempt is complete in itself.
 
 **The address is bound to the golden, and the device fails closed.**
-`0x0050fdac` is not architectural — it is fixed only because `loadvm golden`
+`0x00515dac` is not architectural — it is fixed only because `loadvm golden`
 restores RAM verbatim, so it is valid for the life of *that* checkpoint.
 `kh-ramabs` therefore verifies it at connect (the value must be a plausible
 on-screen point, and a probe publish must land) and **refuses every write** if it
 cannot, so a stale address degrades the station to its relative path instead of
 corrupting guest memory. `STAT` reports `pos=unknown` in that state.
-**Re-baking the golden means re-deriving the address** — four `pmemsave` dumps at
+**Re-baking the golden means re-deriving the address** — four RAM dumps at
 four framebuffer-verified positions and a search for the address whose
 `value − observed` bias is constant; about an hour, written up in
 [`../lab/RHAPSODY-ABSOLUTE-POINTER.md`](../lab/RHAPSODY-ABSOLUTE-POINTER.md).
-A second, derived copy at `0x00eae020` tracks the coordinate but is **not** an
+A second, derived copy at `0x0106a020` tracks the coordinate but is **not** an
 input; writing it alone does nothing.
 
 **No golden recapture was needed.** `kh-ramabs` registers no
@@ -296,7 +333,7 @@ What that does, and why it looks like a pointer bug:
 3. The guest keeps running: the timer is IRQ0 on the MASTER, so the desktop and
    the OmniWeb ticker animate normally and the machine looks alive.
 4. `kh-ramabs` keeps working too, because a guest-RAM write needs no interrupt —
-   so the commanded coordinate at `0x0050fdac` tracks the visitor's mouse
+   so the commanded coordinate at `0x00515dac` tracks the visitor's mouse
    exactly. But the publish nudge is a PS/2 event the guest can no longer take,
    so the window server never repaints, the device gives up after 6 tries, and
    **the only visible symptom on a static 1998 desktop is a frozen cursor.**
@@ -399,12 +436,15 @@ su guest -c "defaults write NSGlobalDomain NSPrinterHost hpm477"
 - **Proof, 2026-12-24:** OmniWeb's Alt-P, Return on the live station put the
   Apple page of 8 May 1998 in the printer's bin in colour in 19 s.
 - **The walk-in seed has no printer**: a walk-in clone is on `vmbr-wi`, from
-  which the printer cannot be reached, so `/data/vms/walkin/seeds/` keeps the
-  golden of 2026-09-14.
+  which the printer cannot be reached. The seed is the same cold boot as the
+  station's golden with the printer's NetInfo entries and defaults removed, so
+  the pointer address is the same. Launcher and seed must change together.
 
 ## Golden, input, and rollback
 
-- `golden` recaptured 2026-12-24 with the printer; first baked 2026-08-18 on the station itself
+- `golden` baked 2026-12-29 from a cold boot under KVM (printer kept, OmniWeb on the
+  Apple page); the TCG one is `rhapsody-golden.qcow2.pre-kvm-20261229` beside it and
+  needs the launcher `qemu-streamhost.sh.pre-kvm-20261229`. First baked 2026-08-18 on the station itself
   (`/data/vms/streamhost/stations/rhapsody/rhapsody-golden.qcow2`, internal
   snapshot, 52.5 MiB vmstate) from a cold boot on the production launcher's
   device set: the desktop after autologin, nothing curated. `loadvm golden -S`
@@ -449,7 +489,6 @@ su guest -c "defaults write NSGlobalDomain NSPrinterHost hpm477"
 - After landing, rebuild+deploy the daemon from main
   (`build-deploy.sh --canary rhapsody`) so `current` points at a
   `streamhost-<gitsha>` instead of the hand-built canary.
-- KVM re-test with the fixed PIC (would take the station off TCG).
 - Real poster hero (a desktop screenshot) instead of the placeholder card.
 - Builder `tiles/rhapsody.sh` has not been run end-to-end.
 

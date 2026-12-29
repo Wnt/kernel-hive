@@ -44,7 +44,7 @@
         "kbd_note": "Workspace Manager desktop; labctl exec gives a root shell over serial. Type into TextEdit/Terminal via labctl keys — unverified via UI",
         "audio_trigger": null,
         "validated": false,
-        "note": "ABSOLUTE pointer with no absolute device and no control loop: the kh-ramabs control object writes the commanded pixel into the guest's own pointer coordinate (guest-physical 0x0050fdac, Point{int16 x, int16 y}) and injects one 2-unit PS/2 nudge so the window server republishes it, then reads the coordinate back and re-issues on the ~5% of nudges that publish 0 px. The address is derived against ONE golden; the object verifies it at connect and refuses to write at all if it cannot. 1024x768 RGB:555/16 on Cirrus GD5446. Station QEMU /opt/qemu-museum-5 (i8259 lenient-cascade + kh-ramabs)."
+        "note": "ABSOLUTE pointer with no absolute device and no control loop: the kh-ramabs control object writes the commanded pixel into the guest's own pointer coordinate (guest-physical 0x00515dac, Point{int16 x, int16 y}) and injects one 2-unit PS/2 nudge so the window server republishes it, then reads the coordinate back and re-issues on the ~5% of nudges that publish 0 px. The address is derived against ONE golden; the object verifies it at connect and refuses to write at all if it cannot. 1024x768 RGB:555/16 on Cirrus GD5446. Station QEMU /opt/qemu-museum-8 (i8259 lenient-cascade + kh-ramabs)."
       }
     },
     "labctl": {
@@ -70,7 +70,7 @@
     "goldenOrder": 63,
     "actionMapOrder": 37,
     "bringUpGroup": 0,
-    "stationsManifestPrelude": "\n# rhapsody (slot 146) — Rhapsody 5.1 Developer Release 2 for Intel (Apple, 1998):\n#   the Platinum Finder on the NeXT/Mach substrate. qemu-system-i386 from\n#   /opt/qemu-museum-5 (kernel-hive fork + i8259 lenient-cascade patch, without\n#   which the Mach kernel loses every IDE interrupt, plus 0007 kh-ramabs). TCG,\n#   pentium2, 64 MB, one 2 GB IDE disk, Cirrus GD5446 at 1024x768x16, tulip\n#   (DEC 21143) bridged onto the retronet, PS/2 mouse. loadvm golden -S (the\n#   daemon resumes); the checkpoint restores with OmniWeb 3.0 open on the\n#   corpus web.\n#   POINTER: absolute with no absolute device and no control loop — `-device\n#   kh-ramabs` writes the commanded pixel into Rhapsody's OWN pointer coordinate\n#   in guest RAM and publishes it with one 2-unit PS/2 nudge, so the hotspot is\n#   never in the path and the device set is unchanged (no golden recapture). The\n#   address is bound to the golden; kh-ramabs verifies it at connect and refuses\n#   every write otherwise. Needs the station binary rebuilt with qemu-patch 0007\n#   INSTALLED BEFORE this launcher.\n",
+    "stationsManifestPrelude": "\n# rhapsody (slot 146) — Rhapsody 5.1 Developer Release 2 for Intel (Apple, 1998):\n#   the Platinum Finder on the NeXT/Mach substrate. qemu-system-i386 from\n#   /opt/qemu-museum-8 (kernel-hive fork + i8259 lenient-cascade patch, without\n#   which the Mach kernel loses every IDE interrupt, plus 0007 kh-ramabs). KVM,\n#   pentium2, 64 MB, one 2 GB IDE disk, Cirrus GD5446 at 1024x768x16, tulip\n#   (DEC 21143) bridged onto the retronet, PS/2 mouse. loadvm golden -S (the\n#   daemon resumes); the checkpoint restores with OmniWeb 3.0 open on the\n#   corpus web.\n#   POINTER: absolute with no absolute device and no control loop — `-device\n#   kh-ramabs` writes the commanded pixel into Rhapsody's OWN pointer coordinate\n#   in guest RAM and publishes it with one 2-unit PS/2 nudge, so the hotspot is\n#   never in the path and the device set is unchanged (no golden recapture). The\n#   address is bound to the golden; kh-ramabs verifies it at connect and refuses\n#   every write otherwise. Needs the station binary rebuilt with qemu-patch 0007\n#   INSTALLED BEFORE this launcher.\n",
     "bindingPrelude": "",
     "bindingComment": "NeXTSTEP -> Rhapsody -> Mac OS X lineage"
   },
@@ -127,12 +127,12 @@
       "TextEdit"
     ],
     "blurb": "It looks like a Mac, but this is an ordinary PC. Apple gave the system to software developers to try out.",
-    "notes": "Intel build under TCG on a station-specific QEMU (/opt/qemu-museum-5, i8259 lenient-cascade patch). Sits between the nextstep station and the macos poster."
+    "notes": "Intel build under KVM on a station-specific QEMU (/opt/qemu-museum-8, i8259 lenient-cascade patch). Sits between the nextstep station and the macos poster."
   },
   "emulator": {
     "family": "QEMU",
     "version": "11.0.2",
-    "source": "github.com/Wnt/qemu branch museum, in /opt/qemu-museum-5 (docs/lab/MUSEUM-QEMU.md)"
+    "source": "github.com/Wnt/qemu branch museum, in /opt/qemu-museum-8 (docs/lab/MUSEUM-QEMU.md)"
   },
   "ui": "desktop",
   "notes": [
@@ -186,21 +186,21 @@
         "--env-append-file",
         "$T/rhapsody/station.env.fixture"
       ],
-      "deviceSetId": "rhapsody-dr2-tcg-p2-cirrus-tulip-1024x768",
+      "deviceSetId": "rhapsody-dr2-kvm-p2-cirrus-tulip-1024x768",
       "launcher": "streamhost/stations/rhapsody/qemu-streamhost.sh",
       "envFixture": "streamhost/stations/rhapsody/station.env.fixture",
-      "binary": "/opt/qemu-museum-5/bin/qemu-system-i386",
+      "binary": "/opt/qemu-museum-8/bin/qemu-system-i386",
       "machine": "pc-i440fx-11.0",
-      "accel": "tcg",
+      "accel": "kvm",
       "cpu": "pentium2",
       "memoryMB": 64,
       "smp": 1,
       "vga": "cirrus",
       "deviceSetSummary": [
-        "/opt/qemu-museum-5/bin/qemu-system-i386",
+        "/opt/qemu-museum-8/bin/qemu-system-i386",
         "-name streamhost-rhapsody",
-        "-accel tcg -m 64 -smp 1",
-        "-machine pc-i440fx-11.0 -cpu pentium2",
+        "-m 64 -smp 1",
+        "-machine pc-i440fx-11.0,accel=kvm,kernel-irqchip=split -cpu pentium2",
         "-rtc base=localtime",
         "-drive file=$D/rhapsody-golden.qcow2,format=qcow2,if=ide,index=0 -boot c",
         "-vga cirrus",
@@ -209,7 +209,7 @@
         "-serial file:$D/serial.log",
         "$LOADVM",
         "-chardev socket,id=ptr0,path=$D/ptr.sock,server=on,wait=off",
-        "-device kh-ramabs,chardev=ptr0,addr=0x0050fdac,layout=point16le,width=1024,height=768,nudge-units=2,nudge-px=1",
+        "-device kh-ramabs,chardev=ptr0,addr=0x00515dac,layout=point16le,width=1024,height=768,nudge-units=2,nudge-px=1",
         "-qmp unix:$D/qmp.sock,server=on,wait=off",
         "-pidfile $D/qemu.pid"
       ],
@@ -218,19 +218,19 @@
         "reason": "tracked verbatim launcher is the deployed launcher. Joined the retronet web plane 2026-08-23: the netdev went user(slirp) -> tap rhaprn0 on vmbr-rn and the NIC went i82557b -> tulip (DEC 21143), because Apple's Intel82557 driver programs the chip in flexible mode and QEMU's eepro100 model never delivers a received frame (Ipkts stuck at 0). Both the -device change and mac= bind only on a COLD boot, so the golden was re-baked cold on this device set 2026-08-23 with OmniWeb 3.0 installed; docs/lab/retronet/WEB-STATION-rhapsody.md Absolute pointer landed 2026-08-30: a `-chardev socket` plus `-device kh-ramabs` writing the guest's own pointer coordinate. kh-ramabs registers NO VMStateDescription and touches no emulated hardware, so it adds no section to the migration stream and the golden baked 2026-08-23 still restores on this device set - the pointer change needs NO recapture. It does need the station binary rebuilt with streamhost/qemu-patches/0007-kh-ramabs-guest-ram-absolute-pointer.patch, and the BINARY MUST BE INSTALLED BEFORE THE LAUNCHER (`-device kh-ramabs` is an unknown device on an older binary and QEMU refuses to start)."
       },
       "pointerRamAddress": {
-        "addr": "0x0050fdac",
+        "addr": "0x00515dac",
         "layout": "point16le",
-        "derivedAgainstGolden": "2026-08-23 cold re-bake (retronet tulip device set)",
-        "note": "Guest-physical address of Rhapsody DR2's own pointer coordinate, the input the kh-ramabs control object writes. UNLIKE an architectural low-memory global this is valid only for the golden it was derived against: `loadvm golden` restores RAM verbatim, so the address is fixed for the life of THAT checkpoint and no longer. RE-BAKING THE GOLDEN REQUIRES RE-DERIVING IT (recipe: docs/guests/rhapsody.md, the four-position pmemsave bias search - about an hour). A second, DERIVED copy at 0x00eae020 tracks it but is not an input; writing that one alone does nothing. kh-ramabs verifies the address at connect and refuses every write if verification fails, so a stale address degrades the station to its relative path rather than corrupting guest memory."
+        "derivedAgainstGolden": "2026-12-29 cold re-bake (KVM, bus-master DMA)",
+        "note": "Guest-physical address of Rhapsody DR2's own pointer coordinate, the input the kh-ramabs control object writes. UNLIKE an architectural low-memory global this is valid only for the golden it was derived against: `loadvm golden` restores RAM verbatim, so the address is fixed for the life of THAT checkpoint and no longer. RE-BAKING THE GOLDEN REQUIRES RE-DERIVING IT (recipe: docs/guests/rhapsody.md, the four-position pmemsave bias search - about an hour). A second, DERIVED copy at 0x0106a020 tracks it but is not an input; writing that one alone does nothing. kh-ramabs verifies the address at connect and refuses every write if verification fails, so a stale address degrades the station to its relative path rather than corrupting guest memory."
       },
       "qemuBuild": {
-        "prefix": "/opt/qemu-museum-5",
+        "prefix": "/opt/qemu-museum-8",
         "forkUrl": "github.com/Wnt/qemu",
         "forkBranch": "museum",
-        "forkCommit": "d8c8119f8e7c06a2aae88810e962392fd0d3aa90",
+        "forkCommit": "c042a7d59e777332f740e009fe7e6d532c57ccbd",
         "patches": [],
         "configure": "scripts/provision/build-museum-qemu.sh",
-        "binarySha256": "007f82b57e612bd8235159dc9dbc37d24f596bb4520aeea68e90915baeb7aaea",
+        "binarySha256": "0d8a601ce525fc8cfeb2c9b06f6037962c8e744388a4af3edcea2b540cece7b1",
         "note": "One build for every station: docs/lab/MUSEUM-QEMU.md. The branch holds the patches."
       }
     }
