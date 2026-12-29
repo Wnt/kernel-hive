@@ -120,6 +120,10 @@ def open_kit(a, arts):
             gap(o, (75, 95.5), (182, 194.6), (345, 354.8))
         if o.name.startswith("handle"):
             gap(o, (75, 95.5), (182, 197.5), (354.8, 359.6))
+        if o.name.startswith("handle") and middle(o).y > 0:
+            gap(o, (80, 95.5), (194, 203), (70, 83))
+        if o.name.startswith("r_screen"):  # dark plates behind the moulding, over the well
+            gap(o, (29, 95), (150, 200), (350, 364))
         if o.name.startswith("c_rail"):
             geo.cut(o, [geo.box("s", (30, 9, 40), (UX + 84, UY + y, 356), None, 0) for y in (-26, 26)])
         if o.name.startswith("c_front"):  # openings for the loudspeaker and the buttons
@@ -164,10 +168,17 @@ def open_kit(a, arts):
     ax, az = lay.HINGE
 
     add("chassis", "Case", body + fr.chassis(m, arts), [], "Steel frame with the rear, the top and the feet. The flat cable of the hard disk stays in it.", ao=(2048, 1024))  # fmt: skip
-    # the curled lower edge of the door would turn up into the case: the hinge comes out 10 mm with it, a little more half way
+    # the curled lower edge of the door would turn up into the case: the hinge comes out 10 mm with it, a little more half way.
+    # The well of the slots would rise through the rear moulding over it: door and hinge dip and slide out as much as it turns up
+    dip = [
+        mv(1, (0, 0, -14), (0.03, 0.26)),
+        mv(1, (0, 0, 14), (0.29, 0.55)),
+        mv(1, (8, 0, 0), (0.12, 0.28)),
+        mv(1, (-8, 0, 0), (0.5, 0.75)),
+    ]
     out = [mv(1, (10, 0, 0), (0, 0.25)), mv(1, (3, 0, 0), (0.4, 0.55)), mv(1, (-3, 0, 0), (0.85, 1))]
-    add("hinge", "Hinge of the side door", fr.hinge(m, arts), out, "A long steel hinge along the lower edge of the case.", rests=("chassis", "panel_door"))  # fmt: skip
-    add("panel_door", "Side door", door + fr.door_inside(m, arts), [op.hinge(1, (UX + ax, UY, az), (0, 1, 0), 90), mv(1, (1.5, 2.8, 0), (0, 0.12)), mv(1, (-1.5, -2.8, 0), (0.4, 0.5)), mv(1, (0, 0, -6), (0.06, 0.18)), mv(1, (0, 0, 6), (0.32, 0.5)), *out],
+    add("hinge", "Hinge of the side door", fr.hinge(m, arts), [*out, *dip], "A long steel hinge along the lower edge of the case.", rests=("chassis", "panel_door"))  # fmt: skip
+    add("panel_door", "Side door", door + fr.door_inside(m, arts), [op.hinge(1, (UX + ax, UY, az), (0, 1, 0), 90), mv(1, (1.5, 2.8, 0), (0, 0.12)), mv(1, (-1.5, -2.8, 0), (0.4, 0.5)), *out, *dip],
         "Carries the logic board, the slots and all the ports. Its bracket with four openings guides long cards and holds an AirPort card, which was an option.", ao=(1024, 1024), planar=(), rests=("chassis",))  # fmt: skip
     add("panel_left", "Left side panel", left, route(10, (-150, 0, 0), (0, 0, -27)), "Clear plastic over a silver painted sheet.", ao=(256, 512))  # fmt: skip
     add("panel_front", "Front panel", front, route(10, (0, -110, 0), (0, 0, -30), t0=0.45), "Two mirrored drive doors, the loudspeaker grille and four air intakes.", ao=(512, 512))  # fmt: skip

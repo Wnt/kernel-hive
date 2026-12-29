@@ -52,7 +52,7 @@ The lower door is the blank of the second optical bay: no drive stands behind it
 
 | Item | Modelled | Source | Status |
 |---|---|---|---|
-| Side door | turns 90 degrees about x 82, z 39.5, with the logic board, the slots and the ports | SM "Opening the Computer"; sideopen | SCALED; it slides out 10 mm with its hinge so that its curled edge clears the case, ESTIMATE |
+| Side door | turns 90 degrees about x 82, z 39.5, with the logic board, the slots and the ports | SM "Opening the Computer"; sideopen | SCALED; on the way it slides out up to 21 mm and dips 14 mm with its hinge, so that its curled edge and the slot well clear the case; a corner of the lower rear handle foot and dark plates behind the moulding are trimmed in the openable model, ESTIMATE |
 | Logic board | outline, holes, sockets, chips, cans, copper fields | board, laid flat, 4.43 and 4.54 pixels a mm | SCALED; tracks and the smallest parts invented |
 | Colour of the boards | logic board blue, processor card blue green | sideopen, MDD open, JG; the sample in SM is green | agrees with three real machines; exact shade ESTIMATE |
 | Logic board, solder side | pins and holes of what is on the front | none found | ESTIMATE |
