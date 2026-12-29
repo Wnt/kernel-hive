@@ -117,3 +117,22 @@ Re-press it rather than settling: `scripts/retronet/web/era-press.py press <host
 pushes them into CT 951. Most hollow sites here are a capture-date mismatch between the
 page and its assets, or a crawl that hit its budget. [`ERA-PRESS.md`](ERA-PRESS.md) is
 the tool; corpus bytes are copyright and are never committed.
+
+When only a few pictures of one page are missing, or one section of a site is wanted,
+`scripts/retronet/web/era_mend.py` is lighter. It runs on labhost and writes straight into the corpus,
+only files that are not there:
+
+```sh
+python3 era_mend.py --dry-run http://www.sgi.com/o2/                    # what the page lacks
+python3 era_mend.py --pause 5 http://www.sgi.com/o2/                    # fetch it, nearest capture first
+python3 era_mend.py --section --date 19970219 --until 19980601 http://www.hp.com/wsg/
+```
+
+It asks for one thing at a time and stops at the first 429 or 5xx (exit 3). Then leave archive.org
+alone for an hour or more, and make no requests by hand next to it: on 2026-12-29 a run with a 3 s
+pause plus a few queries by hand was enough for a 429. Many holes cannot be mended: of the pictures
+missing from `/o2/`, `/onyx2/` and `/Products/Indy/` of `www.sgi.com` and from
+`home.microsoft.com`, archive.org had none from the 1990s.
+
+A page can also be complete and still not open. `www.microsoft.com/` sends Internet Explorer on to
+`/ie40.htm`, which the corpus does not have. Look at a page in the machine's own browser first.

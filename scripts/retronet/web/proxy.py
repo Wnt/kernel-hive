@@ -151,6 +151,11 @@ CONTENT_TYPES = {
 # Markers an archived HTML response opens with, for the octet-stream sniff below.
 HTML_SNIFF_MARKERS = (b"<!doctype html", b"<html", b"<head", b"<title", b"<body", b"<frameset")
 
+# Parts a page pulls in by itself. Netscape 4 shows whatever answers for them IN PLACE OF the page,
+# so a missing style sheet answered with the miss page replaced a page the museum does have.
+PAGE_PART_MISS = {".css": "text/css", ".js": "application/x-javascript"}
+PART_MISS_BODY = b"/* not in the museum's internet */\n"
+
 # A hostname we are willing to serve as a corpus directory. Anything else is a
 # malformed request, never a filesystem path.
 HOST_RE = re.compile(r"^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$")
@@ -407,6 +412,9 @@ class ProxyHandler(BaseHTTPRequestHandler):
         also RECORDED: it is the most honest signal this system produces about
         what it lacks — a station asked, and we had nothing. See `record_miss`."""
         record_miss(self.server.requests_dir, host, path)
+        part = os.path.splitext(path)[1].lower()
+        if part in PAGE_PART_MISS:
+            return self.send_part_miss(PAGE_PART_MISS[part])
         known = os.path.isdir(os.path.join(self.server.corpus_root, host)) or (host in self.server.known_hosts())
         where = f"http://{host}{path}"
         if known:
@@ -472,6 +480,16 @@ class ProxyHandler(BaseHTTPRequestHandler):
             self.wfile.write(data)
 
     # -- helpers --------------------------------------------------------------
+    def send_part_miss(self, ctype: str):
+        """A style sheet or script the museum lacks: 404, with an empty comment in the part's own type."""
+        self.send_response(404)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(PART_MISS_BODY)))
+        self.send_header("Connection", "close")
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(PART_MISS_BODY)
+
     def send_era(self, code, title, heading, paras, extra=""):
         data = era_page(title, heading, paras, extra)
         self.send_response(code)

@@ -38,6 +38,8 @@ Two scripts in `scripts/fuel/guest`, run once as root:
 The queue belongs to ESP Print Pro, which is CUPS. Its own filters ask for a licence, so
 `/etc/cups/interfaces/hpm477` converts text with IRIX's `lptops` and passes PostScript through to
 `socket://10.99.0.50:9100`. `print-bake.sh` of the Indy does not suit this disk: `lp` here is not IRIX's.
+`scripts/sgi/print-apps.sh` gives the queue to the programs with settings of their own: OpenOffice, xpdf (also as
+`acroread`) and GSview. Each had an empty or a wrong print command. Mozilla's home page is `http://www.sgi.com/`.
 
 IRIX's iconv knows `ISO8859-1` but not `ISO-8859-1`. Gaim then shows "There was an error receiving
 this message" for whatever HiveBot says; `icq-bake.sh` changes the name in `liboscar.so`.

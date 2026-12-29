@@ -160,6 +160,14 @@ our copy of X"*; anything else gets *"X isn't part of the museum's internet"*.
 `sites.json` is read best-effort with an mtime cache; its absence is valid (an
 empty corpus is a valid corpus — everything is then a 404).
 
+**A missing style sheet or script never gets the notice page.** Netscape 4 shows
+whatever answers for a page's `.css` or `.js` *in place of the page*, so one lost
+style sheet hid a page the museum does have. Such a miss is still a 404 and still
+journalled, but its body is an empty comment in the part's own type. Seen on
+win311 with Netscape 4.08 at `www.microsoft.com/windows/ie/win31/main.htm`; on
+2026-12-29, 3001 of 42 053 corpus pages lacked such a part. `test_proxy.py` holds
+the cases.
+
 | Path in the CT | What |
 |---|---|
 | `/opt/retronet-proxy/proxy.py` | the proxy (read-only to the service) |

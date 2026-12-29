@@ -59,7 +59,7 @@ chmod 755 /usr/bin/X11/Mosaic
   cat Mosaic.ad
   cat <<'F'
 
-Mosaic*homeDocument:	http://search.retronet/
+Mosaic*homeDocument:	http://www.sgi.com/Products/hardware/Indigo2/products/
 Mosaic*printCommand:	/usr/bsd/lpr
 Mosaic*autoPlaceWindows:	False
 F

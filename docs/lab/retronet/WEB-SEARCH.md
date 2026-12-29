@@ -57,15 +57,23 @@ server speaks HTTP/1.0 with `Connection: close`, and normalises both origin-form
 
 AltaVista-ish, parsed in `rn_index.parse_query`:
 
-- bare words — **OR**, and each match adds to the score;
-- `+word` — **required** (a document without it is dropped);
-- `-word` — **excluded**;
-- `"a phrase"` — the phrase must appear as a substring (title + text).
+- bare words — **OR**; a page with more of them comes first;
+- `+word` — **required** (a document without it is dropped); `+ word` is the same;
+- `-word` — **excluded**, and so is `-"a phrase"`;
+- `"a phrase"` — **required**: the words, whole, side by side, in the title or in the
+  text. Punctuation between them does not matter. A closing quote that is missing, or
+  typed as an apostrophe, ends the phrase at the end of the line;
+- a word with punctuation inside, `tcp/ip` or `os/2`, is searched as a phrase.
 
-Ranking (`rn_index._score`): body term-frequency, **+5** per query word that
-also hits the title, **+3** per distinct query word matched (so a document
-matching more of the query beats one matching a single word many times), **+10**
-per phrase present. Ties break by URL, so results are deterministic.
+Ranking (`rn_index._score`): **100** per distinct query term matched, its number of
+occurrences up to 50, and **+5** when it is in the title. So a page with every term
+comes before a page with one of them many times. Ties break by URL, so results are
+deterministic. The snippet is the window that shows the most terms, required ones first,
+and only whole words are bold: a snippet that bolded the "sun" of "misunderstood" and
+never showed the required "fire" looked like a search that ignored the plus.
+
+Files with an HTML name that hold a download are left out of the index, and UTF-16
+pages are decoded. `test_rn_index.py` holds the cases.
 
 ## How the index is (re)built
 
