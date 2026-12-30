@@ -1,0 +1,20 @@
+#!/bin/sh
+# in.sh: run as root inside Rhapsody by bake.sh, in the folder with everything the museum adds.
+# Each part may be left out of the folder: then what the disk has stays.
+if [ -f hivecut-src.tar.gz ]; then
+  echo "== HiveCut"
+  /usr/local/bin/gkill HiveCut
+  [ -f hivecut-films.tar.gz ] && gzip -dc hivecut-films.tar.gz | gnutar xf -
+  gzip -dc hivecut-src.tar.gz | gnutar xf -
+  sh hivecut/tools/install.sh || exit 1
+fi
+if [ -d moviekeys ]; then
+  echo "== QuickTimePlayer"
+  cd moviekeys && sh mk.sh || exit 1
+  cd .. || exit 1
+fi
+if [ -f ps2fix.pl ]; then
+  echo "== PS/2 drivers"
+  perl ps2fix.pl || exit 1
+fi
+echo "== all in"
