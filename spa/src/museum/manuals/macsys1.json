@@ -53,7 +53,7 @@
           "Type `500` and press {Enter}."
         ] },
         { "done": "The Total goes from 1175 to 1255." },
-        { "note": "No such disk? Point at {File} in the top line, hold the button down, move to {Eject} and let go. The next disk goes in. Do it until yours comes." }
+        { "note": "No such disk? You have just left a program, and the Macintosh takes its disks in one by one. Wait: all four are back in under a minute." }
       ]
     },
     {
@@ -67,7 +67,7 @@
           "Step back from the Macintosh and take the pages from the printer beside it."
         ] },
         { "done": "You have a newspaper called Special Edition, with the head of Aldus Manutius." },
-        { "note": "No such disk? Point at {File} in the top line, hold the button down, move to {Eject} and let go. The next disk goes in. Do it until yours comes." }
+        { "note": "No such disk? You have just left a program, and the Macintosh takes its disks in one by one. Wait: all four are back in under a minute." }
       ]
     }
   ]
