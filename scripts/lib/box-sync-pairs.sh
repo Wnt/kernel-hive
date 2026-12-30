@@ -343,6 +343,7 @@ box_sync_load_pairs() {
   # job's sender, and /print-activity reads it there.)
   box_sync_add_pair hpm477-checkpoint streamhost/stations/hpm477/checkpoint.sh "$BOX_ROOT/stations/hpm477/checkpoint.sh" exact repo
   box_sync_add_pair hpm477-watchdog streamhost/stations/hpm477/watchdog.sh "$BOX_ROOT/stations/hpm477/watchdog.sh" exact repo
+  box_sync_add_pair hpm477-doorbell streamhost/stations/hpm477/doorbell.py "$BOX_ROOT/stations/hpm477/doorbell.py" exact repo
   # win2000 retronet: same shape as win98se — its bridge-tap lifecycle helper and
   # its own ICQ presence healer (the timer/nudge is per-station, targeting the
   box_sync_add_pair win2000-icq-nudge scripts/retronet/win2000-icq-nudge.py /usr/local/sbin/win2000-icq-nudge.py exact repo

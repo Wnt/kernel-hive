@@ -56,6 +56,16 @@ class Hold(Folder):
         self.assertLess(self.pass_(86_400, True)[-1], awake.MOST_S)
         self.assertEqual(sum("not held any more" in line for line in self.said), 1)
 
+    def test_the_printer_is_held_to_the_end_of_its_work(self):
+        for _ in range(3000):
+            self.holder.at_work({awake.PRINTER})
+            self.now += awake.POLL_S
+        lease = self.root / "wake" / f"{awake.PRINTER}.lease"
+        lease.unlink()
+        self.holder.at_work({awake.PRINTER})
+        self.assertTrue(lease.exists())
+        self.assertFalse(any("not held any more" in line for line in self.said))
+
     def test_the_next_job_holds_it_again(self):
         self.pass_(2 * awake.MOST_S, True)
         self.pass_(awake.QUIET_S + 10, False)

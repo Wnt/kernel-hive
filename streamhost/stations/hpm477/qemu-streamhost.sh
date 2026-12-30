@@ -124,7 +124,7 @@ SELF="$HERE/$(basename "${BASH_SOURCE[0]}")"
 
 stop() {
   systemctl stop "$WATCH_SVC.service" 2>/dev/null || true
-  systemctl stop "kh-$ID-phonebook.service" 2>/dev/null || true
+  systemctl stop "kh-$ID-phonebook.service" "kh-$ID-doorbell.service" 2>/dev/null || true
   systemctl stop "kh-$ID-ui.socket" "kh-$ID-ui.service" 2>/dev/null || true
   systemctl stop "$SVC.service" 2>/dev/null || true
   systemctl reset-failed "$SVC.service" 2>/dev/null || true
@@ -434,6 +434,25 @@ start_phonebook() {
     /usr/bin/python3 -I "$PHONEBOOK" --printer "http://$UNIT_ADDR" || true
 }
 
+# Wakes the paused unit for a print job or anything else that comes over the retronet
+# (doorbell.py). A rig without an uplink hears nobody, and its checkpoint is made paused.
+start_doorbell() {
+  [ "$NET" = retronet ] && [ -n "$UPLINK" ] || return 0
+  local mac
+  mac="$(curl -s -m 4 "http://127.0.0.1:$UI_PORT/api/state" | python3 -c '
+import json, sys
+print((json.load(sys.stdin).get("printer") or {}).get("mac") or "")' 2>/dev/null || true)"
+  systemctl stop "kh-$ID-doorbell.service" 2>/dev/null || true
+  systemctl reset-failed "kh-$ID-doorbell.service" 2>/dev/null || true
+  systemd-run --quiet --collect --unit "kh-$ID-doorbell" -p "BindsTo=$SVC.service" -p "After=$SVC.service" \
+    -p "NetworkNamespacePath=/run/netns/kh-$ID" -p Restart=always -p RestartSec=1 -p MemoryMax=64M \
+    -p "CapabilityBoundingSet=CAP_NET_RAW CAP_DAC_OVERRIDE" -p NoNewPrivileges=yes -p PrivateDevices=yes \
+    -p "RestrictAddressFamilies=AF_UNIX AF_PACKET" -p ProtectSystem=strict -p ProtectHome=yes \
+    -p ReadWritePaths=/run/streamhost/wake \
+    /usr/bin/python3 -I "$HERE/doorbell.py" --qmp "$RT/qmp.sock" --lease "/run/streamhost/wake/$ID.lease" \
+    --unit-addr "$UNIT_ADDR" --unit-mac "$mac" --ui-port "$UI_PORT" || true
+}
+
 # The checkpoint remembers the MAC address the bridge had when it was made, and a
 # bridge's address follows its ports. Until the printer asks again, minutes later,
 # its answers to labhost go nowhere: what a visitor prints from the page is lost.
@@ -456,6 +475,7 @@ if resume_ok "$live_net"; then
     # station-9: the checkpoint's wifi_started and firmware error (watchdog.sh).
     if resume_check; then
       start_watch
+      start_doorbell
       start_phonebook
       exit 0
     fi
@@ -475,6 +495,7 @@ fresh_unit
 launch
 if wait_qmp; then
   start_watch
+  start_doorbell
   start_phonebook
   exit 0
 fi

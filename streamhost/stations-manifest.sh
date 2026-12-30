@@ -1425,7 +1425,7 @@ emit c64basic \
 # hpm477 (VMID 227) — HP Color LaserJet Pro MFP M477fdw: the printer's own firmware on the
 #   emulator project's patched QEMU (qemu-system-arm, machine hp-neptune, TCG), box-local, run
 #   unprivileged. VERBATIM LAUNCHER (side binary, not pve-qemu); panel LCD and touch over dbus,
-#   the rest over the hardware plane (/mfp/hpm477/ -> 127.0.0.1:31477). Always on; resetMode=restart.
+#   the rest over the hardware plane (/mfp/hpm477/ -> 127.0.0.1:31477). Paused when idle, woken by its doorbell; resetMode=restart.
 emit hpm477 \
   --tile hpm477 --vmid 227 --udp 54227 --pointer abs --input-backend \
   dbus-abs --audio off --fps 30 --launcher-file \

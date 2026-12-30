@@ -11,7 +11,8 @@ wake lease, /run/streamhost/wake/<station>.lease, which all three respect. It as
     that file grows, its machine is held.
 
 One lease lasts 90 s, which covers the pauses between two pages. A machine is held for half an hour at
-the most; then its printing has to end before it is held again. Faxes are the telephone exchange's
+the most; then its printing has to end before it is held again. Only the printer is held to the end
+of all its work: a job left in a paused printer would never come out. Faxes are the telephone exchange's
 business (scripts/phone/exchange.py holds the same leases).
 """
 
@@ -57,10 +58,10 @@ class Holder:
             if station not in self.began:
                 self.began[station] = now
                 self.log(f"{station}: prints")
-            elif self.seen[station] - self.began[station] < MOST_S <= now - self.began[station]:
+            elif station != PRINTER and self.seen[station] - self.began[station] < MOST_S <= now - self.began[station]:
                 self.log(f"{station}: has printed for {MOST_S / 60:.0f} min, not held any more")
             self.seen[station] = now
-            if now - self.began[station] < MOST_S:
+            if station == PRINTER or now - self.began[station] < MOST_S:
                 self.touch(station)
 
     def touch(self, station: str) -> None:
