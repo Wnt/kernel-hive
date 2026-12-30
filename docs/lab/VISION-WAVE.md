@@ -388,7 +388,7 @@ MAME-native. Everything up to actually starting `pce-ibmpc` is done:
    yet at a deployed rev carrying `vision` — `station-up.sh` needs that and so
    could not be used pre-merge). Wrote
    `/data/vms/streamhost/stations/vision/{station.env,x11-runtime.sh,ROLLBACK.md}`;
-   `SH_HOST_IP`/`SH_ADVERTISE_HOST` came out as the real `192.168.1.126` from
+   `SH_HOST_IP`/`SH_ADVERTISE_HOST` came out as labhost's own address from
    `registry/local.env`, not the repo's scrubbed placeholder.
 3. **Binary symlink created**:
    `/usr/local/lib/streamhost/stations/vision/current` → the same

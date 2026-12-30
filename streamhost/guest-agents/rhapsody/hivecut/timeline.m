@@ -1,4 +1,4 @@
-/* The timeline: a ruler, three picture tracks, three sound tracks. */
+/* The timeline: a ruler, three picture tracks, four sound tracks. */
 #import "app.h"
 #import <math.h>
 #import <stdlib.h>
@@ -53,8 +53,8 @@ static void bevel(NSRect r, int light, int dark)
 static float trackTop(int t, float height)
 {
     /* Picture tracks get 4 parts, sound tracks 3, titles (V3) 3. */
-    static const int before[TRACKS + 1] = {0, 3, 7, 11, 14, 17, 20};
-    return RULER + (height - RULER) * before[t] / 20;
+    static const int before[TRACKS + 1] = {0, 3, 7, 11, 14, 17, 20, 23};
+    return RULER + (height - RULER) * before[t] / 23;
 }
 
 @implementation Timeline
@@ -77,6 +77,11 @@ static float trackTop(int t, float height)
 }
 
 - (BOOL)acceptsFirstResponder
+{
+    return YES;
+}
+
+- (BOOL)acceptsFirstMouse:(NSEvent *)e
 {
     return YES;
 }
@@ -302,8 +307,8 @@ static float trackTop(int t, float height)
     [app goTo:[self frameAt:p.x]];
 }
 
-/* side: -1 the left edge, 1 the right edge */
-- (void)trim:(int)i side:(int)side from:(NSPoint)p
+/* side: -1 the left edge, 1 the right edge; NO if the mouse only clicked */
+- (BOOL)trim:(int)i side:(int)side from:(NSPoint)p
 {
     Edit *e = app->project;
     Clip was[MAXCLIPS];
@@ -361,9 +366,10 @@ static float trackTop(int t, float height)
         [app changed];
     else
         [app->undo removeLastObject];
+    return moved != 0;
 }
 
-- (void)move:(int)i from:(NSPoint)p
+- (BOOL)move:(int)i from:(NSPoint)p
 {
     Edit *e = app->project;
     Clip *c = &e->c[i], held[MAXCLIPS];
@@ -395,7 +401,7 @@ static float trackTop(int t, float height)
     ghostLen = 0;
     if (!going || (!by && to == c->track)) {
         [self setNeedsDisplay:YES];
-        return;
+        return going;
     }
     [app keep];
     slot = to - c->track;
@@ -412,12 +418,14 @@ static float trackTop(int t, float height)
     for (k = 0; k < n; k++)
         edit_add(e, &held[k]);
     [app changed];
+    return YES;
 }
 
 - (void)mouseDown:(NSEvent *)ev
 {
     NSPoint p = [self convertPoint:[ev locationInWindow] fromView:nil];
     int t = [self trackAt:p.y], i;
+    BOOL edited = NO, more = ([ev modifierFlags] & NSShiftKeyMask) != 0;
     Edit *e = app->project;
     [[self window] makeFirstResponder:self];
     [app showProject];
@@ -426,21 +434,25 @@ static float trackTop(int t, float height)
         return;
     }
     i = edit_at(e, t, (int)(p.x / scale));
-    if (i < 0 || !e->c[i].selected || ([ev modifierFlags] & NSShiftKeyMask))
-        edit_select(e, i, ([ev modifierFlags] & NSShiftKeyMask) != 0);
+    if (i < 0 || !e->c[i].selected || more)
+        edit_select(e, i, more);
     [app selectionChanged];
     [self display];
-    if (i < 0)
+    if (i < 0) {
+        [self scrub:p];
         return;
+    }
     {
         NSRect r = [self clipRect:&e->c[i]];
         if (r.size.width > 3 * HANDLE && p.x < r.origin.x + HANDLE)
-            [self trim:i side:-1 from:p];
+            edited = [self trim:i side:-1 from:p];
         else if (r.size.width > 3 * HANDLE && p.x > NSMaxX(r) - HANDLE)
-            [self trim:i side:1 from:p];
+            edited = [self trim:i side:1 from:p];
         else if (e->c[i].selected)
-            [self move:i from:p];
+            edited = [self move:i from:p];
     }
+    if (!edited && !more) /* a click anywhere moves the playhead there */
+        [app goTo:[self frameAt:p.x]];
 }
 
 - (void)keyDown:(NSEvent *)ev
@@ -496,6 +508,11 @@ static float trackTop(int t, float height)
 
 @implementation TrackHeads
 
+- (BOOL)acceptsFirstMouse:(NSEvent *)e
+{
+    return YES;
+}
+
 - (BOOL)isFlipped
 {
     return YES;
@@ -503,7 +520,8 @@ static float trackTop(int t, float height)
 
 - (void)drawRect:(NSRect)r
 {
-    static const char *const names[TRACKS] = {"Titles", "Video 2", "Video 1", "Audio 1", "Audio 2", "Audio 3"};
+    static const char *const names[TRACKS] = {"Titles",  "Video 2", "Video 1", "Audio 1",
+                                              "Audio 2", "Audio 3", "Audio 4"};
     int t;
     float w = [self bounds].size.width;
     fill(0xdddddd, 0, 0, w, [self bounds].size.height);
@@ -513,8 +531,9 @@ static float trackTop(int t, float height)
         k.origin.x = 0;
         k.size.width = w;
         bevel(k, 0xffffff, 0x888888);
-        [[NSString stringWithCString:names[t]] drawAtPoint:NSMakePoint(5, k.origin.y + 3)
-                                            withAttributes:look(off ? 0x888888 : 0, 10)];
+        [[NSString stringWithCString:app->project->name[t][0] ? app->project->name[t] : names[t]]
+               drawAtPoint:NSMakePoint(5, k.origin.y + 3)
+            withAttributes:look(off ? 0x888888 : 0, 10)];
         b = NSMakeRect(6, NSMaxY(k) - 19, 28, 14); /* the lamp: is this track seen or heard */
         fill(off ? 0xbbbbbb : t < PICTURES ? 0x9ca4ee : 0x84d4a0, b.origin.x, b.origin.y, b.size.width, b.size.height);
         bevel(b, off ? 0x888888 : 0xffffff, off ? 0xffffff : 0x666666);

@@ -17,6 +17,7 @@ NotThisOne.mov, 48.8, 58.4, Commodore 64
 NotThisOne.mov, 59, 64.6, The collection
 NotThisOne.mov, 65.1, 69.5, Museum hall
 NotThisOne.mov, 69.7, 71.6, C64 opened
+NotThisOne.mov, 71.7, 76.9, Browser and phone
 FaxYourBestie.mov, 0, 59.7, Fax Your Bestie
 FaxYourBestie.mov, 0, 15.5, Writing a fax
 FaxYourBestie.mov, 22.5, 35.5, The answer
@@ -26,4 +27,24 @@ HallTour.mov, 6, 9.8, Inside the C64, silent
 HallTour.mov, 10, 15.8, Mainframe room, silent
 Ident.mov, 0, 6.6, Kernel Hive ident
 Prelude.mov, 0, 75, Bach prelude
+TrailerMusic.mov, 0, 82, Trailer music
 FaxSounds.mov, 0, 26.6, Fax machine
+Searcher.mov, 0.0000, 1.5000, I'm looking for my machine.
+Narrator.mov, 0.0000, 4.2333, The first web browser
+Searcher.mov, 1.8000, 3.5667, No... it's not that one.
+Narrator.mov, 4.5333, 7.4333, Spaceships for Hollywood
+Searcher.mov, 3.8667, 4.8333, Not that one.
+Narrator.mov, 7.7333, 11.5667, Dinosaurs of Jurassic Park
+Searcher.mov, 5.1333, 6.5000, It's not one of those.
+Narrator.mov, 11.8667, 14.8667, Beautiful even inside
+Searcher.mov, 6.8000, 8.2667, Not the one I'm looking for.
+Narrator.mov, 15.1667, 16.2667, Keep searching.
+Searcher.mov, 8.5667, 10.4000, Hey! This is the one!
+Searcher.mov, 10.7000, 12.2000, They made millions of these.
+Searcher.mov, 12.5000, 13.7667, One of them was mine.
+Narrator.mov, 16.5667, 18.0000, Which one was yours?
+Narrator.mov, 18.3000, 20.5333, You can find it in the Kernel Hive.
+Narrator.mov, 20.8333, 25.0000, A museum
+Narrator.mov, 25.3000, 26.6333, And take them apart.
+Narrator.mov, 26.9333, 28.1333, In your browser.
+Narrator.mov, 28.4333, 29.8000, Or on your phone.

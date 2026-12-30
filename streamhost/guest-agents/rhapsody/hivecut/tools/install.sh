@@ -26,6 +26,10 @@ chown -R root.wheel /Local/Applications/HiveCut.app
 chmod -R a+rX,go-w /Local/Applications/HiveCut.app
 chown -R guest.staff "$HOME_DIR/HiveCut.app"
 find "$P/HiveCut.app" "$P/HiveCut.build" -exec touch -t 199805011000 {} \;
+# Beside the sources: films/, the clips that are not in the repository
+if [ -d ../films ]; then
+  cp ../films/* tools/Library.txt /Local/Movies/ && chmod 644 /Local/Movies/*.mov /Local/Movies/*.peaks /Local/Movies/Library.txt
+fi
 # HiveCut's small window on the right, ProjectBuilder on the left, its panels below HiveCut
 cat >/tmp/hivecut.sh <<'END'
 defaults write HiveCut SmallWindow YES

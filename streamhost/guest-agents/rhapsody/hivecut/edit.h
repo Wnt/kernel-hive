@@ -8,7 +8,7 @@
 #define SPF (RATE / FPS) /* sound samples per frame */
 #define CW 480
 #define CH 272
-#define TRACKS 6 /* V3 V2 V1 A1 A2 A3, from the top of the screen down */
+#define TRACKS 7 /* V3 V2 V1 A1 A2 A3 A4, from the top of the screen down */
 #define PICTURES 3
 #define MAXCLIPS 400
 #define MAXMEDIA 64
@@ -32,6 +32,7 @@ typedef struct {
 typedef struct {
     int n, next_link;
     int muted[TRACKS];
+    char name[TRACKS][16]; /* empty: the track's usual name */
     Clip c[MAXCLIPS];
 } Edit;
 

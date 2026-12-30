@@ -17,6 +17,7 @@ NSButton *pushButton(NSString *title, NSRect r, id target, SEL action, NSView *i
     [b setFont:[NSFont systemFontOfSize:10]];
     [b setTarget:target];
     [b setAction:action];
+    [[b cell] setHighlightsBy:NSPushInCellMask]; /* the usual white with grey text looks like a button out of use */
     [in addSubview:b];
     return [b autorelease];
 }
@@ -87,6 +88,12 @@ static NSMenu *submenu(NSMenu *bar, NSString *title)
 - (void)redo:(id)sender;
 - (void)addTitle:(id)sender;
 - (void)refreshWindowTitle;
+- (void)setWindowSize:(BOOL)large;
+- (void)arrange;
+@end
+
+@interface NSApplication (AppleMenu) /* in this AppKit, not in its headers */
+- (void)setAppleMenu:(NSMenu *)m;
 @end
 
 @implementation App
@@ -96,6 +103,9 @@ static NSMenu *submenu(NSMenu *bar, NSString *title)
 - (void)buildMenus
 {
     NSMenu *bar = [[NSMenu alloc] initWithTitle:@"HiveCut"], *m;
+    m = submenu(bar, @""); /* AppKit draws the apple and adds the system's own items */
+    [m addItemWithTitle:@"About HiveCut" action:@selector(about:) keyEquivalent:@""];
+    [NSApp setAppleMenu:m];
     m = submenu(bar, @"File");
     [m addItemWithTitle:@"New" action:@selector(newProject:) keyEquivalent:@"n"];
     [m addItemWithTitle:@"Open..." action:@selector(open:) keyEquivalent:@"o"];
@@ -124,9 +134,15 @@ static NSMenu *submenu(NSMenu *bar, NSString *title)
     [m addItemWithTitle:@"Zoom In" action:@selector(zoomIn:) keyEquivalent:@"+"];
     [m addItemWithTitle:@"Zoom Out" action:@selector(zoomOut:) keyEquivalent:@"-"];
     [m addItemWithTitle:@"Whole Project" action:@selector(zoomToFit:) keyEquivalent:@"0"];
-    sizeItem = [m addItemWithTitle:@"" action:@selector(changeSize:) keyEquivalent:@"l"];
+    [m addItemWithTitle:@"Large or Small Window" action:@selector(changeSize:) keyEquivalent:@"l"];
     [m addItemWithTitle:@"Play or Stop" action:@selector(togglePlay:) keyEquivalent:@"p"];
     [NSApp setMainMenu:bar];
+}
+
+- (void)about:(id)sender
+{
+    NSRunAlertPanel(@"HiveCut", @"A multi-track video editor, written for the Kernel Hive's Rhapsody DR2 in 2026. "
+                                @"Its source is open in ProjectBuilder on this machine.", @"OK", nil, nil);
 }
 
 - (void)build
@@ -142,145 +158,187 @@ static NSMenu *submenu(NSMenu *bar, NSString *title)
     [self buildWindow];
 }
 
-/* The large window shows the picture at twice its size. The small one leaves room for other windows. */
+#define GAP 8
+#define INSPECTOR 216
+#define BUTTONS 314 /* the monitor's five buttons */
+#define TOOLS 24    /* the height of a row of buttons */
+
+- (NSView *)group:(NSSize)s
+{
+    NSView *v = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, s.width, s.height)];
+    [[window contentView] addSubview:v];
+    return [v autorelease];
+}
+
 - (void)buildWindow
 {
-    NSRect screen = [[NSScreen mainScreen] frame], r;
-    int wide = screen.size.width >= 1500, zoomBy;
-    BOOL big = wide && ![[NSUserDefaults standardUserDefaults] boolForKey:@"SmallWindow"];
-    float w = big ? 1480 : wide ? 880 : screen.size.width - 14, h = screen.size.height - 52, gap = 8, top, x, y;
-    float mw, mh, iw = 216, lw, tl;
     NSView *v;
-    NSScrollView *sv;
-    zoomBy = big ? 2 : 1;
-    mw = CW * zoomBy;
-    mh = CH * zoomBy;
-    lw = w - mw - iw - 4 * gap;
-    if (h > (big || !wide ? 1100 : 800))
-        h = big || !wide ? 1100 : 800;
-    [sizeItem setTitle:big ? @"Small Window" : @"Large Window"];
+    float y;
 
-    r = NSMakeRect(big ? 12 : wide ? screen.size.width - w - 8 : 4, screen.size.height - h - 46, w, h);
-    window = [[NSWindow alloc] initWithContentRect:r styleMask:NSTitledWindowMask | NSMiniaturizableWindowMask
+    window = [[NSWindow alloc] initWithContentRect:NSMakeRect(20, 20, 880, 800)
+                                         styleMask:NSTitledWindowMask | NSMiniaturizableWindowMask | NSResizableWindowMask
                                            backing:NSBackingStoreBuffered defer:NO];
     [window setReleasedWhenClosed:NO];
+    [window setMinSize:NSMakeSize(740, 610)];
     v = [window contentView];
-    top = h - gap;
 
     /* the library */
-    label(@"Clips: click to see one, drag it to a track", NSMakeRect(gap, top - 14, lw, 14), v);
-    sv = [[NSScrollView alloc] initWithFrame:NSMakeRect(gap, top - mh - 34, lw, mh + 16)];
-    [sv setHasVerticalScroller:YES];
-    [sv setBorderType:NSBezelBorder];
-    library = [[Library alloc] initWithFrame:NSMakeRect(0, 0, lw - 24, mh)];
-    [sv setDocumentView:library];
-    [v addSubview:sv];
+    clipsLabel = label(@"Clips: click to see one, drag it to a track", NSMakeRect(0, 0, 10, 14), v);
+    libraryScroll = [[NSScrollView alloc] initWithFrame:NSMakeRect(0, 0, 200, 200)];
+    [libraryScroll setHasVerticalScroller:YES];
+    [libraryScroll setBorderType:NSBezelBorder];
+    library = [[Library alloc] initWithFrame:NSMakeRect(0, 0, 100, 100)];
+    [libraryScroll setDocumentView:library];
+    [v addSubview:libraryScroll];
 
     /* the monitor and its buttons */
-    x = gap * 2 + lw;
-    what = label(@"Timeline", NSMakeRect(x, top - 14, mw - 90, 14), v);
-    clock = label(timecode(0), NSMakeRect(x + mw - 86, top - 14, 86, 14), v);
+    what = label(@"Timeline", NSMakeRect(0, 0, 10, 14), v);
+    clock = label(timecode(0), NSMakeRect(0, 0, 86, 14), v);
     [clock setAlignment:NSRightTextAlignment];
-    monitor = [[Monitor alloc] initWithFrame:NSMakeRect(x, top - mh - 18, mw, mh)];
+    monitor = [[Monitor alloc] initWithFrame:NSMakeRect(0, 0, CW, CH)];
     [v addSubview:monitor];
-    [monitor release]; /* the window keeps it */
-    y = top - mh - 46;
-    {
-        float bx = x + mw / 2 - 157;
-        pushButton(@"Start", NSMakeRect(bx, y, 50, 24), self, @selector(start:), v);
-        pushButton(@"< Cut", NSMakeRect(bx + 54, y, 50, 24), self, @selector(previousCut:), v);
-        playButton = pushButton(@"Play", NSMakeRect(bx + 108, y, 98, 24), self, @selector(togglePlay:), v);
-        pushButton(@"Cut >", NSMakeRect(bx + 210, y, 50, 24), self, @selector(nextCut:), v);
-        pushButton(@"End", NSMakeRect(bx + 264, y, 50, 24), self, @selector(end:), v);
-    }
+    transport = [self group:NSMakeSize(BUTTONS, TOOLS)];
+    pushButton(@"Start", NSMakeRect(0, 0, 50, 24), self, @selector(start:), transport);
+    pushButton(@"< Cut", NSMakeRect(54, 0, 50, 24), self, @selector(previousCut:), transport);
+    playButton = pushButton(@"Play", NSMakeRect(108, 0, 98, 24), self, @selector(togglePlay:), transport);
+    pushButton(@"Cut >", NSMakeRect(210, 0, 50, 24), self, @selector(nextCut:), transport);
+    pushButton(@"End", NSMakeRect(264, 0, 50, 24), self, @selector(end:), transport);
 
     /* the inspector */
-    x += mw + gap;
-    y = top - 14;
-    label(@"Selected clip", NSMakeRect(x, y, iw, 14), v);
+    v = inspector = [self group:NSMakeSize(INSPECTOR, 226)];
+    y = 212;
+    label(@"Selected clip", NSMakeRect(0, y, INSPECTOR, 14), v);
     y -= 28;
-    label(@"Place", NSMakeRect(x, y + 3, 60, 14), v);
-    layout = popup(layoutNames, LAYOUTS, NSMakeRect(x + 62, y, iw - 62, 21), @selector(choose:), v);
+    label(@"Place", NSMakeRect(0, y + 3, 60, 14), v);
+    layout = popup(layoutNames, LAYOUTS, NSMakeRect(62, y, INSPECTOR - 62, 21), @selector(choose:), v);
     y -= 27;
-    label(@"Begins with", NSMakeRect(x, y + 3, 62, 14), v);
-    transition = popup(transitionNames, TRANSITIONS, NSMakeRect(x + 62, y, iw - 62, 21), @selector(choose:), v);
+    label(@"Begins with", NSMakeRect(0, y + 3, 62, 14), v);
+    transition = popup(transitionNames, TRANSITIONS, NSMakeRect(62, y, INSPECTOR - 62, 21), @selector(choose:), v);
     y -= 26;
-    levelLabel = label(@"", NSMakeRect(x, y + 1, 92, 14), v);
-    level = slider(0, 100, NSMakeRect(x + 94, y, iw - 94, 16), @selector(tune:), v);
+    levelLabel = label(@"", NSMakeRect(0, y + 1, 92, 14), v);
+    level = slider(0, 100, NSMakeRect(94, y, INSPECTOR - 94, 16), @selector(tune:), v);
     y -= 23;
-    volumeLabel = label(@"", NSMakeRect(x, y + 1, 92, 14), v);
-    volume = slider(0, 200, NSMakeRect(x + 94, y, iw - 94, 16), @selector(tune:), v);
+    volumeLabel = label(@"", NSMakeRect(0, y + 1, 92, 14), v);
+    volume = slider(0, 200, NSMakeRect(94, y, INSPECTOR - 94, 16), @selector(tune:), v);
     y -= 23;
-    fadeInLabel = label(@"", NSMakeRect(x, y + 1, 92, 14), v);
-    fadeIn = slider(0, 90, NSMakeRect(x + 94, y, iw - 94, 16), @selector(tune:), v);
+    fadeInLabel = label(@"", NSMakeRect(0, y + 1, 92, 14), v);
+    fadeIn = slider(0, 90, NSMakeRect(94, y, INSPECTOR - 94, 16), @selector(tune:), v);
     y -= 23;
-    fadeOutLabel = label(@"", NSMakeRect(x, y + 1, 92, 14), v);
-    fadeOut = slider(0, 90, NSMakeRect(x + 94, y, iw - 94, 16), @selector(tune:), v);
+    fadeOutLabel = label(@"", NSMakeRect(0, y + 1, 92, 14), v);
+    fadeOut = slider(0, 90, NSMakeRect(94, y, INSPECTOR - 94, 16), @selector(tune:), v);
     y -= 28;
-    label(@"Title text", NSMakeRect(x, y + 3, 62, 14), v);
-    titleText = [[NSTextField alloc] initWithFrame:NSMakeRect(x + 62, y, iw - 62, 21)];
+    label(@"Title text", NSMakeRect(0, y + 3, 62, 14), v);
+    titleText = [[NSTextField alloc] initWithFrame:NSMakeRect(62, y, INSPECTOR - 62, 21)];
     [titleText setFont:[NSFont systemFontOfSize:11]];
     [titleText setTarget:self];
     [titleText setAction:@selector(retitle:)];
     [titleText setDelegate:self];
     [v addSubview:titleText];
     y -= 34;
-    pushButton(@"Add Title", NSMakeRect(x, y, iw / 2 - 3, 24), self, @selector(addTitle:), v);
-    pushButton(@"Make Movie...", NSMakeRect(x + iw / 2 + 3, y, iw / 2 - 3, 24), self, @selector(makeMovie:), v);
+    pushButton(@"Add Title", NSMakeRect(0, y, INSPECTOR / 2 - 3, 24), self, @selector(addTitle:), v);
+    pushButton(@"Make Movie...", NSMakeRect(INSPECTOR / 2 + 3, y, INSPECTOR / 2 - 3, 24), self, @selector(makeMovie:), v);
 
     /* the tools above the timeline */
-    y = top - mh - 80;
-    x = gap;
-    pushButton(@"Split", NSMakeRect(x, y, 56, 24), self, @selector(split:), v);
-    pushButton(@"Delete", NSMakeRect(x + 60, y, 56, 24), self, @selector(deleteClips:), v);
-    pushButton(@"Undo", NSMakeRect(x + 128, y, 56, 24), self, @selector(undo:), v);
-    pushButton(@"Redo", NSMakeRect(x + 188, y, 56, 24), self, @selector(redo:), v);
-    snapButton = pushButton(@"Snap to edges", NSMakeRect(x + 258, y + 3, 110, 18), self, @selector(setSnap:), v);
+    v = editTools = [self group:NSMakeSize(370, TOOLS)];
+    pushButton(@"Split", NSMakeRect(0, 0, 56, 24), self, @selector(split:), v);
+    pushButton(@"Delete", NSMakeRect(60, 0, 56, 24), self, @selector(deleteClips:), v);
+    pushButton(@"Undo", NSMakeRect(128, 0, 56, 24), self, @selector(undo:), v);
+    pushButton(@"Redo", NSMakeRect(188, 0, 56, 24), self, @selector(redo:), v);
+    snapButton = pushButton(@"Snap to edges", NSMakeRect(258, 3, 110, 18), self, @selector(setSnap:), v);
     [snapButton setButtonType:NSSwitchButton];
     [snapButton setState:snap];
-    x = w - gap;
-    zoom = slider(0, 1, NSMakeRect(x - 236, y + 4, 140, 16), @selector(zoomTo:), v);
-    label(@"Zoom", NSMakeRect(x - 272, y + 5, 34, 14), v);
-    pushButton(@"Whole Project", NSMakeRect(x - 90, y, 90, 24), self, @selector(zoomToFit:), v);
+    v = zoomTools = [self group:NSMakeSize(272, TOOLS)];
+    label(@"Zoom", NSMakeRect(0, 5, 34, 14), v);
+    zoom = slider(0, 1, NSMakeRect(36, 4, 140, 16), @selector(zoomTo:), v);
+    pushButton(@"Whole Project", NSMakeRect(182, 0, 90, 24), self, @selector(zoomToFit:), v);
 
     /* the timeline */
-    tl = y - 6 - gap;
-    sv = [[NSScrollView alloc] initWithFrame:NSMakeRect(gap + 66, gap, w - 2 * gap - 66, tl)];
-    [sv setHasHorizontalScroller:YES];
-    [sv setBorderType:NSBezelBorder];
-    timeline = [[Timeline alloc] initWithFrame:NSMakeRect(0, 0, 400, [sv contentSize].height)];
-    [sv setDocumentView:timeline];
-    [v addSubview:sv];
-    {
-        NSRect c = [[sv contentView] frame]; /* the heads stand level with the tracks */
-        float above = [sv isFlipped] ? c.origin.y : tl - NSMaxY(c);
-        heads = [[TrackHeads alloc] initWithFrame:NSMakeRect(gap, gap + tl - above - c.size.height, 66, c.size.height)];
-        [v addSubview:heads];
-    }
+    timelineScroll = [[NSScrollView alloc] initWithFrame:NSMakeRect(0, 0, 400, 300)];
+    [timelineScroll setHasHorizontalScroller:YES];
+    [timelineScroll setBorderType:NSBezelBorder];
+    timeline = [[Timeline alloc] initWithFrame:NSMakeRect(0, 0, 400, 300)];
+    [timelineScroll setDocumentView:timeline];
+    [[window contentView] addSubview:timelineScroll];
+    heads = [[TrackHeads alloc] initWithFrame:NSMakeRect(0, 0, 66, 300)];
+    [[window contentView] addSubview:heads];
+
+    [self setWindowSize:![[NSUserDefaults standardUserDefaults] boolForKey:@"SmallWindow"]];
+    [self arrange];
+    [window setDelegate:self];
     [self selectionChanged];
     [self refreshWindowTitle];
+}
+
+/* Large shows the picture at twice its size. Small leaves room for other windows. */
+- (void)setWindowSize:(BOOL)large
+{
+    NSRect screen = [[NSScreen mainScreen] frame], r;
+    BOOL wide = screen.size.width >= 1500;
+    float w = !wide ? screen.size.width - 14 : large ? 1480 : 880, h = screen.size.height - 52;
+    float most = wide && !large ? 800 : 1100;
+    if (h > most)
+        h = most;
+    r = NSMakeRect(!wide ? 4 : large ? 12 : screen.size.width - w - 8, screen.size.height - h - 46, w, h);
+    [window setFrame:[NSWindow frameRectForContentRect:r styleMask:[window styleMask]] display:YES];
+}
+
+/* Every part's place for the window's present size. The picture takes what the library, the inspector and the
+ * lowest useful timeline leave it, and keeps its shape; the tracks get the rest of the height. */
+- (void)arrange
+{
+    NSSize s = [[window contentView] bounds].size;
+    float top = s.height - GAP, tl, mw, mh, lw, x, y;
+    tl = s.height * 0.38;
+    if (tl < 290)
+        tl = 290;
+    mh = s.height - tl - 3 * GAP - 18 - 2 * TOOLS - 14;
+    if (mh < 184)
+        mh = 184;
+    mw = floor(mh * CW / CH / 4) * 4;
+    if (mw > s.width - INSPECTOR - 134 - 4 * GAP)
+        mw = floor((s.width - INSPECTOR - 134 - 4 * GAP) / 4) * 4;
+    mh = floor(mw * CH / CW);
+    lw = s.width - mw - INSPECTOR - 4 * GAP;
+
+    [clipsLabel setFrame:NSMakeRect(GAP, top - 14, lw, 14)];
+    y = MAX(mh, 184); /* the inspector needs this much */
+    [libraryScroll setFrame:NSMakeRect(GAP, top - y - 34, lw, y + 16)];
+    x = GAP * 2 + lw;
+    [what setFrame:NSMakeRect(x, top - 14, mw - 90, 14)];
+    [clock setFrame:NSMakeRect(x + mw - 86, top - 14, 86, 14)];
+    [monitor setFrame:NSMakeRect(x, top - mh - 18, mw, mh)];
+    [transport setFrameOrigin:NSMakePoint(x + floor((mw - BUTTONS) / 2), top - mh - 46)];
+    [inspector setFrameOrigin:NSMakePoint(x + mw + GAP, top - 226)];
+    y = top - y - 80;
+    [editTools setFrameOrigin:NSMakePoint(GAP, y)];
+    [zoomTools setFrameOrigin:NSMakePoint(s.width - GAP - 272, y)];
+    tl = y - 6 - GAP;
+    [timelineScroll setFrame:NSMakeRect(GAP + 66, GAP, s.width - 2 * GAP - 66, tl)];
+    {
+        NSRect c = [[timelineScroll contentView] frame]; /* the heads stand level with the tracks */
+        float above = [timelineScroll isFlipped] ? c.origin.y : tl - NSMaxY(c);
+        [heads setFrame:NSMakeRect(GAP, GAP + tl - above - c.size.height, 66, c.size.height)];
+    }
+    [library resize];
+    [timeline resize];
+    [[window contentView] setNeedsDisplay:YES];
+}
+
+- (void)windowDidResize:(NSNotification *)n
+{
+    [self arrange];
+    if (fitted)
+        [self zoomToFit:self];
+    else
+        [timeline revealPlayhead];
 }
 
 - (void)changeSize:(id)sender
 {
     NSUserDefaults *d = [NSUserDefaults standardUserDefaults];
-    NSWindow *old = window;
-    BOOL edited = [old isDocumentEdited];
-    if ([[NSScreen mainScreen] frame].size.width < 1500)
-        return;
-    [player stop];
-    [self showProject];
-    [d setBool:![d boolForKey:@"SmallWindow"] forKey:@"SmallWindow"];
+    [self setWindowSize:[window frame].size.width < 1200];
+    [d setBool:[window frame].size.width < 1200 forKey:@"SmallWindow"];
     [d synchronize];
-    [self buildWindow];
-    [window setDocumentEdited:edited];
-    [library resize];
-    [self zoomToFit:self];
-    [self refreshClock];
-    [window makeKeyAndOrderFront:self];
-    [window makeFirstResponder:timeline];
-    [old orderOut:self];
-    [old release];
 }
 
 /* ---- media and the library ---- */
@@ -352,9 +410,10 @@ static NSMenu *submenu(NSMenu *bar, NSString *title)
 /* The shortest clip of the library that holds the frame where this one starts. */
 - (const char *)nameOf:(const Clip *)c
 {
-    int i, best = -1;
-    for (i = 0; i < itemCount; i++)
-        if (items[i].media == c->media && c->in >= items[i].in && c->in < items[i].in + items[i].len &&
+    int i, best = -1, middle = c->in + c->len / 2;
+    for (i = 0; i < itemCount; i++) /* the shortest part of the library that holds the clip's middle */
+        if (items[i].media == c->media && middle >= items[i].in &&
+            middle < items[i].in + items[i].len &&
             (best < 0 || items[i].len < items[best].len))
             best = i;
     return best < 0 ? media[c->media].file : items[best].name;
@@ -374,9 +433,14 @@ static NSMenu *submenu(NSMenu *bar, NSString *title)
 
 - (void)goTo:(int)frame
 {
+    [player stop];
+    [self showFrame:frame];
+}
+
+/* The same while the player runs: only the player itself calls this. */
+- (void)showFrame:(int)frame
+{
     int k = shown == preview, old = at[k], end = edit_length(shown);
-    if (player->playing && !player->ticking)
-        [player stop];
     frame = frame > end ? end : frame < 0 ? 0 : frame;
     at[k] = frame;
     [monitor show];
@@ -711,7 +775,7 @@ static NSMenu *submenu(NSMenu *bar, NSString *title)
         edit_add(project, &c);
     }
     if (sound) { /* V1 goes with A1, V2 with A2, V3 with A3 */
-        c.track = track < PICTURES ? TRACKS - 1 - track : track;
+        c.track = track < PICTURES ? 2 * PICTURES - 1 - track : track;
         edit_add(project, &c);
     }
     [self changed];
@@ -881,22 +945,26 @@ static NSMenu *submenu(NSMenu *bar, NSString *title)
 
 - (void)zoomTo:(id)sender
 {
+    fitted = NO;
     [timeline setScale:ZOOM_LOW * exp([sender doubleValue] * log(ZOOM_SPAN))];
 }
 
 - (void)zoomIn:(id)sender
 {
+    fitted = NO;
     [self scaleTo:timeline->scale * 1.5];
 }
 
 - (void)zoomOut:(id)sender
 {
+    fitted = NO;
     [self scaleTo:timeline->scale / 1.5];
 }
 
 - (void)zoomToFit:(id)sender
 {
     int n = edit_length(project);
+    fitted = YES;
     [self scaleTo:([[timeline superview] bounds].size.width - 24) / (n < 10 * FPS ? 10 * FPS : n)];
     [timeline scrollPoint:NSMakePoint(0, 0)];
 }
@@ -915,7 +983,8 @@ static int *field(Clip *c, int i)
 
 - (BOOL)writeProject:(NSString *)file
 {
-    NSMutableArray *list = [NSMutableArray array], *off = [NSMutableArray array];
+    NSMutableArray *list = [NSMutableArray array], *off = [NSMutableArray array],
+                   *names = [NSMutableArray array];
     int i, k;
     for (i = 0; i < project->n; i++) {
         Clip *c = &project->c[i];
@@ -928,9 +997,12 @@ static int *field(Clip *c, int i)
             [d setObject:[NSString stringWithCString:media[c->media].file] forKey:@"file"];
         [list addObject:d];
     }
-    for (i = 0; i < TRACKS; i++)
+    for (i = 0; i < TRACKS; i++) {
         [off addObject:project->muted[i] ? @"1" : @"0"];
-    return [[NSDictionary dictionaryWithObjectsAndKeys:@"HiveCut 1", @"format", list, @"clips", off, @"off", nil]
+        [names addObject:[NSString stringWithCString:project->name[i]]];
+    }
+    return [[NSDictionary dictionaryWithObjectsAndKeys:@"HiveCut 1", @"format", list, @"clips", off, @"off", names,
+                                                       @"names", nil]
         writeToFile:file
          atomically:YES];
 }
@@ -938,7 +1010,7 @@ static int *field(Clip *c, int i)
 - (BOOL)openProject:(NSString *)file
 {
     NSDictionary *all = [NSDictionary dictionaryWithContentsOfFile:file];
-    NSArray *list = [all objectForKey:@"clips"], *off = [all objectForKey:@"off"];
+    NSArray *list = [all objectForKey:@"clips"], *off = [all objectForKey:@"off"], *names = [all objectForKey:@"names"];
     Edit *e;
     int i, k, lost = 0;
     if (![[all objectForKey:@"format"] isEqual:@"HiveCut 1"])
@@ -946,6 +1018,8 @@ static int *field(Clip *c, int i)
     e = (Edit *)calloc(1, sizeof(Edit));
     for (i = 0; i < (int)[off count] && i < TRACKS; i++)
         e->muted[i] = [[off objectAtIndex:i] intValue];
+    for (i = 0; i < (int)[names count] && i < TRACKS; i++)
+        strncpy(e->name[i], [[names objectAtIndex:i] lossyCString], sizeof e->name[i] - 1);
     for (i = 0; i < (int)[list count] && e->n < MAXCLIPS; i++) {
         NSDictionary *d = [list objectAtIndex:i];
         NSString *title = [d objectForKey:@"title"];
