@@ -81,6 +81,16 @@ TYPE KHDemo
 		bgnline(); vertex(65.0,62.0); vertex(65.0,38.0); endline();
 	}
 X
+# A 24-bit root window. With the 8-bit default, a 24-bit window without a
+# background of its own (OpenOffice) shows the old index pixels as green until
+# it draws.
+F=/var/X11/xdm/Xservers
+grep -- '-class TrueColor' $F >/dev/null || {
+  sed 's/ -c -pseudomap/ -c -class TrueColor -depth 24 -pseudomap/' $F >/tmp/xs
+  test -s /tmp/xs && chmod u+w $F && cat /tmp/xs >$F && chmod u-w $F
+  rm -f /tmp/xs
+}
+
 cd /usr/lib/filetype && make >/tmp/make.log 2>&1
 tail -1 /tmp/make.log
 rm -f /tmp/make.log

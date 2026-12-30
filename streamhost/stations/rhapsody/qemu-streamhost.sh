@@ -26,6 +26,7 @@
 #   * Sound: Sound Blaster 16 with reset-irq=off. Without it Apple's driver counts
 #     an interrupt pulse of a reset as a finished block, and the second sound that
 #     is played has holes.
+#     nsamples and timer-period: with the defaults the card gets 81-86 % of real time.
 #   * COM1 = serial.sock: a root shell for `labctl exec` (exec_kind serial_sh), by
 #     streamhost/guest-agents/rhapsody/kh-serial.c. Only root on the server reaches
 #     that socket. COM2 = serial.log.
@@ -95,7 +96,7 @@ nohup kh-emu-run rhapsody -- "$QEMU" \
   -drive file=$D/rhapsody-golden.qcow2,format=qcow2,if=ide,index=0 -boot c \
   -vga none -device VGA,vgamem_mb=8 \
   -display dbus,p2p=on,audiodev=snd0 \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 \
   -netdev tap,id=n0,ifname=rhaprn0,script=no,downscript=no -device tulip,netdev=n0,mac="$RN_RHAPSODY_MAC" \
   -device sb16,audiodev=snd0,reset-irq=off \
   -device lsi53c810,id=scsi0 \

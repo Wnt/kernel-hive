@@ -220,6 +220,12 @@ QEMU's `sb16` raises an extra interrupt when the DSP is reset after auto-init DM
 block and clears the one being played, so every sound but the first had holes. `reset-irq=off` (QEMU 15) leaves the
 interrupt out. Nine sounds in a row, also after `loadvm` and in a new process, had the level of the source file.
 
+The audiodev carries `nsamples=960,timer-period=2500`, as in [FreeDOS](freedos.md) and the [G4 Cube](g4cube.md). With the
+D-Bus defaults QEMU takes at most 10 ms of sound per tick and sets the next tick 10 ms after the last one ran, so every
+late tick is lost sound. HiveCut's film, seconds of sound per second in a clone: default 0.81, tick of 2.5 ms 0.99, with
+960 samples too 1.00. In a visitor's Chrome, 40 s of it: 240 holes and 14.5 % silence before, 2 holes and 0.1 % after.
+A program that keeps time by the sound card, as HiveCut does, ran as much too slow.
+
 ### Background picture
 
 The login window sets it from a hidden setting of Apple's, `DeskTopImage`, a 1600x1200 TIFF:
@@ -250,7 +256,8 @@ TIFFany3, ToyViewer, RhapsoDoom, Risk, Hextris, SokoSave, Balling, Mesa3, GIFfun
 SystemProfiler. ToyAlbum crashes and CuttingRoom opens no window; both are gone again.
 
 **HiveCut** is ours: a video editor with several tracks (`streamhost/guest-agents/rhapsody/hivecut`). Its films are on the
-Jaz, which it finds as `/Local/Movies`. On this machine the 42 s demo project drew 1271 of 1277 frames at 30 a second with
+Jaz, which it finds as `/Local/Movies`. Its source is a ProjectBuilder project that a visitor can change, build and run:
+`sh tools/install.sh` in the guest puts it in `/Local/Users/guest/HiveCut`. On this machine the 42 s demo project drew 1271 of 1277 frames at 30 a second with
 unbroken sound, for 25 s of a server core; "Make Movie" of it takes about 70 s. Apple's QuickTimePlayer keeps time as well.
 
 ## Networking

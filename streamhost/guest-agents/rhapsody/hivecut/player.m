@@ -35,8 +35,8 @@ static double now(void)
 
 - (void)soundStream:(id)sender didCompleteBuffer:(int)tag
 {
-    double heard = now() - (double)(tag + 1) * PART / FPS, off = heard - began;
-    if (!playing || sender != stream)
+    double heard = now() - (double)(tag - firstTag + 1) * PART / FPS, off = heard - began;
+    if (!playing || sender != stream || tag < firstTag) /* a buffer of an earlier play may answer late */
         return;
     done++;
     if (off > 0.25 || off < -0.25)
@@ -74,17 +74,14 @@ static double now(void)
         [app goTo:0];
     if (!device)
         device = [[NXSoundOut alloc] init];
-    if (device) {
-        stream = [[NXPlayStream alloc] initOnDevice:device];
-        [stream setDelegate:self];
-        if ([stream activate]) {
-            [stream release];
-            stream = nil;
-        }
+    if (device && !card) {
+        card = [[NXPlayStream alloc] initOnDevice:device];
+        [card setDelegate:self];
     }
+    stream = card && ![card activate] ? card : nil;
     drawn = done = 0;
     first = queued = [app frame];
-    buffers = 0;
+    firstTag = buffers;
     began = now();
     [self feed];
     playing = YES;
@@ -104,13 +101,11 @@ static double now(void)
     if (getenv("HIVECUT_LOG")) /* for measurements */
         fprintf(stderr, "played %d frames, drew %d; %d sound buffers done\n", [app frame] - first, drawn, done);
     [timer invalidate];
-    [timer release];
+    [timer autorelease]; /* stop may be called by this very timer, which the run loop still holds in its hand */
     timer = nil;
     if (stream) {
         [stream abort:self];
-        [stream deactivate];
-        [stream setDelegate:nil];
-        [stream autorelease];
+        [stream deactivate]; /* never freed: answers for its last buffers may still be on their way */
         stream = nil;
     }
     [app->playButton setTitle:@"Play"];

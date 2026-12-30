@@ -10,8 +10,7 @@ systemd-nspawn sandbox, the firmware's own window server, font and bitmap
 server and Eikon painting the screen, the daemon capturing a pinned 1280x400
 Xvfb whose root is the 640x200 inner screen at exactly 2x. Measured facts only;
 the museum's prose is on the poster (`registry/posters/nokia9300.md`). Research
-record: `docs/lab/research/candidate-symbian-s80.md` (branch
-`worktree-symbian-s80-research`).
+record: [`candidate-symbian-s80.md`](../lab/research/candidate-symbian-s80.md).
 
 **Guest:** an emulated **Nokia 9300 Communicator** (type RAE-6; TI OMAP1510,
 ARM925T at 150 MHz, 64 MiB RAM, 640x200 inner display in 65,536 colours, full

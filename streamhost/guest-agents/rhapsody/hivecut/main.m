@@ -124,20 +124,13 @@ static NSMenu *submenu(NSMenu *bar, NSString *title)
     [m addItemWithTitle:@"Zoom In" action:@selector(zoomIn:) keyEquivalent:@"+"];
     [m addItemWithTitle:@"Zoom Out" action:@selector(zoomOut:) keyEquivalent:@"-"];
     [m addItemWithTitle:@"Whole Project" action:@selector(zoomToFit:) keyEquivalent:@"0"];
+    sizeItem = [m addItemWithTitle:@"" action:@selector(changeSize:) keyEquivalent:@"l"];
     [m addItemWithTitle:@"Play or Stop" action:@selector(togglePlay:) keyEquivalent:@"p"];
     [NSApp setMainMenu:bar];
 }
 
 - (void)build
 {
-    NSRect screen = [[NSScreen mainScreen] frame], r;
-    int big = screen.size.width >= 1500, zoomBy = big ? 2 : 1;
-    float w = big ? 1480 : screen.size.width - 14, h = screen.size.height - 52, gap = 8, top, x, y;
-    float mw = CW * zoomBy, mh = CH * zoomBy, iw = 216, lw = w - mw - iw - 4 * gap, tl;
-    NSView *v;
-    NSScrollView *sv;
-    if (h > 1100)
-        h = 1100;
     project = (Edit *)calloc(1, sizeof(Edit));
     preview = (Edit *)calloc(1, sizeof(Edit));
     shown = project;
@@ -146,8 +139,28 @@ static NSMenu *submenu(NSMenu *bar, NSString *title)
     redo = [[NSMutableArray alloc] init];
     player = [[Player alloc] init];
     [self buildMenus];
+    [self buildWindow];
+}
 
-    r = NSMakeRect(big ? 12 : 4, screen.size.height - h - 46, w, h);
+/* The large window shows the picture at twice its size. The small one leaves room for other windows. */
+- (void)buildWindow
+{
+    NSRect screen = [[NSScreen mainScreen] frame], r;
+    int wide = screen.size.width >= 1500, zoomBy;
+    BOOL big = wide && ![[NSUserDefaults standardUserDefaults] boolForKey:@"SmallWindow"];
+    float w = big ? 1480 : wide ? 880 : screen.size.width - 14, h = screen.size.height - 52, gap = 8, top, x, y;
+    float mw, mh, iw = 216, lw, tl;
+    NSView *v;
+    NSScrollView *sv;
+    zoomBy = big ? 2 : 1;
+    mw = CW * zoomBy;
+    mh = CH * zoomBy;
+    lw = w - mw - iw - 4 * gap;
+    if (h > (big || !wide ? 1100 : 800))
+        h = big || !wide ? 1100 : 800;
+    [sizeItem setTitle:big ? @"Small Window" : @"Large Window"];
+
+    r = NSMakeRect(big ? 12 : wide ? screen.size.width - w - 8 : 4, screen.size.height - h - 46, w, h);
     window = [[NSWindow alloc] initWithContentRect:r styleMask:NSTitledWindowMask | NSMiniaturizableWindowMask
                                            backing:NSBackingStoreBuffered defer:NO];
     [window setReleasedWhenClosed:NO];
@@ -170,6 +183,7 @@ static NSMenu *submenu(NSMenu *bar, NSString *title)
     [clock setAlignment:NSRightTextAlignment];
     monitor = [[Monitor alloc] initWithFrame:NSMakeRect(x, top - mh - 18, mw, mh)];
     [v addSubview:monitor];
+    [monitor release]; /* the window keeps it */
     y = top - mh - 46;
     {
         float bx = x + mw / 2 - 157;
@@ -223,7 +237,7 @@ static NSMenu *submenu(NSMenu *bar, NSString *title)
     pushButton(@"Redo", NSMakeRect(x + 188, y, 56, 24), self, @selector(redo:), v);
     snapButton = pushButton(@"Snap to edges", NSMakeRect(x + 258, y + 3, 110, 18), self, @selector(setSnap:), v);
     [snapButton setButtonType:NSSwitchButton];
-    [snapButton setState:1];
+    [snapButton setState:snap];
     x = w - gap;
     zoom = slider(0, 1, NSMakeRect(x - 236, y + 4, 140, 16), @selector(zoomTo:), v);
     label(@"Zoom", NSMakeRect(x - 272, y + 5, 34, 14), v);
@@ -245,6 +259,28 @@ static NSMenu *submenu(NSMenu *bar, NSString *title)
     }
     [self selectionChanged];
     [self refreshWindowTitle];
+}
+
+- (void)changeSize:(id)sender
+{
+    NSUserDefaults *d = [NSUserDefaults standardUserDefaults];
+    NSWindow *old = window;
+    BOOL edited = [old isDocumentEdited];
+    if ([[NSScreen mainScreen] frame].size.width < 1500)
+        return;
+    [player stop];
+    [self showProject];
+    [d setBool:![d boolForKey:@"SmallWindow"] forKey:@"SmallWindow"];
+    [d synchronize];
+    [self buildWindow];
+    [window setDocumentEdited:edited];
+    [library resize];
+    [self zoomToFit:self];
+    [self refreshClock];
+    [window makeKeyAndOrderFront:self];
+    [window makeFirstResponder:timeline];
+    [old orderOut:self];
+    [old release];
 }
 
 /* ---- media and the library ---- */
@@ -964,7 +1000,8 @@ static int *field(Clip *c, int i)
 {
     if (![window isDocumentEdited])
         return YES;
-    switch (NSRunAlertPanel(@"HiveCut", @"Save the changes to this project first?", @"Save", @"Don't Save", @"Cancel")) {
+    switch (NSRunAlertPanel(@"HiveCut", @"Save the changes to this project first?", @"Save", @"Don't Save",
+                            @"Cancel")) {
     case NSAlertDefaultReturn:
         [self performSelector:@selector(save:) withObject:self];
         return ![window isDocumentEdited];
