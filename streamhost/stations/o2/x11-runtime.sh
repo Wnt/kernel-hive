@@ -241,6 +241,18 @@ for _ in $(seq 1 "$TRIES"); do
   sleep 0.25
 done
 [ -s "$SHM" ] || die "no frame published to $SHM"
+# The PROM's screen is 1280x1024 and the restored desktop's is not: Iris then puts a new
+# file in the frame plane's place, and a daemon that already has the old one open shows
+# black for ever. So the launcher ends only when the file has the station's size.
+shm_size() { od -An -tu4 -j8 -N8 "$SHM" 2>/dev/null | awk '{print $1 "x" $2}'; }
+if [ -n "$STATE" ]; then
+  for _ in $(seq 1 480); do
+    [ "$(shm_size)" = "$GEOM" ] && break
+    alive_or_die
+    sleep 0.25
+  done
+  [ "$(shm_size)" = "$GEOM" ] || say "the frame plane is $(shm_size), not $GEOM: the page will show black" >&2
+fi
 say "pid=$IPID nspawn=$(cat "$NPIDFILE") uidbase=$UIDBASE audio=$AFIFO geom=$GEOM state=${STATE:-<none: COLD BOOT, one to a few minutes of PROM and IRIX>}"
 if [ -n "$STATE" ]; then kh_reset_confirm 180; fi
 if [ -n "${SH_IDLE_PAUSE_PIDFILE:-}" ] && [ "${SH_IDLE_PAUSE_SECS:-60}" != 0 ]; then
