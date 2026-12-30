@@ -39,7 +39,16 @@ The queue belongs to ESP Print Pro, which is CUPS. Its own filters ask for a lic
 `/etc/cups/interfaces/hpm477` converts text with IRIX's `lptops` and passes PostScript through to
 `socket://10.99.0.50:9100`. `print-bake.sh` of the Indy does not suit this disk: `lp` here is not IRIX's.
 `scripts/sgi/print-apps.sh` gives the queue to the programs with settings of their own: OpenOffice, xpdf (also as
-`acroread`) and GSview. Each had an empty or a wrong print command. Mozilla's home page is `http://www.sgi.com/`.
+`acroread`) and GSview. Each had an empty or a wrong print command. Mozilla's home page is `http://www.sgi.com/`;
+`scripts/sgi/web-home.sh` repairs a disk where it opened empty ([`STATION-octane.md`](STATION-octane.md), "Web").
+
+The desktop is 24 bits deep (`scripts/sgi/desktop-24.sh`): over an 8-bit one, OpenOffice's 24-bit window showed the
+windows under it in green, yellow and red until it had drawn itself. Now one small piece does, for one picture.
+`x11perf` on an M5, 8 and 24 bits, in operations a second: scroll 728 and 702, copy between windows 787 and 1750, picture from the program 497 and 188.
+
+Start Gaim for a new golden from the desktop, or from the console in a session of its own (`setsid`): one that is the
+console's job goes down with the console's logout, and the state then holds a Gaim whose account does not come back.
+After a restore the old connection lasts about a minute; Gaim signs in again by itself some ten seconds later.
 
 IRIX's iconv knows `ISO8859-1` but not `ISO-8859-1`. Gaim then shows "There was an error receiving
 this message" for whatever HiveBot says; `icq-bake.sh` changes the name in `liboscar.so`.
