@@ -1,5 +1,5 @@
 // The keyboards of the MSX machines, and of the Spectravideo before them (blender/hq/machines:
-// nms8250_keys.py, svi728_art.py, svi738_art.py, sv328_art.py, fsa1gt_art.py).
+// nms8250/keys.py, svi728/art.py, svi738/art.py, sv328/art.py, fsa1gt/art.py).
 import type { Codes } from './boardSender';
 import { homeBoard, typing } from './homeBoard';
 import { US, type KeyPrint } from './homeKeys';

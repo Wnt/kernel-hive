@@ -1,4 +1,4 @@
-// The keyboards of the Sinclairs (blender/hq/machines/spectrum_art.py, zx81_art.py, ql_art.py). On the
+// The keyboards of the Sinclairs (blender/hq/machines/spectrum/art.py, zx81/art.py, ql/art.py). On the
 // ZX81 and the Spectrum a key types whole words of BASIC: they stand on the keys and above them.
 import type { Mark } from './boardTypes';
 import { homeBoard } from './homeBoard';

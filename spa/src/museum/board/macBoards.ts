@@ -1,4 +1,4 @@
-// The keyboards of the Macintosh and the Lisa (blender/hq/machines: apple_ext2_input.py, apple_pro_input.py, lisa_layout.py).
+// The keyboards of the Macintosh and the Lisa (blender/hq/machines: shared/apple_ext2_input.py, shared/apple_pro_input.py, lisa/layout.py).
 import type { Board, BoardLook } from './boardTypes';
 import { ARROWS, half, more, numbers } from './fullPages';
 import { homeBoard, typing } from './homeBoard';

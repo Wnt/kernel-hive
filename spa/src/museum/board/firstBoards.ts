@@ -1,6 +1,6 @@
-// The keyboards of the big and the early machines: the terminals of the Cray and the BESM-6 (blender/hq/machines: dialogue80_layout.py,
-// vt340_art.py), the console of the CDC 6600 (cdc6600_console.py), the typewriters of the PDP-1 and the PDP-7 (pdp1_typewriter.py,
-// pdp7_layout.py), and the TRS-80 (trs80m3_art.py). All send the characters on their keys, for those stand where no PC has them.
+// The keyboards of the big and the early machines: the terminals of the Cray and the BESM-6 (blender/hq/machines: dialogue80/layout.py,
+// vt340/art.py), the console of the CDC 6600 (cdc6600/console.py), the typewriters of the PDP-1 and the PDP-7 (pdp1/typewriter.py,
+// pdp7/layout.py), and the TRS-80 (trs80m3/art.py). All send the characters on their keys, for those stand where no PC has them.
 import type { Board, BoardKey } from './boardTypes';
 import { half } from './fullPages';
 import { homeBoard, typing } from './homeBoard';

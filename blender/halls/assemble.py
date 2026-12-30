@@ -75,7 +75,7 @@ def phone_names(site):
 
 def openable(hq, model):
     """What of a machine comes apart: the units its page names and whose parts are there."""
-    about = MACHINES / f"{model}.json"
+    about = MACHINES / model / "spec.json"
     units = json.loads(about.read_text()).get("open", []) if about.exists() else []
     return [
         # Its views are named after steps: closed, open to look inside, all apart.

@@ -1,4 +1,4 @@
-// The keyboard of the Symbolics XL1200 (blender/hq/machines: set_xl1200_kbd.py). The ids are the names of the keys in the model.
+// The keyboard of the Symbolics XL1200 (blender/hq/machines: set_xl1200/kbd.py). The ids are the names of the keys in the model.
 import type { Board } from './boardTypes';
 import { half } from './fullPages';
 import { homeBoard } from './homeBoard';

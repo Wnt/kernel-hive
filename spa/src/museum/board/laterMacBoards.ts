@@ -1,4 +1,4 @@
-// The two keyboards of the later Macintosh (blender/hq/machines: g5_art.py, xserve_input.py). They have more
+// The two keyboards of the later Macintosh (blender/hq/machines: g5/art.py, xserve/input.py). They have more
 // function keys than a PC, whose keys the emulator takes them for: those beyond the fifteenth are not heard.
 import type { Mark } from './boardTypes';
 import { ARROWS, more, numbers } from './fullPages';

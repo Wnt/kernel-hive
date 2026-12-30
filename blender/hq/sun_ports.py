@@ -496,8 +496,8 @@ def sides(m, arts, f, b):
 
 def drives(m, arts, f):
     """Slim CD-ROM drive over the diskette drive behind the right-hand side opening: (cd parts, floppy parts).
-    After sales photo 336896379328/04, an S5-110 like this one: machines/ss5.sources.md."""
-    from machines import ss5_live
+    After sales photo 336896379328/04, an S5-110 like this one: machines/ss5/sources.md."""
+    from machines.ss5 import live as ss5_live
 
     x = W / 2 - 1.4  # face of both bezels
     fd = geo.box("fd", (8, 148.8, 30.1), (x - 4, f + 92.2, 3.2), m["lav"], 0.7, 2)

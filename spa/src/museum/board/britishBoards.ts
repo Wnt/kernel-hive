@@ -1,5 +1,5 @@
-// The keyboards of the other British home computers (blender/hq/machines: bbc_art.py, arc310_keys.py,
-// cpc_art.py, oric_art.py, dragon32_art.py).
+// The keyboards of the other British home computers (blender/hq/machines: bbc/art.py, arc310/kbd.py,
+// cpc/art.py, oric/art.py, dragon32/art.py).
 import { homeBoard, typing } from './homeBoard';
 import { figures, US, type KeyPrint } from './homeKeys';
 import { DIGITS, LETTER_ROWS } from './pcKeys';

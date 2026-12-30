@@ -1,5 +1,5 @@
 // The keyboards of the Commodore home computers. Keys, widths and prints are those of
-// the models (key_list in blender/hq/c64.py, machines/c128_keys.py and plus4_keys.py).
+// the models (key_list in blender/hq/machines/c64/desk.py, machines/c128/keys.py and plus4/keys.py).
 // VICE is told characters, not keys, so a key sends what is printed on it: the
 // figures' Shift signs are the machine's own and not a PC's.
 import type { Board } from './boardTypes';

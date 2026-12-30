@@ -82,7 +82,7 @@ describe('how a picture is drawn into the glass', () => {
 
   it('keeps the corners of the raster inside the glass', () => {
     const share = Number(/\) - 0\.5\) \/ ([\d.]+)/.exec(lit('cdc6600').text)![1]);
-    // blender/hq/machines/cdc6600_console.py: a picture 270 mm wide behind an opening of 132 mm radius;
+    // blender/hq/machines/cdc6600/console.py: a picture 270 mm wide behind an opening of 132 mm radius;
     // scripts/cdc/window_tubes.c: the raster is 0.96 of its half of the picture.
     const corner = (270 * share * 0.96 * Math.SQRT2) / 2;
     expect(corner).toBeLessThan(132);

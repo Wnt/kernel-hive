@@ -2,7 +2,7 @@
 //  palmpilot/drawing — the PalmPilot Professional as a device drawing
 //  ---------------------------------------------------------------------------
 //  Geometry in tenths of a millimetre, from the measured 3D model
-//  (blender/hq/machines/palm_unit.py): x from the case's left edge, y down
+//  (blender/hq/machines/palm/unit.py): x from the case's left edge, y down
 //  from its top. The picture is the station's whole 160x220 surface at one dot
 //  pitch of 0.355 mm: the LCD is its upper 160 rows, and the 60 below are the
 //  pen's printed strip, which carries no picture on the real machine either.

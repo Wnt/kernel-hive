@@ -1,5 +1,5 @@
 // The keyboards of the Commodore PETs and the CBM 610 (MAIN and PAD in
-// blender/hq/machines/pet2001_art.py, ROWS in cbm8032_art.py and cbm610_keys.py).
+// blender/hq/machines/pet2001/art.py, ROWS in cbm8032/art.py and cbm610/keys.py).
 import { ARROW_KEYS, fkey, letters, padFigure, XK } from './commodoreBoards';
 import { homeBoard, typing } from './homeBoard';
 import { char, held, named, type HomeKey, type KeyPrint } from './homeKeys';

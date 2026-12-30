@@ -158,14 +158,14 @@ model; leave a way round it besides.
 
 - **cm2**: year, April 1987: MIT course report on the company (courses.csail.mit.edu/6.972/TMC Corp.html). Processors, sixteen to a chip, Thiel's part, the
   form after the twelve-dimensional network: her own paper (archive.aec.at/asset/1365683) and en.wikipedia.org/wiki/Connection_Machine, which also
-  names the MoMA's machine. Lamps and size: `cm2.sources.md`.
-- **cm5**: announced November 1991, the last product: the same MIT report. SPARC, vector units, fat tree: en.wikipedia.org/wiki/Connection_Machine. The row: `cm5.sources.md`.
-- **ibmz14**: date, cores, clock, memory: en.wikipedia.org/wiki/IBM_z14 and IBM's Redbook SG24-8450. Encryption without changes to programs: IBM's own FAQ on pervasive encryption (ibm.com/downloads/cas). Layout: `ibmz14.sources.md`.
-- **symbolics3600**: brochure of July 1983 and Technical Summary of February 1983 (`symbolics3600.sources.md`). Data type bits in every word: Moon, "Architecture of the Symbolics 3600" (1985), and en.wikipedia.org/wiki/Tagged_architecture. Released in 1983, MIT, front end of the
+  names the MoMA's machine. Lamps and size: `cm2/sources.md`.
+- **cm5**: announced November 1991, the last product: the same MIT report. SPARC, vector units, fat tree: en.wikipedia.org/wiki/Connection_Machine. The row: `cm5/sources.md`.
+- **ibmz14**: date, cores, clock, memory: en.wikipedia.org/wiki/IBM_z14 and IBM's Redbook SG24-8450. Encryption without changes to programs: IBM's own FAQ on pervasive encryption (ibm.com/downloads/cas). Layout: `ibmz14/sources.md`.
+- **symbolics3600**: brochure of July 1983 and Technical Summary of February 1983 (`symbolics3600/sources.md`). Data type bits in every word: Moon, "Architecture of the Symbolics 3600" (1985), and en.wikipedia.org/wiki/Tagged_architecture. Released in 1983, MIT, front end of the
   Connection Machines, first .com: en.wikipedia.org/wiki/Symbolics. (ed-thelen.org gives 1986 for the 3600; the maker's own brochure of 1983 settles it.)
 - **indigo2**: January 1993: archive.irixnet.org/sgistuff/hardware/systems/indigo2.html. (Wikipedia says 1992.) Colours and processors: tech-pubs.net/wiki, Indigo 2.
-- **crayt3e**: launched November 1995, Alpha, torus, 8 to 2,176 processors, 1,480 processors past a teraflop in 1998: en.wikipedia.org/wiki/Cray_T3E and HPE's history of Cray. Size and mcurie: `crayt3e.sources.md`.
-- **ibm7094**: first installed September 1962, index registers, memory, CTSS: en.wikipedia.org/wiki/IBM_7090. Memory cycle: Computer History Museum's timeline (tcm.computerhistory.org, chapter 41). The set: `ibm7094.sources.md`.
+- **crayt3e**: launched November 1995, Alpha, torus, 8 to 2,176 processors, 1,480 processors past a teraflop in 1998: en.wikipedia.org/wiki/Cray_T3E and HPE's history of Cray. Size and mcurie: `crayt3e/sources.md`.
+- **ibm7094**: first installed September 1962, index registers, memory, CTSS: en.wikipedia.org/wiki/IBM_7090. Memory cycle: Computer History Museum's timeline (tcm.computerhistory.org, chapter 41). The set: `ibm7094/sources.md`.
 - **deepblue**: nodes, chips: Campbell, Hoane, Hsu, "Deep Blue", Artificial Intelligence 134 (2002). Match, speed, both frames' homes: en.wikipedia.org/wiki/Deep_Blue_(chess_computer), history.com.
 
 # Cards for the IBM 3033 machine room
@@ -183,7 +183,7 @@ closed units are IBM's; what a unit needs around it when laid out was measured f
 | `tape_ibm3420` | 3048 x 749 x 1702 | front 880, back 759, up 720 |
 
 `desk_ibm3036` has two lit pictures: `screen` takes the operator frame by its first texture coordinates, `screen_b` takes
-`desk_ibm3036_activity.webp` by TEXCOORD_2.
+`desk_ibm3036/activity.webp` by TEXCOORD_2.
 
 ```ts
   cpu_ibm3033: {

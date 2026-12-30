@@ -3,13 +3,12 @@
 Writes <outdir>/<machine>.near.glb and .far.glb, uncompressed. `--quick` skips the bakes and
 the far version; `--case` writes only <machine>.case.glb, to check that the case opens; `--open`
 only <machine>.open.glb, the named parts of a machine that comes apart (openable.py).
-See docs/lab/HQ-MODELS.md for the method. <machine> is a file in machines/.
+See docs/lab/HQ-MODELS.md for the method. <machine> is a folder in machines/.
 
 Pillow's FreeType clashes with Blender's, so artwork is drawn by the system
 Python first: this file re-runs itself there as `build.py --art <machine> <dir>`.
 """
 
-import importlib
 import json
 import os
 import subprocess
@@ -20,6 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import art
 import geo
+import machines
 import openable
 import panels
 import pipeline as pl
@@ -32,7 +32,7 @@ except ImportError:
 
 def art_stage(name, a):
     art.grain(a)
-    mac = importlib.import_module("machines." + name)
+    mac = machines.find(name)
     made = mac.art(a) | (mac.open_art(a) if hasattr(mac, "open_art") else {})
     with open(f"{a}/art.json", "w") as f:
         json.dump(made, f)
@@ -49,7 +49,7 @@ def main():
     with open(f"{a}/art.json") as f:
         arts = json.load(f)
     pl.reset()
-    mac = importlib.import_module("machines." + name)
+    mac = machines.find(name)
     if "--open" in sys.argv:
         openable.build(mac.open_kit(a, arts), a, f"{out}/{name}.open.glb", quick)
         print(f"[hq] done {time.time() - t0:.1f}s", flush=True)

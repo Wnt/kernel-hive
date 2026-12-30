@@ -370,7 +370,7 @@ def hull1541(m, wall=0.0):
 
 
 def drive1541(m, arts, hollow=False):
-    """The closed drive; hollow=True leaves the shells empty, for c1541_inside.py."""
+    """The closed drive; hollow=True leaves the shells empty, for c1541/inside.py."""
     f, b = -DD / 2, DD / 2
     p = []
     shell, tray = hull1541(m)
