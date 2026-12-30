@@ -7,7 +7,7 @@ are the museum's own trailers at 480x272 and 272x480.
   tracks. A clip's picture and sound stay together until "Unlink Picture and Sound".
 - The demo is the museum's trailer "Not This One", put together again from its parts: every shot a
   clip, the searcher's and the narrator's lines, the music and the sounds each on a track of their own.
-- The window has any size from 740x610 up. The picture keeps its shape, the tracks get the rest.
+- The window has any size from 740x640 up. The picture keeps its shape, the tracks get the rest.
 - A click anywhere on the timeline moves the playhead there. Drag clips from the library,
   move and trim them on the timeline, split, copy, delete, close gaps. Up to 60 steps of undo.
 - Layouts (whole picture, fill, halves, corners), dissolve and wipe, fades, opacity, volume, titles.
@@ -40,7 +40,7 @@ HiveCut reads `/Local/Movies`: `*.mov`, a `.peaks` file beside each (the drawn w
 - `makepeaks.c`: the `.peaks` files.
 - `makedemo.py`: `Demo.hivecut`, the project that opens at start. `lines.json` has the place of every
   spoken line: in the trailer, and in `Searcher.mov` or `Narrator.mov`.
-- `makeicon.py`: the icon, `HiveCut.tiff`.
+- `makeicon.py`: the program's icon, `HiveCut.tiff`. `makeicons.py`: the buttons' icons, `Icons.tiff`.
 
     cc -I. -o makemovie tools/makemovie.c movie.c cinepak.c -lm
     cc -I. -o makepeaks tools/makepeaks.c edit.c movie.c cinepak.c -lm
@@ -54,11 +54,12 @@ Music: Bach, Prelude in C major, BWV 846, played by Kimiko Ishizaka (Open Well-T
 
 With `HIVECUT_LOG=1` in the environment every playback writes to stderr: `PLAY` and the frame where it
 begins, `STOP` and the frame where it ends, then frames played, frames drawn, sound buffers done. With
-the window as large as the screen the station draws 1551 of 1554 frames, and the sound keeps time.
+the window as large as the screen the station draws 1566 of 1570 frames, and the sound keeps time.
 
 ## Two traps of this AppKit
 
 - A menu bar made in code gets its Apple menu from `-[NSApplication setAppleMenu:]`, which no header
   mentions. From a nib it comes by itself.
 - A pressed button turns white and its text grey, like one out of use. `setHighlightsBy:
-  NSPushInCellMask` leaves only the pushed-in edge.
+  NSPushInCellMask` leaves only the pushed-in edge. The buttons of the main window draw themselves
+  (`ToolCell` in `controls.m`).

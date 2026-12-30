@@ -87,7 +87,7 @@ static double now(void)
     [[NSRunLoop currentRunLoop] addTimer:timer forMode:NSEventTrackingRunLoopMode];
     if (getenv("HIVECUT_LOG"))
         fprintf(stderr, "PLAY %d\n", first);
-    [app->playButton setTitle:@"Stop"];
+    [app showPlaying:YES];
 }
 
 - (void)stop
@@ -105,7 +105,7 @@ static double now(void)
         [stream deactivate]; /* never freed: answers for its last buffers may still be on their way */
         stream = nil;
     }
-    [app->playButton setTitle:@"Play"];
+    [app showPlaying:NO];
 }
 
 @end

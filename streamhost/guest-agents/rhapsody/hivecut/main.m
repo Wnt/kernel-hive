@@ -158,16 +158,28 @@ static NSMenu *submenu(NSMenu *bar, NSString *title)
     [self buildWindow];
 }
 
-#define GAP 8
+#define GAP 6       /* between the panels */
+#define PAD 8       /* between a panel's edge and what is in it */
+#define HEAD 20     /* the height of a panel's heading */
 #define INSPECTOR 216
-#define BUTTONS 314 /* the monitor's five buttons */
+#define BUTTONS 316 /* the counter and the monitor's five buttons */
 #define TOOLS 24    /* the height of a row of buttons */
+#define ZOOM 300
+#define NAMES 108 /* the width of the tracks' names */
 
 - (NSView *)group:(NSSize)s
 {
     NSView *v = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, s.width, s.height)];
     [[window contentView] addSubview:v];
     return [v autorelease];
+}
+
+- (Heading *)heading:(NSString *)text
+{
+    Heading *h = [[Heading alloc] initWithFrame:NSMakeRect(0, 0, 10, HEAD)];
+    [h setStringValue:text];
+    [desk addSubview:h];
+    return [h autorelease];
 }
 
 - (void)buildWindow
@@ -179,36 +191,41 @@ static NSMenu *submenu(NSMenu *bar, NSString *title)
                                          styleMask:NSTitledWindowMask | NSMiniaturizableWindowMask | NSResizableWindowMask
                                            backing:NSBackingStoreBuffered defer:NO];
     [window setReleasedWhenClosed:NO];
-    [window setMinSize:NSMakeSize(740, 610)];
-    v = [window contentView];
+    [window setMinSize:NSMakeSize(740, 640)];
+    desk = [[Desk alloc] initWithFrame:[(NSView *)[window contentView] frame]];
+    [window setContentView:desk];
+    v = desk;
 
     /* the library */
-    clipsLabel = label(@"Clips: click to see one, drag it to a track", NSMakeRect(0, 0, 10, 14), v);
+    clipsHead = [self heading:@"Clips: drag one to a track"];
     libraryScroll = [[NSScrollView alloc] initWithFrame:NSMakeRect(0, 0, 200, 200)];
     [libraryScroll setHasVerticalScroller:YES];
     [libraryScroll setBorderType:NSBezelBorder];
     library = [[Library alloc] initWithFrame:NSMakeRect(0, 0, 100, 100)];
     [libraryScroll setDocumentView:library];
     [v addSubview:libraryScroll];
+    importButton = toolButton(IMPORT_ICON, @"Import...", @"Add a movie file to the clips", NSMakeRect(0, 0, 90, TOOLS),
+                              @selector(importMovie:), v);
 
     /* the monitor and its buttons */
-    what = label(@"Timeline", NSMakeRect(0, 0, 10, 14), v);
-    clock = label(timecode(0), NSMakeRect(0, 0, 86, 14), v);
-    [clock setAlignment:NSRightTextAlignment];
+    what = [self heading:@"Timeline"];
     monitor = [[Monitor alloc] initWithFrame:NSMakeRect(0, 0, CW, CH)];
     [v addSubview:monitor];
     transport = [self group:NSMakeSize(BUTTONS, TOOLS)];
-    pushButton(@"Start", NSMakeRect(0, 0, 50, 24), self, @selector(start:), transport);
-    pushButton(@"< Cut", NSMakeRect(54, 0, 50, 24), self, @selector(previousCut:), transport);
-    playButton = pushButton(@"Play", NSMakeRect(108, 0, 98, 24), self, @selector(togglePlay:), transport);
-    pushButton(@"Cut >", NSMakeRect(210, 0, 50, 24), self, @selector(nextCut:), transport);
-    pushButton(@"End", NSMakeRect(264, 0, 50, 24), self, @selector(end:), transport);
+    clock = [[Counter alloc] initWithFrame:NSMakeRect(0, 0, 110, TOOLS)];
+    [clock setToolTip:@"Hours, minutes, seconds and frames"];
+    [transport addSubview:clock];
+    toolButton(START_ICON, @"", @"To the start", NSMakeRect(118, 0, 30, TOOLS), @selector(start:), transport);
+    toolButton(BEFORE_ICON, @"", @"To the cut before", NSMakeRect(150, 0, 30, TOOLS), @selector(previousCut:), transport);
+    playButton = toolButton(PLAY_ICON, @"Play", @"Play or stop (space bar)", NSMakeRect(182, 0, 70, TOOLS),
+                            @selector(togglePlay:), transport);
+    toolButton(AFTER_ICON, @"", @"To the next cut", NSMakeRect(254, 0, 30, TOOLS), @selector(nextCut:), transport);
+    toolButton(END_ICON, @"", @"To the end", NSMakeRect(286, 0, 30, TOOLS), @selector(end:), transport);
 
     /* the inspector */
-    v = inspector = [self group:NSMakeSize(INSPECTOR, 226)];
-    y = 212;
-    label(@"Selected clip", NSMakeRect(0, y, INSPECTOR, 14), v);
-    y -= 28;
+    v = inspector = [self group:NSMakeSize(INSPECTOR, 206)];
+    inspectorHead = [self heading:@"Selected clip"];
+    y = 185;
     label(@"Place", NSMakeRect(0, y + 3, 60, 14), v);
     layout = popup(layoutNames, LAYOUTS, NSMakeRect(62, y, INSPECTOR - 62, 21), @selector(choose:), v);
     y -= 27;
@@ -235,22 +252,30 @@ static NSMenu *submenu(NSMenu *bar, NSString *title)
     [titleText setDelegate:self];
     [v addSubview:titleText];
     y -= 34;
-    pushButton(@"Add Title", NSMakeRect(0, y, INSPECTOR / 2 - 3, 24), self, @selector(addTitle:), v);
-    pushButton(@"Make Movie...", NSMakeRect(INSPECTOR / 2 + 3, y, INSPECTOR / 2 - 3, 24), self, @selector(makeMovie:), v);
+    toolButton(TITLE_ICON, @"Add Title", @"Put a title at the playhead", NSMakeRect(0, y, INSPECTOR / 2 - 3, TOOLS),
+               @selector(addTitle:), v);
+    toolButton(MAKE_ICON, @"Make Movie...", @"Write the project as one QuickTime movie",
+               NSMakeRect(INSPECTOR / 2 + 3, y, INSPECTOR / 2 - 3, TOOLS), @selector(makeMovie:), v);
 
     /* the tools above the timeline */
-    v = editTools = [self group:NSMakeSize(370, TOOLS)];
-    pushButton(@"Split", NSMakeRect(0, 0, 56, 24), self, @selector(split:), v);
-    pushButton(@"Delete", NSMakeRect(60, 0, 56, 24), self, @selector(deleteClips:), v);
-    pushButton(@"Undo", NSMakeRect(128, 0, 56, 24), self, @selector(undo:), v);
-    pushButton(@"Redo", NSMakeRect(188, 0, 56, 24), self, @selector(redo:), v);
-    snapButton = pushButton(@"Snap to edges", NSMakeRect(258, 3, 110, 18), self, @selector(setSnap:), v);
-    [snapButton setButtonType:NSSwitchButton];
+    timelineHead = [self heading:@"Tracks"];
+    v = editTools = [self group:NSMakeSize(342, TOOLS)];
+    toolButton(SPLIT_ICON, @"Split", @"Cut the clip in two at the playhead", NSMakeRect(0, 0, 62, TOOLS),
+               @selector(split:), v);
+    toolButton(DELETE_ICON, @"Delete", @"Remove the selected clips", NSMakeRect(64, 0, 68, TOOLS),
+               @selector(deleteClips:), v);
+    toolButton(UNDO_ICON, @"Undo", @"Take back the last change", NSMakeRect(140, 0, 64, TOOLS), @selector(undo:), v);
+    toolButton(REDO_ICON, @"Redo", @"Make that change again", NSMakeRect(206, 0, 64, TOOLS), @selector(redo:), v);
+    snapButton = toolButton(SNAP_ICON, @"Snap", @"Dragged clips catch on the edges of others",
+                            NSMakeRect(278, 0, 64, TOOLS), @selector(setSnap:), v);
+    [snapButton setButtonType:NSPushOnPushOffButton];
     [snapButton setState:snap];
-    v = zoomTools = [self group:NSMakeSize(272, TOOLS)];
-    label(@"Zoom", NSMakeRect(0, 5, 34, 14), v);
-    zoom = slider(0, 1, NSMakeRect(36, 4, 140, 16), @selector(zoomTo:), v);
-    pushButton(@"Whole Project", NSMakeRect(182, 0, 90, 24), self, @selector(zoomToFit:), v);
+    v = zoomTools = [self group:NSMakeSize(ZOOM, TOOLS)];
+    toolButton(OUT_ICON, @"", @"Show more of the timeline", NSMakeRect(0, 0, 28, TOOLS), @selector(zoomOut:), v);
+    zoom = slider(0, 1, NSMakeRect(32, 4, 118, 16), @selector(zoomTo:), v);
+    toolButton(IN_ICON, @"", @"Show the timeline larger", NSMakeRect(154, 0, 28, TOOLS), @selector(zoomIn:), v);
+    toolButton(WHOLE_ICON, @"Whole Project", @"Fit the whole project in the window", NSMakeRect(188, 0, 112, TOOLS),
+               @selector(zoomToFit:), v);
 
     /* the timeline */
     timelineScroll = [[NSScrollView alloc] initWithFrame:NSMakeRect(0, 0, 400, 300)];
@@ -259,7 +284,7 @@ static NSMenu *submenu(NSMenu *bar, NSString *title)
     timeline = [[Timeline alloc] initWithFrame:NSMakeRect(0, 0, 400, 300)];
     [timelineScroll setDocumentView:timeline];
     [[window contentView] addSubview:timelineScroll];
-    heads = [[TrackHeads alloc] initWithFrame:NSMakeRect(0, 0, 66, 300)];
+    heads = [[TrackHeads alloc] initWithFrame:NSMakeRect(0, 0, NAMES, 300)];
     [[window contentView] addSubview:heads];
 
     [self setWindowSize:![[NSUserDefaults standardUserDefaults] boolForKey:@"SmallWindow"]];
@@ -286,42 +311,55 @@ static NSMenu *submenu(NSMenu *bar, NSString *title)
  * lowest useful timeline leave it, and keeps its shape; the tracks get the rest of the height. */
 - (void)arrange
 {
-    NSSize s = [[window contentView] bounds].size;
-    float top = s.height - GAP, tl, mw, mh, lw, x, y;
-    tl = s.height * 0.38;
+    NSSize s = [desk bounds].size;
+    float top = s.height - GAP, spare = s.width - INSPECTOR - 6 * PAD - 4 * GAP, tl, mw, mh, lw, x, y, h;
+    NSRect c;
+    tl = s.height * 0.36;
     if (tl < 290)
         tl = 290;
-    mh = s.height - tl - 3 * GAP - 18 - 2 * TOOLS - 14;
-    if (mh < 184)
-        mh = 184;
+    mh = s.height - tl - 3 * GAP - 2 * HEAD - 2 * TOOLS - 6 * PAD;
+    if (mh < 180)
+        mh = 180;
     mw = floor(mh * CW / CH / 4) * 4;
-    if (mw > s.width - INSPECTOR - 134 - 4 * GAP)
-        mw = floor((s.width - INSPECTOR - 134 - 4 * GAP) / 4) * 4;
+    if (mw > spare - 134)
+        mw = floor((spare - 134) / 4) * 4;
     mh = floor(mw * CH / CW);
-    lw = s.width - mw - INSPECTOR - 4 * GAP;
+    lw = spare - mw;
 
-    [clipsLabel setFrame:NSMakeRect(GAP, top - 14, lw, 14)];
-    y = MAX(mh, 184); /* the inspector needs this much */
-    [libraryScroll setFrame:NSMakeRect(GAP, top - y - 34, lw, y + 16)];
-    x = GAP * 2 + lw;
-    [what setFrame:NSMakeRect(x, top - 14, mw - 90, 14)];
-    [clock setFrame:NSMakeRect(x + mw - 86, top - 14, 86, 14)];
-    [monitor setFrame:NSMakeRect(x, top - mh - 18, mw, mh)];
-    [transport setFrameOrigin:NSMakePoint(x + floor((mw - BUTTONS) / 2), top - mh - 46)];
-    [inspector setFrameOrigin:NSMakePoint(x + mw + GAP, top - 226)];
-    y = top - y - 80;
-    [editTools setFrameOrigin:NSMakePoint(GAP, y)];
-    [zoomTools setFrameOrigin:NSMakePoint(s.width - GAP - 272, y)];
-    tl = y - 6 - GAP;
-    [timelineScroll setFrame:NSMakeRect(GAP + 66, GAP, s.width - 2 * GAP - 66, tl)];
-    {
-        NSRect c = [[timelineScroll contentView] frame]; /* the heads stand level with the tracks */
-        float above = [timelineScroll isFlipped] ? c.origin.y : tl - NSMaxY(c);
-        [heads setFrame:NSMakeRect(GAP, GAP + tl - above - c.size.height, 66, c.size.height)];
-    }
+    /* the three panels above, all as high as the monitor and its buttons need, or the inspector */
+    y = MAX(mh, 206 - TOOLS - PAD);
+    h = HEAD + y + TOOLS + 3 * PAD;
+    x = GAP;
+    [desk setPanel:0 to:NSMakeRect(x, top - h, lw + 2 * PAD, h)];
+    [clipsHead setFrame:NSMakeRect(x + 1, top - HEAD, lw + 2 * PAD - 2, HEAD - 1)];
+    [libraryScroll setFrame:NSMakeRect(x + PAD, top - HEAD - PAD - y, lw, y)];
+    [importButton setFrameOrigin:NSMakePoint(x + PAD, top - h + PAD)];
+    x += lw + 2 * PAD + GAP;
+    [desk setPanel:1 to:NSMakeRect(x, top - h, mw + 2 * PAD, h)];
+    [what setFrame:NSMakeRect(x + 1, top - HEAD, mw + 2 * PAD - 2, HEAD - 1)];
+    [monitor setFrame:NSMakeRect(x + PAD, top - HEAD - PAD - mh, mw, mh)];
+    [transport setFrameOrigin:NSMakePoint(x + PAD + floor((mw - BUTTONS) / 2), top - h + PAD)];
+    x += mw + 2 * PAD + GAP;
+    [desk setPanel:2 to:NSMakeRect(x, top - h, INSPECTOR + 2 * PAD, h)];
+    [inspectorHead setFrame:NSMakeRect(x + 1, top - HEAD, INSPECTOR + 2 * PAD - 2, HEAD - 1)];
+    [inspector setFrameOrigin:NSMakePoint(x + PAD, top - HEAD - PAD - 206)];
+
+    /* the tracks */
+    top -= h + GAP;
+    x = GAP + PAD;
+    [desk setPanel:3 to:NSMakeRect(GAP, GAP, s.width - 2 * GAP, top - GAP)];
+    [timelineHead setFrame:NSMakeRect(GAP + 1, top - HEAD, s.width - 2 * GAP - 2, HEAD - 1)];
+    y = top - HEAD - PAD - TOOLS;
+    [editTools setFrameOrigin:NSMakePoint(x, y)];
+    [zoomTools setFrameOrigin:NSMakePoint(s.width - x - ZOOM, y)];
+    tl = y - 2 * PAD - GAP;
+    [timelineScroll setFrame:NSMakeRect(x + NAMES, GAP + PAD, s.width - 2 * x - NAMES, tl)];
+    c = [[timelineScroll contentView] frame]; /* the names stand level with the tracks */
+    y = [timelineScroll isFlipped] ? c.origin.y : tl - NSMaxY(c);
+    [heads setFrame:NSMakeRect(x, GAP + PAD + tl - y - c.size.height, NAMES, c.size.height)];
     [library resize];
     [timeline resize];
-    [[window contentView] setNeedsDisplay:YES];
+    [desk setNeedsDisplay:YES];
 }
 
 - (void)windowDidResize:(NSNotification *)n
@@ -428,7 +466,14 @@ static NSMenu *submenu(NSMenu *bar, NSString *title)
 
 - (void)refreshClock
 {
-    [clock setStringValue:timecode([self frame])];
+    [clock setFrames:[self frame]];
+}
+
+- (void)showPlaying:(BOOL)on
+{
+    [(ToolCell *)[playButton cell] setIcon:on ? STOP_ICON : PLAY_ICON];
+    [playButton setTitle:on ? @"Stop" : @"Play"];
+    [playButton setNeedsDisplay:YES];
 }
 
 - (void)goTo:(int)frame

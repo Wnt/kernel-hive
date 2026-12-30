@@ -8,7 +8,7 @@ cd "$(dirname "$0")" || exit 1
 [ -f PB.project ] || cd .. || exit 1
 rm -rf "$P"
 mkdir "$P" || exit 1
-cp ./*.[mch] PB.project Makefile Makefile.p* README.txt HiveCut.tiff HiveCut.iconheader Demo.hivecut "$P" || exit 1
+cp ./*.[mch] PB.project Makefile Makefile.p* README.txt HiveCut.tiff Icons.tiff HiveCut.iconheader Demo.hivecut "$P" || exit 1
 # The sources must be older than what is made from them, and all of it older than the
 # clock at which the machine starts, or make cannot see what a visitor has changed.
 touch -t 199805010900 "$P"/*

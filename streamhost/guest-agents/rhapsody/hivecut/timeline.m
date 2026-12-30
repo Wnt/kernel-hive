@@ -6,49 +6,22 @@
 
 /* The colours of the timeline: 0x, then red, green and blue from 00 to ff.
  * Something to try: change PICTURE_TRACK to 0xffb0c0, then build and launch (see README.txt). */
-#define PICTURE_TRACK 0xc8c8d4
-#define SOUND_TRACK 0xc6d0c8
+#define PICTURE_TRACK 0x7c8194
+#define SOUND_TRACK 0x74847b
 #define PICTURE_CLIP 0xb8bce8
 #define SOUND_CLIP 0xb4dcc0
 #define TITLE_CLIP 0xf0dca0
 #define PICTURE_NAME 0x8c92d0 /* the bar with the clip's name */
 #define SOUND_NAME 0x7cbc94
 #define TITLE_NAME 0xd8bc68
-#define SELECTED 0x333399
+#define SELECTED 0xffb020
 #define WAVE 0x1f6b43
 #define FADE 0xcc3333
 #define TRANSITION 0xffcc33
-#define PLAYHEAD 0xcc0000
+#define PLAYHEAD 0xff3020
 
 #define RULER 24
 #define HANDLE 6 /* points at a clip's edge that trim it */
-
-static NSColor *rgb(int hex)
-{
-    return [NSColor colorWithDeviceRed:(hex >> 16) / 255.0 green:(hex >> 8 & 255) / 255.0 blue:(hex & 255) / 255.0
-                                 alpha:1];
-}
-
-static NSDictionary *look(int hex, float size)
-{
-    return [NSDictionary dictionaryWithObjectsAndKeys:[NSFont systemFontOfSize:size], NSFontAttributeName, rgb(hex),
-                                                      NSForegroundColorAttributeName, nil];
-}
-
-static void fill(int hex, float x, float y, float w, float h)
-{
-    [rgb(hex) set];
-    NSRectFill(NSMakeRect(x, y, w, h));
-}
-
-/* Light above and to the left, dark below and to the right. */
-static void bevel(NSRect r, int light, int dark)
-{
-    fill(light, r.origin.x, r.origin.y, r.size.width, 1);
-    fill(light, r.origin.x, r.origin.y, 1, r.size.height);
-    fill(dark, r.origin.x, NSMaxY(r) - 1, r.size.width, 1);
-    fill(dark, NSMaxX(r) - 1, r.origin.y, 1, r.size.height);
-}
 
 static float trackTop(int t, float height)
 {
@@ -215,9 +188,9 @@ static float trackTop(int t, float height)
     }
     if (b.size.width > 18) {
         [[NSString stringWithCString:name] drawAtPoint:NSMakePoint(b.origin.x + 4, b.origin.y)
-                                     withAttributes:look(c->selected ? 0xffffff : 0, 9)];
+                                     withAttributes:look(0, 9)];
     }
-    bevel(b, 0xffffff, 0x555555);
+    bevel(b, 0xffffff, 0x2c3040);
     if (c->selected)
         bevel(NSInsetRect(b, 1, 1), SELECTED, SELECTED);
     PSgrestore();
@@ -231,9 +204,10 @@ static float trackTop(int t, float height)
     for (t = 0; t < TRACKS; t++) {
         NSRect k = [self trackRect:t];
         int off = app->project->muted[t];
-        fill(t < PICTURES ? (off ? 0x9a9aa2 : PICTURE_TRACK) : (off ? 0x98a09a : SOUND_TRACK), r.origin.x, k.origin.y,
+        fill(t < PICTURES ? (off ? 0x5c5e68 : PICTURE_TRACK) : (off ? 0x565e5a : SOUND_TRACK), r.origin.x, k.origin.y,
              r.size.width, k.size.height);
-        fill(0x888888, r.origin.x, NSMaxY(k) - 1, r.size.width, 1);
+        fill(0x4a4e5c, r.origin.x, NSMaxY(k) - 1, r.size.width, 1);
+        fill(0x989dae, r.origin.x, k.origin.y, r.size.width, 1);
     }
     for (i = 0; i < app->project->n; i++)
         [self drawClip:&app->project->c[i] in:r];
@@ -242,17 +216,17 @@ static float trackTop(int t, float height)
         [rgb(SELECTED) set];
         NSFrameRectWithWidth(NSMakeRect(ghostStart * scale, k.origin.y + 1, ghostLen * scale, k.size.height - 3), 2);
     }
-    fill(0xdddddd, r.origin.x, 0, r.size.width, RULER);
-    fill(0x777777, r.origin.x, RULER - 1, r.size.width, 1);
+    fill(0x3a4054, r.origin.x, 0, r.size.width, RULER);
+    fill(0x1c2030, r.origin.x, RULER - 1, r.size.width, 1);
     for (step = 0; step < 10 && steps[step] * scale < 78; step++)
         ;
     step = steps[step];
     for (f = (int)(r.origin.x / scale) / step * step; f * scale < NSMaxX(r) && f * scale < w; f += step) {
         int k;
-        fill(0x444444, floor(f * scale), 8, 1, RULER - 9);
+        fill(0xc8cede, floor(f * scale), 4, 1, RULER - 5);
         for (k = 1; k < 5; k++)
-            fill(0x888888, floor((f + k * step / 5.0) * scale), RULER - 6, 1, 5);
-        [timecode(f) drawAtPoint:NSMakePoint(floor(f * scale) + 3, 2) withAttributes:look(0x222222, 9)];
+            fill(0x7f87a0, floor((f + k * step / 5.0) * scale), RULER - 6, 1, 5);
+        [timecode(f) drawAtPoint:NSMakePoint(floor(f * scale) + 3, 2) withAttributes:look(0xeef0f6, 9)];
     }
     {
         float x = floor(app->at[0] * scale);
@@ -522,22 +496,32 @@ static float trackTop(int t, float height)
 {
     static const char *const names[TRACKS] = {"Titles",  "Video 2", "Video 1", "Audio 1",
                                               "Audio 2", "Audio 3", "Audio 4"};
+    static const char *const tags[TRACKS] = {"V3", "V2", "V1", "A1", "A2", "A3", "A4"};
     int t;
     float w = [self bounds].size.width;
-    fill(0xdddddd, 0, 0, w, [self bounds].size.height);
+    fill(0x3a4054, 0, 0, w, [self bounds].size.height);
     for (t = 0; t < TRACKS; t++) {
         NSRect k = [app->timeline trackRect:t], b;
-        int off = app->project->muted[t];
+        BOOL off = app->project->muted[t], sound = t >= PICTURES;
+        NSString *tag = [NSString stringWithCString:tags[t]];
+        NSDictionary *white = boldLook(0xffffff, 10);
         k.origin.x = 0;
         k.size.width = w;
-        bevel(k, 0xffffff, 0x888888);
+        fill(0xc4c7d0, 0, k.origin.y, w, k.size.height);
+        bevel(k, 0xf4f5f8, 0x6c7080);
+        fill(off ? 0x80838e : sound ? 0x2c7a50 : 0x4a58a4, 1, k.origin.y + 1, 21, k.size.height - 2);
+        [tag drawAtPoint:NSMakePoint(floor(12 - [tag sizeWithAttributes:white].width / 2),
+                                     floor(k.origin.y + k.size.height / 2) - 7)
+            withAttributes:white];
         [[NSString stringWithCString:app->project->name[t][0] ? app->project->name[t] : names[t]]
-               drawAtPoint:NSMakePoint(5, k.origin.y + 3)
-            withAttributes:look(off ? 0x888888 : 0, 10)];
-        b = NSMakeRect(6, NSMaxY(k) - 19, 28, 14); /* the lamp: is this track seen or heard */
-        fill(off ? 0xbbbbbb : t < PICTURES ? 0x9ca4ee : 0x84d4a0, b.origin.x, b.origin.y, b.size.width, b.size.height);
-        bevel(b, off ? 0x888888 : 0xffffff, off ? 0xffffff : 0x666666);
-        [off ? @"Off" : @"On" drawAtPoint:NSMakePoint(b.origin.x + 6, b.origin.y) withAttributes:look(0, 9)];
+               drawAtPoint:NSMakePoint(27, floor(k.origin.y + k.size.height / 2) - 7)
+            withAttributes:look(off ? 0x6c7080 : 0, 10)];
+        b = NSMakeRect(w - 29, floor(k.origin.y + (k.size.height - 17) / 2), 24, 17); /* is this track seen or heard */
+        fill(0x4a4e5c, b.origin.x, b.origin.y, b.size.width, b.size.height);
+        b = NSInsetRect(b, 1, 1);
+        fill(off ? 0xaeb3c2 : 0xd8dae1, b.origin.x, b.origin.y, b.size.width, b.size.height);
+        bevel(b, off ? 0x7c8294 : 0xffffff, off ? 0xd0d4de : 0x989cab);
+        drawIcon((sound ? SPEAKER_ICON : EYE_ICON) + off, b.origin.x + 3, b.origin.y);
     }
 }
 

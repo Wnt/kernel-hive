@@ -2,13 +2,13 @@
     APPCLASS = NSApplication; 
     FILESTABLE = {
         BUNDLES = (); 
-        CLASSES = (timeline.m, views.m, player.m); 
+        CLASSES = (timeline.m, views.m, controls.m, player.m); 
         C_FILES = (); 
         FRAMEWORKS = (AppKit.framework, Foundation.framework, SoundKit.framework); 
         FRAMEWORKSEARCH = (); 
         HEADERSEARCH = (); 
         H_FILES = (app.h, edit.h, movie.h, cinepak.h); 
-        IMAGES = (HiveCut.tiff); 
+        IMAGES = (HiveCut.tiff, Icons.tiff); 
         M_FILES = (); 
         OTHER_LINKED = (main.m, edit.c, movie.c, cinepak.c); 
         OTHER_RESOURCES = (Demo.hivecut); 
