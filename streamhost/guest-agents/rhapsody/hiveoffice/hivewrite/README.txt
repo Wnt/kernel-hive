@@ -17,6 +17,7 @@ Where things are:
 
  main.m      the window, the pages, the toolbar, files, printing
  panel.m     the WordArt window
+ find.m      the Find and Replace window
  art.m       pictures and WordArt in the text
  wordart.c   the shapes, colours and styles of WordArt
  shape.c     lines and curves with smooth edges

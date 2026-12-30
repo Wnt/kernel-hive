@@ -3,6 +3,7 @@
 #import "kit.h"
 #import "art.h"
 #import "panel.h"
+#import "find.h"
 #include <ctype.h>
 #include <math.h>
 #include <string.h>
@@ -41,6 +42,7 @@ static const Look looks[] = {
     NSTextField *place;
     NSString *path;
     ArtPanel *artPanel;
+    FindPanel *findPanel;
     BOOL edited, closing;
 }
 - (void)print:(id)sender;
@@ -55,6 +57,7 @@ static const Look looks[] = {
 - (void)selectionChanged;
 - (void)text:(NSTextView *)v willReplace:(NSRange)r with:(NSString *)s;
 - (void)editArtAt:(int)i;
+- (void)bullets:(id)sender;
 @end
 
 static App *app;
@@ -126,6 +129,28 @@ static App *app;
 
 @end
 
+/* ---- lists ---- */
+
+/* A paragraph of a list begins with a bullet and a tab, as in any RTF file. */
+static NSString *bullet(void)
+{
+    unichar c[2] = {0x2022, '\t'};
+    return [NSString stringWithCharacters:c length:2];
+}
+
+static BOOL bulletAt(NSString *s, int i)
+{
+    return i + 2 <= (int)[s length] && [[s substringWithRange:NSMakeRange(i, 2)] isEqual:bullet()];
+}
+
+static void listIndent(NSMutableParagraphStyle *p, BOOL on)
+{
+    [p setFirstLineHeadIndent:on ? 18 : 0];
+    [p setHeadIndent:on ? 36 : 0];
+    [p setTabStops:on ? [NSArray arrayWithObject:[[[NSTextTab alloc] initWithType:NSLeftTabStopType location:36] autorelease]]
+                      : [[NSParagraphStyle defaultParagraphStyle] tabStops]];
+}
+
 /* ---- the text of one page ---- */
 
 /* It tells of changes itself. A text view that goes away takes its delegate off every notification, also those of the
@@ -146,6 +171,28 @@ static App *app;
     [super setSelectedRange:r affinity:a stillSelecting:on];
     if (!on)
         [app selectionChanged];
+}
+
+- (void)insertNewline:(id)sender /* in a list: the next bullet, or the end of the list when there is nothing after this one */
+{
+    NSString *s = [self string];
+    NSRange now = [self selectedRange], line = [s lineRangeForRange:NSMakeRange(now.location, 0)];
+    if (!bulletAt(s, line.location) || now.location < line.location + 2)
+        [super insertNewline:sender];
+    else if (now.length || now.location > line.location + 2)
+        [self insertText:[@"\n" stringByAppendingString:bullet()]];
+    else
+        [app bullets:self];
+}
+
+- (void)deleteBackward:(id)sender /* right after a bullet: the bullet goes */
+{
+    NSString *s = [self string];
+    NSRange now = [self selectedRange], line = [s lineRangeForRange:NSMakeRange(now.location, 0)];
+    if (!now.length && now.location == line.location + 2 && bulletAt(s, line.location))
+        [app bullets:self];
+    else
+        [super deleteBackward:sender];
 }
 
 @end
@@ -424,7 +471,7 @@ static NSString *formFeed(void)
         BOOL letter;
         if (i % 512 == 0)
             [s getCharacters:c range:NSMakeRange(i, n - i < 512 ? n - i : 512)];
-        letter = c[i % 512] > ' ' && c[i % 512] != 0xa0 && c[i % 512] != NSAttachmentCharacter;
+        letter = c[i % 512] > ' ' && c[i % 512] != 0xa0 && c[i % 512] != 0x2022 && c[i % 512] != NSAttachmentCharacter;
         words += letter && !in;
         in = letter;
     }
@@ -682,6 +729,8 @@ static id toUnderline(id old, void *on)
         [p setHeadIndent:36];
         [p setTailIndent:-36];
     }
+    if (bulletAt([storage string], r.location))
+        listIndent(p, YES);
     [d setObject:f forKey:NSFontAttributeName];
     [d setObject:p forKey:NSParagraphStyleAttributeName];
     [d setObject:rgb(l->colour) forKey:NSForegroundColorAttributeName];
@@ -692,6 +741,50 @@ static id toUnderline(id old, void *on)
                          range:r];
         [v didChangeText];
     }
+    [v setTypingAttributes:d];
+    [window makeFirstResponder:v];
+    [self showLook];
+}
+
+- (void)bullets:(id)sender /* the selected paragraphs become a list; a list becomes plain paragraphs */
+{
+    NSTextView *v = [self view];
+    NSRange was = [v selectedRange], r = [[storage string] lineRangeForRange:was], line;
+    NSMutableAttributedString *m = [[[storage attributedSubstringFromRange:r] mutableCopy] autorelease];
+    NSMutableDictionary *d = [[[v typingAttributes] mutableCopy] autorelease];
+    BOOL on = NO;
+    int i = 0, first = 0;
+    do {
+        line = [[m string] lineRangeForRange:NSMakeRange(i, 0)];
+        on = on || !bulletAt([m string], i);
+        i = NSMaxRange(line);
+    } while (i < (int)[m length]);
+    i = 0;
+    do {
+        NSDictionary *a = i < (int)[m length] ? [m attributesAtIndex:i effectiveRange:NULL] : d;
+        NSParagraphStyle *old = [a objectForKey:NSParagraphStyleAttributeName];
+        NSMutableParagraphStyle *p = [[(old ? old : [NSParagraphStyle defaultParagraphStyle]) mutableCopy] autorelease];
+        BOOL has = bulletAt([m string], i);
+        listIndent(p, on);
+        if (on && !has)
+            [m insertAttributedString:[[[NSAttributedString alloc] initWithString:bullet() attributes:a] autorelease] atIndex:i];
+        else if (!on)
+            [m deleteCharactersInRange:NSMakeRange(i, 2)];
+        if (!i)
+            first = on == has ? 0 : on ? 2 : -2;
+        line = [[m string] lineRangeForRange:NSMakeRange(i, 0)];
+        [m addAttribute:NSParagraphStyleAttributeName value:p range:line];
+        [d setObject:p forKey:NSParagraphStyleAttributeName];
+        i = NSMaxRange(line);
+    } while (i < (int)[m length]);
+    if (![v shouldChangeTextInRange:r replacementString:[m string]])
+        return;
+    [storage replaceCharactersInRange:r withAttributedString:m];
+    [v didChangeText];
+    i = (int)was.location + first;
+    if (i < (int)r.location)
+        i = r.location;
+    [v setSelectedRange:was.length ? NSMakeRange(r.location, [m length]) : NSMakeRange(i, 0)];
     [v setTypingAttributes:d];
     [window makeFirstResponder:v];
     [self showLook];
@@ -892,6 +985,36 @@ static void choose(NSPopUpButton *p, NSString *title)
     [[self view] paste:sender];
 }
 
+- (NSTextView *)writing
+{
+    return [self view];
+}
+
+- (void)reveal:(NSRange)r
+{
+    NSTextView *v = [self view];
+    NSRange g = [layout glyphRangeForCharacterRange:r actualCharacterRange:NULL];
+    [v setSelectedRange:r];
+    if (g.location < [layout numberOfGlyphs])
+        v = [[layout textContainerForGlyphAtIndex:g.location effectiveRange:NULL] textView];
+    [v scrollRangeToVisible:r];
+}
+
+- (void)find:(id)sender
+{
+    if (!findPanel)
+        findPanel = [[FindPanel alloc] init];
+    [findPanel show];
+}
+
+- (void)findNext:(id)sender
+{
+    if (findPanel)
+        [findPanel next:sender];
+    else
+        [self find:sender];
+}
+
 /* ---- the window ---- */
 
 - (void)buildMenus
@@ -916,6 +1039,8 @@ static void choose(NSPopUpButton *p, NSString *title)
     item(m, @"Copy", @selector(copy:), @"c", nil);
     item(m, @"Paste", @selector(paste:), @"v", nil);
     item(m, @"Select All", @selector(selectAll:), @"a", nil);
+    item(m, @"Find and Replace...", @selector(find:), @"f", self);
+    item(m, @"Find Next", @selector(findNext:), @"g", self);
     item(m, @"Check Spelling", @selector(checkSpelling:), @";", nil);
     m = submenu(bar, @"Insert");
     item(m, @"Picture...", @selector(insertPicture:), @"", self);
@@ -928,6 +1053,7 @@ static void choose(NSPopUpButton *p, NSString *title)
     item(m, @"Colour...", @selector(chooseColour:), @"C", self);
     for (i = 0; i < 4; i++)
         [item(m, names[i], @selector(align:), @"", self) setTag:i];
+    item(m, @"Bullets", @selector(bullets:), @"l", self);
     [item(m, @"Larger Picture", @selector(scalePicture:), @"+", self) setTag:1];
     [item(m, @"Smaller Picture", @selector(scalePicture:), @"-", self) setTag:-1];
     [NSApp setMainMenu:bar];
@@ -953,7 +1079,7 @@ static void choose(NSPopUpButton *p, NSString *title)
                                                    NSResizableWindowMask
                                            backing:NSBackingStoreBuffered defer:NO];
     [window setReleasedWhenClosed:NO];
-    [window setMinSize:NSMakeSize(700, 400)];
+    [window setMinSize:NSMakeSize(710, 400)];
     [window setDelegate:self];
     all = [window contentView];
 
@@ -994,6 +1120,7 @@ static void choose(NSPopUpButton *p, NSString *title)
         [sides[i] setTag:i];
     }
     pushButton(@"Colour...", NSMakeRect(x + 122, 6, 80, 26), self, @selector(chooseColour:), bar);
+    pushButton(@"Bullets", NSMakeRect(x + 208, 6, 66, 26), self, @selector(bullets:), bar);
 
     foot = plate(NSMakeRect(0, 0, w, 24), PANEL, YES, all);
     [foot setAutoresizingMask:NSViewWidthSizable];
