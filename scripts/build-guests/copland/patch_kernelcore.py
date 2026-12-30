@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""patch_kernelcore.py IMG : in-place patches to D11E4 KernelCore and _eSysError.
+"""patch_kernelcore.py IMG : in-place patches to D11E4 KernelCore, _eSysError and SoundLib.
 
 File size, catalog and dates stay as they are.
 
@@ -35,6 +35,46 @@ P = {
     # own file with exclusive access (0x65). D11E4 never gives that back when the application quits, so
     # the second launch cannot open it and dies in _LoadSeg with SysError 15. Always share (0x64).
     "appfork": (W(0x54A503DF, 0x41820010, 0x38C00064, 0x90C100D0), W(0x54A503DF, 0x60000000, 0x38C00064, 0x90C100D0)),
+    # SoundLib, PEF loader header: name the library's own SndAppDead (transition vector at data+0x8d0) as its
+    # termination routine. It gives back the sound channels of an application that quits, but nothing in D11E4
+    # calls it: after Gerbils! the sound output stays with a dead process, the next program's sound never gets
+    # any further, and SndPlay waits for it for ever, and the whole desktop with it.
+    "sndappdead": (
+        W(0xFFFFFFFF, 0, 1, 0x410, 0xFFFFFFFF, 0, 0x1A),
+        W(0xFFFFFFFF, 0, 1, 0x410, 1, 0x8D0, 0x1A),
+    ),
+    # Device Manager, Io_Common (read, write, control, status, killIO): a request with ioRefNum 0 went to the
+    # search by driver name that only Open may use, with whatever ioNamePtr held. The Finder asks "device 0" for the
+    # drive's name when it draws Get Info for a disk: it read a wild pointer, the Finder died of it, and the kernel
+    # with it. Answer badUnitErr (-21), as Mac OS does.
+    "refnum0": (
+        W(
+            0x8061007C,
+            0x80810078,
+            0xB0640006,
+            0x80610078,
+            0x38810038,
+            0x4BFFED5D,
+            0x60000000,
+            0xB061003C,
+            0xA881003C,
+            0x2C040000,
+            0x40820258,
+        ),
+        W(
+            0xB0830006,
+            0x38A0FFEB,
+            0xB0A1003C,
+            0xA8A30018,
+            0x2C050000,
+            0x4182026C,
+            0x38810038,
+            0x4BFFED55,
+            0x2C030000,
+            0xB061003C,
+            0x40820258,
+        ),
+    ),
 }
 with open(sys.argv[1], "r+b") as f:
     d = f.read()

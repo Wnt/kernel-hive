@@ -22,7 +22,7 @@ Patch 0004 does what `keep-tbs=on` does in the branch `museum`. That option must
 
 | File in `assets/copland/` | Bytes | SHA-256 |
 |---|---|---|
-| `copland-base.qcow2`, with the checkpoint | 180 879 360 | `8bacabb4e27d9ac68bba4fa01a0be3f6c17292d7c2f2c477f02719f5078b3aac` |
+| `copland-base.qcow2`, with the checkpoint | 176 226 304 | `0e4e35a0fda812f7565703539af25830a2c813ac60b70a35a239dddf7098ca23` |
 | `pm9500.rom` | 4 194 304 | `098b588dbe12fdfa3d388636e431ccae69cd1c6e984801267b9b2602babbfd22` |
 | `ati_mach_gt.rom` | 65 536 | `82f6dc3562f69e55138a50c0f0cd93da9ca1f658006453320801c90ebb10119c` |
 | `nvram.bin` | 8 192 | `410a4feacbe9a88f946aed9ad7548b43be781efe78e64718ac0f32641b5bd12d` |
@@ -39,10 +39,12 @@ Not in the repo and not ours to pass on. `stations/copland/disk.qcow2` is a copy
 | `syserror` | a fatal error in a program printed "not yet implemented" and went round for ever | the same, and the Finder stays usable |
 | `idle` | an idle machine counted as fast as it could | it sleeps: 4 % of a core instead of 99 % |
 | `appfork` | SimpleText and Eric's Solitaire opened once and never again: the system took their file for itself alone and did not give it back | the file is shared |
+| `sndappdead` | nothing gave the sound hardware back when a program quit: after Gerbils! the next sound never ended, and the desktop waited for it for ever (Eric's Solitaire, Game > Klondike) | the sound library's own clean-up runs when a program quits |
+| `refnum0` | File > Get Info on a disk stopped the machine: the Finder asks "device 0" for the drive's name, and the system followed a wild pointer | the request gets an error, and the window opens and says "unknown drive" |
 
 ## Checkpoint
 
-Cold boot, the folder Applications open, then every program and menu used once, everything closed, and a menu opened last. A checkpoint taken from an unused desktop made the visitor's first menu take 5 s.
+Cold boot, the folder Applications open, then every menu and every program but Gerbils! used once (its sound channels must not be in the checkpoint), everything closed, and a menu opened last. A checkpoint taken from an unused desktop made the visitor's first menu take 5 s.
 
 **A new checkpoint has new pointer addresses.** Copland draws the pointer from a pair of 16.16 numbers in RAM, and the place changes with every cold boot. `scripts/build-guests/copland/findptr.py` finds the pair and its copy from four dumps of memory. Put them in the launcher (`addr`, `watch`) and in `pointerRamAddress`. With wrong ones `kh-ramabs` refuses to write.
 
@@ -52,7 +54,11 @@ The clock says October 1996.
 
 ## Things to know
 
-* No sound, no network and no command line in this release.
+* The guest plays sounds, but the museum runs it without audio. No network and no command line in this release.
+* Test every change with the programs used one after another, not each from a fresh desktop: the sound fault needed Gerbils! first, the Get Info one a selected disk.
+* GXSlidemaster draws some slides for 10 to 25 s with a watch as the pointer. That is not a hang.
+* Power Mac Debugger has nothing to connect to. Every choice in its first windows ends in a message, and Quit leaves.
+* The station goes back to the checkpoint 30 s after the last visitor has left, and after 10 minutes without input (`SH_AUTO_RESET_*`). A visitor can do it from the menu: Reset the machine.
 * A menu that is left in the same instant as the button is released stays open until the next click. That is Copland.
 * Gerbils! shows its credits until the mouse button is held on its picture. Its menus open only after that.
 * The menu Spaz stands where Special does in a finished system.
