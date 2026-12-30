@@ -86,6 +86,23 @@ describe('the lamps on a model', () => {
     expect(isLit('run', { on: true, words: { ...said([]), has: ['run'] } })).toBe(false); // the machine knows better
   });
 
+  it('follow a drive of their own on a box that stands beside the machine', () => {
+    const lampOf = (box: string) => {
+      const whole = new Group();
+      const holder = Object.assign(new Group(), { name: `with ${box}` });
+      holder.add(Object.assign(new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial()), { name: 'lamp_drive' }));
+      whole.add(holder);
+      const parts = new LiveParts();
+      const whose = {};
+      parts.prepare(whole, whose, true, 'tdz2000');
+      const drawn = () => (whole.children.find(({ name }) => name === LIT_LAMPS) as Mesh).geometry.drawRange.count > 0;
+      return [['hd'], ['jaz'], ['hd', 'jaz'], []].map((on) => { parts.tell(whose, true, said(on)); return drawn(); });
+    };
+    expect(lampOf('jaz1gb')).toEqual([false, true, true, false]);
+    expect(lampOf('jaz1gb_foot')).toEqual([false, true, true, false]);
+    expect(lampOf('some_other_box')).toEqual([true, false, true, false]);
+  });
+
   it('stand as in the photo on a machine that no station runs', () => {
     const fields = { mem: 36, tempi: 24, errori: 24, varie: 12, tel: 5, tel_fol: 6, caratteri: 46, registri: 68, nastri: 48, verde: 48, ciano: 20, grigio: 48, p: 8, lime: 66, alim: 13 };
     const names = Object.entries(fields).flatMap(([field, count]) => Array.from({ length: count }, (_, i) => `${field}_${i + 1}`));

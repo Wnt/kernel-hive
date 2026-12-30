@@ -14,6 +14,7 @@ import { asItIs } from './picture';
 import { inSight } from './shown';
 import { TapeRun } from './tapeRun';
 import { Pace, Turner, type Turning } from './turner';
+import { joinedName } from './wholeModel';
 
 type Three = [number, number, number];
 interface About extends Turning {
@@ -79,6 +80,14 @@ const read = ({ userData }: Object3D): About => {
   const { hq } = userData as { hq?: unknown };
   return (typeof hq === 'string' ? JSON.parse(hq) : hq ?? {}) as About;
 };
+/** The model of the box beside the machine that a lamp is on, if its lamps follow a drive of their own. */
+const boxOf = (node: Object3D): string | undefined => {
+  for (let up = node.parent; up; up = up.parent) {
+    const model = Object.keys(BOXED).find((name) => up!.name === joinedName(name));
+    if (model) return model;
+  }
+  return undefined;
+};
 const meshesOf = (node: Object3D) => {
   const all: Mesh[] = [];
   node.traverse((part) => { if (part instanceof Mesh) all.push(part); });
@@ -129,7 +138,7 @@ export function bringLamps(from: Object3D, to: Object3D) {
  * photo gives, in a bright room and in a dark one: as light of the room it would fade to white.
  */
 class Lamps {
-  private spans: { name: string; from: number; count: number }[] = [];
+  private spans: { name: string; box?: string; from: number; count: number }[] = [];
   private shown = '';
   readonly mesh: Mesh<BufferGeometry, MeshBasicMaterial>;
 
@@ -150,7 +159,7 @@ class Lamps {
           colors.push(color.r, color.g, color.b);
         }
       }
-      this.spans.push({ name: LAMP.exec(node.name)![1], from, count: points.length / 3 - from });
+      this.spans.push({ name: LAMP.exec(node.name)![1], box: boxOf(node), from, count: points.length / 3 - from });
     }
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(new Float32Array(points), 3));
@@ -187,8 +196,8 @@ class Lamps {
 
   /** Lights those that are lit now, and says whether that is any change. */
   show(state: State): boolean {
-    const lit = this.spans.filter(({ name }) => isLit(name, state));
-    const shown = lit.map(({ name }) => name).join();
+    const lit = this.spans.filter(({ name, box }) => isLit(name, box ? { ...state, model: box } : state));
+    const shown = lit.map(({ from }) => from).join();
     if (shown === this.shown) return false;
     this.shown = shown;
     const index = this.mesh.geometry.index!;
