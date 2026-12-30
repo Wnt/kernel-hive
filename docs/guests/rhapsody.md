@@ -519,7 +519,7 @@ su guest -c "defaults write NSGlobalDomain NSPrinterHost hpm477"
 
 ## Golden, input, and rollback
 
-- `golden` is from a cold boot on 2026-12-30 at 03:25 with the launcher's own device set: ProjectBuilder with HiveCut's
+- `golden` is from a cold boot on 2026-12-30 at 03:42 with the launcher's own device set: ProjectBuilder with HiveCut's
   `timeline.m` on the left, HiveCut on the right. The station's and the walk-in seed are of the same boot, seconds apart: the
   seed was saved before the printer was added. Seeds: `/data/vms/walkin/seeds/rhapsody/`.
 - Pointer: absolute, see above. `SH_INPUT_BACKEND=ramabs`.
