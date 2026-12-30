@@ -156,7 +156,7 @@
         "-boot c",
         "-vga std",
         "-display dbus,p2p=on,audiodev=snd0",
-        "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0",
+        "-audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0",
         "-netdev user,id=n0,restrict=on -device ne2k_pci,netdev=n0",
         "-qmp unix:/data/vms/streamhost/stations/oberon/qmp.sock,server=on,wait=off",
         "-pidfile /data/vms/streamhost/stations/oberon/qemu.pid"
@@ -179,7 +179,7 @@
           "-boot c",
           "-vga std",
           "-display dbus,p2p=on,audiodev=snd0",
-          "-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0",
+          "-audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0",
           "-netdev user,id=n0,restrict=on -device ne2k_pci,netdev=n0",
           "-qmp unix:/data/vms/streamhost/stations/oberon/qmp.sock,server=on,wait=off",
           "-pidfile /data/vms/streamhost/stations/oberon/qemu.pid"

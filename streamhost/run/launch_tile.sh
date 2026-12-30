@@ -82,7 +82,7 @@ DISPLAY_ARG="dbus,p2p=on"
 AUDIO_ARGS=()
 if [ "$AUDIO" = "on" ]; then
   DISPLAY_ARG="dbus,p2p=on,audiodev=snd0"
-  AUDIO_ARGS=(-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16
+  AUDIO_ARGS=(-audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16
     -device intel-hda -device hda-output,audiodev=snd0)
 fi
 

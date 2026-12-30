@@ -37,7 +37,7 @@ nohup kh-emu-run minix2 -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   $LOADVM \
   -vga std \
   -display dbus,p2p=on,audiodev=snd0 \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 \
   \
   -drive file=/data/vms/streamhost/stations/minix2/disk.qcow2,format=qcow2,if=none,id=hd0 \
   -device ide-hd,drive=hd0,bus=ide.0,unit=0,cyls=200,heads=16,secs=32 \

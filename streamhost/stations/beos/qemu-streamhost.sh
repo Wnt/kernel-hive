@@ -145,7 +145,7 @@ nohup kh-emu-run beos -- "${BEOS_QEMU:-/opt/qemu-museum-12/bin/qemu-system-x86_6
   -drive file=$D/beos-golden.qcow2,format=qcow2,if=ide,index=0 -boot c \
   -vga std \
   -display dbus,p2p=on,audiodev=snd0 \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 \
   -netdev tap,id=n0,ifname=beosrn0,script=no,downscript=no -device rtl8139,netdev=n0,mac="$RN_BEOS_MAC" \
   -device AC97,audiodev=snd0 \
   -serial file:$D/serial.log \

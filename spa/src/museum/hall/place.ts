@@ -368,7 +368,7 @@ const ROOM_APART: Record<string, [number, number]> = {
   alto: [0, 0.75], multics: [-0.45, 0.45], hp370: [-0.3, 0], drsnx: [0.6, 0.15], xserve: [0.15, 0],
   acpu128: [0.15, 0], gt40: [0.15, 0], vax43bsd: [0, 0.3], p5550q: [0.55, 0.45], g5: [-0.2, 0.35], ps2m80: [0.31, 0.45], fuel: [0.45, 0], macsys1: [0.15, 0.15],
   tape_ibm3420: [0, 1.7], pcdu_ibm3037: [0, 2], ctl_ibm3830: [0, 1.0], dasd_ibm3350: [0, 1.0],
-  onyx2: [1.2, 1.25], symbolics: [0.61, 0], msxturbor: [0.15, 0], symbolics3600: [0.8, 0.15], cm2: [0.15, 0], crayt3e: [0, 2.2], ibmz14: [0, 1.3], beos: [0.15, 0], proliant380: [-0.15, 0], blade1000: [0.15, 0.9], tru64: [0.31, 0.2], ultra45: [0.15, 0.9], ultra40: [0.15, 0.9], win2008: [0, -0.22], deepblue: [0.45, 0.75], ultra80: [0.15, 0.9], w2kalpha: [0.32, 0.6], g3aio: [0, 0.15],
+  onyx2: [1.2, 1.25], symbolics: [0.61, 0], msxturbor: [0.15, 0], symbolics3600: [0.8, 0.15], cm2: [0.15, 0], crayt3e: [0, 2.2], ibmz14: [0, 1.3], beos: [0.15, 0], proliant380: [-0.15, 0], blade1000: [0.15, 0.9], tru64: [0.31, 0.9], copland: [0, 0.15], ultra45: [0.15, 0.9], ultra40: [0.15, 0.9], win2008: [0, -0.22], deepblue: [0.45, 0.75], ultra80: [0.15, 0.9], w2kalpha: [0.32, 0.6], g3aio: [0, 0.15],
   domainos: [-0.76, 0.45], rhapsody: [-0.37, 0.15], nextstep: [-0.12, 0], perq: [0.3, 0], daybreak: [0, 0.15], medley: [0, 0.15],
 };
 

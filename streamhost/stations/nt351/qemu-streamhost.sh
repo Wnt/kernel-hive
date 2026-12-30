@@ -43,7 +43,7 @@ nohup kh-emu-run nt351 -- /opt/qemu-museum-9/bin/qemu-system-x86_64 \
   -cdrom /data/gallery-guests/Nt351/NTWKS351_UPD.iso -boot order=c,menu=off \
   -device isa-cirrus-vga,global-vmstate=on \
   -display dbus,p2p=on,audiodev=snd0 \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0 \
   -drive file=$D/nt351-golden.qcow2,format=qcow2,if=ide -net nic,model=ne2k_isa -net user,restrict=on \
   $LOADVM \
   -qmp unix:$D/qmp.sock,server=on,wait=off \

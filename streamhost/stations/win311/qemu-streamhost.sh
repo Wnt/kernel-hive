@@ -67,7 +67,7 @@ nohup kh-emu-run win311 -- /opt/qemu-museum-9/bin/qemu-system-x86_64 \
   $LOADVM \
   -vga std \
   -display dbus,p2p=on,audiodev=snd0 \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0 \
   \
   -drive file=$D/win311-golden.qcow2,format=qcow2,if=ide -drive file=$D/games-golden.qcow2,format=qcow2,if=ide,index=1 -netdev tap,id=n0,ifname=win311rn0,script=no,downscript=no -device ne2k_pci,netdev=n0,mac="$RN_WIN311_MAC" \
   -chardev socket,id=ser0,path=$D/serial.sock,server=on,wait=off \

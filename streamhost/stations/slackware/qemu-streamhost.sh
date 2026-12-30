@@ -72,7 +72,7 @@ nohup kh-emu-run slackware -- /opt/qemu-museum-6/bin/qemu-system-x86_64 \
   $LOADVM \
   -vga cirrus \
   -display dbus,p2p=on,audiodev=snd0 \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0 \
   -chardev msmouse,id=ms0 -serial chardev:ms0 \
   -netdev tap,id=rn0,ifname=slackwarern0,script=no,downscript=no -device ne2k_isa,netdev=rn0,mac="$RN_SLACKWARE_MAC" \
   -drive file=/data/vms/streamhost/stations/slackware/disk.qcow2,format=qcow2,if=ide \

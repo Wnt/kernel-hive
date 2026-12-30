@@ -1,0 +1,200 @@
+--- a/hw-emu/harness/lib/pageimg.py
++++ b/hw-emu/harness/lib/pageimg.py
+@@ -132,6 +132,18 @@
+     return tuple(where[c] for c in 'CMYK') if len(where) == 4 else None
+ 
+ 
++def page_scale(capdir, page, scale):
++    """The scale that gives this page's picture the size `scale` gives a 600-dpi page. The firmware draws a copy at
++    300 dpi and has the video hardware print every pixel twice across and down: video_pixels_per_line is then twice
++    the strips' pixels_per_line."""
++    for txt in sorted(glob.glob(os.path.join(capdir, 'page%d-ch*.txt' % page))):
++        if re.search(r'-ch\d+\.txt$', txt):
++            meta = read_meta(txt)
++            px = meta.get('pixels_per_line', 0)
++            return max(1, scale // 2) if px and meta.get('video_pixels_per_line') == 2 * px else scale
++    return scale
++
++
+ TAG_RGB = ((255, 255, 255), (40, 90, 200), (240, 150, 30), (200, 40, 200))
+ 
+ 
+@@ -357,6 +369,7 @@
+     """Write per-plane grey PNGs and a CMYK composite; returns a summary dict.
+     Track CS: view = 'capture' / 'paper' / 'engine' (default DEFAULT_VIEW); backs as side_info()."""
+     os.makedirs(outdir, exist_ok=True)
++    scale = page_scale(capdir, page, scale)
+     planes = load_planes(capdir, page, bpp)
+     view = view or DEFAULT_VIEW
+     info = side_info(capdir, page, backs)
+--- a/hw-emu/harness/live/fastpage.py
++++ b/hw-emu/harness/live/fastpage.py
+@@ -160,6 +160,7 @@
+     if chmap is None:
+         chmap = pageimg.colorant_map(capdir, page) or (0, 1, 2, 3)
+     os.makedirs(outdir, exist_ok=True)
++    scale = pageimg.page_scale(capdir, page, scale)
+     planes = pageimg.load_planes(capdir, page, bpp)
+     view = view or pageimg.DEFAULT_VIEW
+     info = pageimg.side_info(capdir, page, backs)
+--- a/hw-emu/harness/live/markup.py
++++ b/hw-emu/harness/live/markup.py
+@@ -4,8 +4,9 @@
+ The page is one of the unit's own page images (<unit>/pages/pNNNNNN-cmyk.png), and what was written on it comes as
+ strokes of one of two pens, never as a picture: compose() draws them on the page and lays that on white A4 at the
+ library's 150 dpi (originals.py), as the PPM the scanner model reads and a PNG of the same beside it. A page of another
+-paper can be larger than that: Letter's picture is 1280 x 1600, of which the right edge is only the raster's padding. White
+-edges are cut off as far as needed; a page with print or writing all the way across is made smaller, so nothing is lost.
++paper can be larger than that: Letter's picture is 1280 x 1600, of which the right edge is only the raster's padding. The
++page lies where the printer has it on the paper, so a copy of a copy stays in its place. White edges are cut off, and the
++page moved, as far as needed; one with print or writing all the way across is made smaller, so nothing is lost.
+ 
+     {"page": "p000003-cmyk.png", "marks": [{"pen": "ball" | "marker", "at": [x0, y0, x1, y1, ...]}, ...]}
+ 
+@@ -29,6 +30,8 @@
+ import originals  # noqa: E402
+ 
+ PAGE = re.compile(r'(p\d{6,8})-cmyk\.png')
++MARGIN = 25                       # the printer's pictures begin 1/6 inch into the paper, whatever its size (measured
++                                  # 2026-12-30 with squares on A4, Letter and A6, and with copies)
+ FULL = 10000                      # x and y of the far corner
+ PENS = {'ball': (2.8, (28, 52, 148)), 'marker': (13.0, (24, 24, 28))}
+ SUB = 4                           # a nib is stamped at quarters of a pixel
+@@ -138,17 +141,26 @@
+     return out
+ 
+ 
+-def fit(pix, w, h, aw, ah):
+-    """The picture no larger than aw x ah. -> (pix, w, h)"""
+-    if w <= aw and h <= ah:
+-        return pix, w, h
+-    left, top, right, bottom = _inked(pix, w, h) or (0, 0, 1, 1)
++def _start(first, end, room):
++    """Where a picture with ink from `first` to `end` begins on a sheet with `room` pixels: at MARGIN, as the printer has
++    it, or as near to that as keeps all its ink on the sheet."""
++    return max(-first, min(MARGIN, room - end))
++
++
++def lay(pix, w, h, aw, ah):
++    """The rows of a white sheet of aw x ah with the picture on it, where the printer has it on the paper."""
++    left, top, right, bottom = _inked(pix, w, h) or (0, 0, 0, 0)
+     if right - left > aw or bottom - top > ah:
+         by = min(aw / w, ah / h)
+         nw, nh = max(1, int(w * by)), max(1, int(h * by))
+-        return _smaller(pix, w, h, nw, nh), nw, nh
+-    x, y, nw, nh = max(0, right - aw), max(0, bottom - ah), min(w, aw), min(h, ah)
+-    return b''.join(bytes(pix[(r * w + x) * 3:(r * w + x + nw) * 3]) for r in range(y, y + nh)), nw, nh
++        pix, w, h = _smaller(pix, w, h, nw, nh), nw, nh
++        x, y = (aw - w) // 2, (ah - h) // 2
++    else:
++        x, y = _start(left, right, aw), _start(top, bottom, ah)
++    a, e, white = max(0, -x), min(w, aw - x), b'\xff' * (aw * 3)
++    before, after = white[:max(0, x) * 3], white[:(aw - x - e) * 3]
++    for r in range(-y, ah - y):
++        yield before + bytes(pix[(r * w + a) * 3:(r * w + e) * 3]) + after if 0 <= r < h else white
+ 
+ 
+ def picture(data):
+@@ -173,19 +185,11 @@
+ 
+ 
+ def compose(page_png, marks, ppm, png):
+-    """The page with the strokes on it, in the middle of a white A4 sheet: ppm for the scanner, png to look at.
++    """The page with the strokes on it, on a white A4 sheet: ppm for the scanner, png to look at.
+     -> (w, h)"""
+     check(marks)
+     w, h, rgb = screen.read_png(page_png)
+     pix = bytearray(rgb)
+     draw(pix, w, h, marks)
+-    aw, ah = originals.W, originals.H
+-    pix, w, h = fit(pix, w, h, aw, ah)
+-    left, top = (aw - w) // 2, (ah - h) // 2
+-    white = b'\xff' * (aw * 3)
+-    rows = [white] * top
+-    before, after = white[:left * 3], white[:(aw - w - left) * 3]
+-    rows += [before + bytes(pix[y * w * 3:(y + 1) * w * 3]) + after for y in range(h)]
+-    rows += [white] * (ah - h - top)
+-    save(b''.join(rows), ppm, png)
+-    return aw, ah
++    save(b''.join(lay(pix, w, h, originals.W, originals.H)), ppm, png)
++    return originals.W, originals.H
+--- a/hw-emu/harness/live/test_markup.py
++++ b/hw-emu/harness/live/test_markup.py
+@@ -22,7 +22,7 @@
+         self.path = lambda name: os.path.join(self.dir.name, name)
+         rgb = bytearray(b'\xff' * (W * H * 3))
+         for y in range(800, 820):                       # a black bar in the middle of the page
+-            rgb[y * W * 3:(y + 1) * W * 3] = bytes(W * 3)
++            rgb[y * W * 3:(y * W + 1190) * 3] = bytes(1190 * 3)
+         screen.write_png(self.path('page.png'), W, H, bytes(rgb))
+ 
+     def compose(self, marks):
+@@ -30,11 +30,11 @@
+         w, h, ch, pix = scanin.read_pnm(self.path('o.ppm'))
+         self.assertEqual((w, h, ch, len(pix)), (1240, 1754, 3, 1240 * 1754 * 3))
+         self.assertEqual(screen.read_png(self.path('o.png'))[:2], (1240, 1754))
+-        return lambda x, y: tuple(pix[((y + 21) * 1240 + x + 12) * 3:][:3])
++        return lambda x, y: tuple(pix[((y + 25) * 1240 + x + 25) * 3:][:3])
+ 
+-    def test_a_page_without_marks_lies_in_the_middle_of_the_sheet(self):
++    def test_a_page_without_marks_lies_where_the_printer_has_it(self):
+         at = self.compose([])
+-        self.assertEqual([at(0, 799), at(0, 800), at(1215, 819), at(0, 820)], [(255,) * 3, (0,) * 3, (0,) * 3, (255,) * 3])
++        self.assertEqual([at(0, 799), at(0, 800), at(1189, 819), at(1190, 819), at(0, 820)], [(255,) * 3, (0,) * 3, (0,) * 3, (255,) * 3, (255,) * 3])
+ 
+     def test_pens_write_in_their_colour_and_do_not_lighten_print(self):
+         at = self.compose([{'pen': 'marker', 'at': [5000, 1000, 5000, 9000]}, {'pen': 'ball', 'at': [1000, 1000, 9000, 1000]}])
+@@ -45,7 +45,7 @@
+ 
+     def test_a_stroke_over_the_edge_and_a_dot_in_the_corner(self):
+         at = self.compose([{'pen': 'marker', 'at': [0, 0]}, {'pen': 'marker', 'at': [10000, 10000, 9990, 10000]}])
+-        self.assertEqual([at(0, 0), at(1215, 1711)], [markup.PENS['marker'][1]] * 2)
++        self.assertEqual([at(0, 0), at(1214, 1711)], [markup.PENS['marker'][1]] * 2)
+ 
+     def test_the_picture_of_a_sheet_from_elsewhere(self):
+         side = 1240 * 1754 * 3
+@@ -73,13 +73,13 @@
+ 
+     def test_letter_keeps_its_size_and_loses_only_its_white_edge(self):
+         at = self.other(1280, 1600, (0, 100, 1225, 120), [{'pen': 'marker', 'at': [5000, 5000]}])
+-        self.assertEqual([at(0, 176), at(0, 177), at(1224, 196), at(1225, 180), at(0, 197)],
+-                         [(255,) * 3, (0,) * 3, (0,) * 3, (255,) * 3, (255,) * 3])
+-        self.assertEqual(at(640, 877), markup.PENS['marker'][1])
++        self.assertEqual([at(15, 124), at(14, 125), at(15, 125), at(1239, 144), at(15, 145)],
++                         [(255,) * 3, (255,) * 3, (0,) * 3, (0,) * 3, (255,) * 3])
++        self.assertEqual(at(655, 825), markup.PENS['marker'][1])
+ 
+     def test_a_page_padded_on_the_left_is_cut_there(self):
+         at = self.other(1280, 1600, (55, 100, 1280, 120))
+-        self.assertEqual([at(14, 180), at(15, 180), at(1239, 180)], [(255,) * 3, (0,) * 3, (0,) * 3])
++        self.assertEqual([at(14, 130), at(15, 130), at(1239, 130)], [(255,) * 3, (0,) * 3, (0,) * 3])
+ 
+     def test_writing_out_to_both_edges_makes_the_page_smaller(self):
+         at = self.other(1280, 1600, (600, 100, 700, 200), [{'pen': 'marker', 'at': [0, 5000, 10000, 5000]}])
+--- a/hw-emu/harness/tests_lib/test_live_pages.py
++++ b/hw-emu/harness/tests_lib/test_live_pages.py
+@@ -10,6 +10,7 @@
+ import os
+ import random
+ import shutil
++import struct
+ import sys
+ import tempfile
+ import threading
+@@ -125,6 +126,16 @@
+         shutil.rmtree(a)
+         shutil.rmtree(b)
+ 
++    def test_a_copy_is_as_large_as_a_print(self):
++        cap = os.path.join(self.tmp, 'cap')
++        os.makedirs(cap)
++        for pg, (w, h, printed) in enumerate([(96, 40, 96), (48, 20, 96)]):     # 600 dpi, and a copy's 300
++            make_plane(cap, pg, 3, w, h, random.Random(3), meta_extra=' video_pixels_per_line %d' % printed)
++            self.same(cap, pg, scale=4)
++            out = fastpage.write_page(cap, pg, os.path.join(self.tmp, 'out'), scale=4)['composite']
++            with open(out, 'rb') as f:
++                self.assertEqual(struct.unpack('>II', f.read(24)[16:]), (24, 10))
++
+     def test_scales_and_widths(self):
+         rnd = random.Random(3)
+         cap = os.path.join(self.tmp, 'cap')

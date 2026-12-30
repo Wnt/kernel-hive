@@ -31,7 +31,7 @@ nohup kh-emu-run --forward 17701 qnx -- /opt/qemu-museum-5/bin/qemu-system-x86_6
   -vga cirrus \
   -display dbus,p2p=on,audiodev=snd0 \
   $LOADVM \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
   -monitor unix:/data/vms/streamhost/stations/qnx/hmp.sock,server=on,wait=off \
   -net nic -net user,restrict=on,hostfwd=tcp:127.0.0.1:17701-10.0.2.15:7788 \
   -qmp unix:/data/vms/streamhost/stations/qnx/qmp.sock,server=on,wait=off \

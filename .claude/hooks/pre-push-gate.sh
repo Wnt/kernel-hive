@@ -359,7 +359,10 @@ shell_targets() {
 if ! touches '\.sh$|^scripts/labctl$'; then
   echo "== Bash lint == not owed (no shell in the pushed range)"
 elif ! have shfmt || ! have shellcheck; then
-  echo "== Bash lint == SKIPPED: shfmt/shellcheck not found (CI covers this)"
+  echo "== Bash lint == FAIL: shfmt or shellcheck is not in the PATH ($PATH)"
+  echo "     apt install shfmt shellcheck   (macOS: brew install shfmt shellcheck)"
+  FAILED_STAGES+=("Bash lint (no shfmt or shellcheck)")
+  fail=1
 else
   mapfile -t SH_FILES < <(shell_targets)
   # A range can change only DELETED or generated-and-excluded scripts.

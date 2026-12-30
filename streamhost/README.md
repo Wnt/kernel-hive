@@ -54,7 +54,7 @@ deploy**.
 
 ## Audio — how it works (the biggest new piece)
 No host audio stack (PulseAudio/PipeWire) is needed. QEMU is launched with
-`-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16` **and**
+`-audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16` **and**
 `-display dbus,p2p=on,audiodev=snd0` (the display must reference the audiodev, or the
 `org.qemu.Display1.Audio` object is never exported). streamhost calls
 `Audio.RegisterOutListener(fd)` on the existing p2p connection and serves an

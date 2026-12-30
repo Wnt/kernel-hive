@@ -54,7 +54,7 @@ nohup kh-emu-run pcgeos -- "${PCGEOS_QEMU:-/opt/qemu-museum-15/bin/qemu-system-x
   $LOADVM \
   -vga std \
   -display dbus,p2p=on,audiodev=snd0 \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0 \
   \
   -drive file=/data/vms/streamhost/stations/pcgeos/disk.qcow2,format=qcow2,if=ide -netdev user,id=n0,restrict=on -device ne2k_pci,netdev=n0 \
   "${PTR_ARGS[@]}" \

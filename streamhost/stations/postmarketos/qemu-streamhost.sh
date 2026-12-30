@@ -35,7 +35,7 @@ nohup kh-emu-run --forward 17703 postmarketos -- /opt/qemu-museum-5/bin/qemu-sys
   -boot c \
   -vga std \
   -display dbus,p2p=on,audiodev=snd0 \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device intel-hda -device hda-output,audiodev=snd0 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 -device intel-hda -device hda-output,audiodev=snd0 \
   $LOADVM \
   -drive if=pflash,unit=0,format=raw,readonly=on,file=/usr/share/pve-edk2-firmware/OVMF_CODE_4M.fd -drive if=pflash,unit=1,format=qcow2,file=$VARS -device ahci,id=ahci0 -drive if=none,id=disk0,file=$DISK,format=qcow2 -device ide-hd,drive=disk0,bus=ahci0.0 -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0 -device usb-kbd,bus=xhci.0 \
   -net nic -net user,restrict=on,hostfwd=tcp:127.0.0.1:17703-10.0.2.15:7788 \

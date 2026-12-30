@@ -39,7 +39,7 @@ nohup kh-emu-run ultra40 -- "$Q/bin/qemu-system-x86_64" -L "$Q/share/qemu" \
   -smbios "type=4,sock_pfx=CPU ,manufacturer=AMD,version=AMD Opteron(tm) Processor 246,max-speed=2000,current-speed=2000" \
   -device VGA,id=vga0,vgamem_mb=16,bus=pci.0,addr=0x2 \
   -display dbus,p2p=on,audiodev=snd0 \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0,bus=pci.0,addr=0x4 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0,bus=pci.0,addr=0x4 \
   -drive file=$DISK,if=ide,index=0,media=disk,format=qcow2,cache=writeback,aio=threads,discard=unmap \
   -netdev tap,id=rn0,ifname=ultra40rn0,script=no,downscript=no \
   -device e1000,netdev=rn0,mac="$RN_ULTRA40_MAC",bus=pci.0,addr=0x3 \

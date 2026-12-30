@@ -691,18 +691,18 @@ else
     #                                      guests actually ship — AC97/HDA stay silent
     #                                      on Win95 OSR2, which has NO inbox AC97 driver)
     if [ "$AUDIO_DEV" = "ac97" ]; then
-      AUDIO_ARGS='-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0'
+      AUDIO_ARGS='-audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0'
     elif [ "$AUDIO_DEV" = "sb16" ]; then
-      AUDIO_ARGS='-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0'
+      AUDIO_ARGS='-audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0'
     elif [ "$AUDIO_DEV" = "pcspk" ]; then
       # PC speaker only (real MS-DOS games like Commander Keen 1). No sound CARD is
       # added — the isa-pcspk device already exists on -machine pc; it is routed to
       # the dbus audiodev by appending pcspk-audiodev=snd0 to -machine (below). This
       # is a BACKEND-only change, so a `loadvm golden` fixture survives it (no rebake).
-      AUDIO_ARGS='-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16'
+      AUDIO_ARGS='-audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16'
       PCSPK=1
     else
-      AUDIO_ARGS='-audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device intel-hda -device hda-output,audiodev=snd0'
+      AUDIO_ARGS='-audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 -device intel-hda -device hda-output,audiodev=snd0'
     fi
   fi
   # Guest media: a virtio qcow2 (--disk), RAW media args (--disk-raw), and/or a

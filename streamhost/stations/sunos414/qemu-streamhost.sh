@@ -96,7 +96,7 @@ nohup kh-emu-run --forward "$EXEC_PORT" --forward "$X_PORT" sunos414 -- "$QEMU" 
   -M SS-5 -accel tcg -m 64 \
   -vga cg3 \
   -display dbus,p2p=on,audiodev=snd0 \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 \
   -drive if=none,id=hd0,file=$DISK,format=qcow2,cache=writeback,aio=threads \
   -device scsi-hd,scsi-id=3,drive=hd0 \
   -drive if=none,id=cd0,media=cdrom,file=$A/sunos414.iso,format=raw,readonly=on \

@@ -28,7 +28,7 @@ nohup kh-emu-run aros -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   -vga std \
   -usb -device usb-tablet,id=tab0 \
   -display dbus,p2p=on,audiodev=snd0 \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
   "${LOADVM[@]}" \
   -net nic -net user,restrict=on \
   -qmp unix:"$BASE/qmp.sock",server=on,wait=off \

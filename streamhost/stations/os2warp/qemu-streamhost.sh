@@ -62,7 +62,7 @@ nohup kh-emu-run os2warp -- /opt/qemu-museum-9/bin/qemu-system-x86_64 \
   -boot c \
   -vga std -global VGA.vgamem_mb=4 -global VGA.romfile=/data/vms/streamhost/assets/os2warp/vgabios-52modes.bin \
   -display dbus,p2p=on,audiodev=snd0 \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0 \
   -chardev socket,id=ser0,path=$D/serial.sock,server=on,wait=off -serial chardev:ser0 \
   -chardev socket,id=com2,path=$D/com2.sock,server=on,wait=off -serial chardev:com2 \
   -drive file=$DISK,format=qcow2,if=ide -netdev tap,id=n0,ifname=os2rn0,script=no,downscript=no -device pcnet,netdev=n0,mac="$RN_OS2WARP_MAC" \

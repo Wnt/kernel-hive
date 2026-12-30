@@ -79,7 +79,7 @@ nohup kh-emu-run --ro "$VGAROM" win2000 -- /opt/qemu-museum-5/bin/qemu-system-x8
   -boot c \
   -vga std -global VGA.romfile="$VGAROM" \
   -display dbus,p2p=on,audiodev=snd0 \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
   -usb -device usb-tablet \
   -drive file="$DISK",format=qcow2,if=ide \
   -netdev tap,id=n0,ifname=win2krn0,script=no,downscript=no -device rtl8139,netdev=n0,mac="$RN_WIN2000_MAC" \

@@ -47,7 +47,7 @@ nohup kh-emu-run kolibrios -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   -usb -device usb-tablet \
   -drive file="$BASE/state.qcow2",if=virtio,format=qcow2 \
   -display dbus,p2p=on,audiodev=snd0 \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
   "${LOADVM[@]}" \
   -netdev tap,id=rn0,ifname=kolibriosrn0,script=no,downscript=no -device e1000,netdev=rn0,mac="$RN_KOLIBRIOS_MAC" \
   -qmp unix:"$BASE/qmp.sock",server=on,wait=off \

@@ -696,9 +696,12 @@ The Indy prints to the museum's HP Color LaserJet M477 (`hpm477`, `10.99.0.50`) 
 `scripts/build-guests/irix/iris-golden/print-bake.sh` makes it, in the guest as root, after
 `scripts/build-guests/common/hpsend.pl` has been put at `/usr/local/bin/hpsend`.
 
-- PostScript, and text turned into PostScript by `lptops`, goes to the printer's raw port
-  9100. IRIX's own BSD sender, which `irix` uses, always asks for a banner sheet; here only
-  an image goes that way, because `netprint` is what can convert it.
+- Every job goes to the printer's raw port 9100 as PostScript: text through `lptops`, a picture
+  (SGI, GIF, JPEG) through `imgcopy` and `/usr/local/bin/ppm2ps`. IRIX's own BSD sender, which
+  `irix` uses, always asks for a banner sheet.
+- **Pictures** went through IRIX's `netprint` until 2026-12-30. It wants a converter of Impressario,
+  which this disk does not have: Print in ImageView was accepted, no sheet came, and only
+  `/var/spool/lp/log` said why ("Cannot convert file ... of type 'SGIImage'").
 - **From the desktop:** Internet > Open Web Browser, **Print** in Netscape, then **Print** in its window. `lp` and
   **Color** are already chosen. SGI's home page of May 2000 came out in colour in 21 s.
 - **On a clone** the emulator needs its own copy of the assets directory (the launcher

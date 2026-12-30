@@ -92,6 +92,13 @@ describe('the picture on a machine\'s glass', () => {
     expect(pictureOf({ id: 'hpm477' })).toMatch(/\/posters\/hpm477\/panel\.webp$/);
     expect(pictureOf({ id: 'cm5', station: false })).toBeNull();
   });
+
+  it('is there for every station', () => {
+    const ids = Object.keys(import.meta.glob('../../../../registry/stations/*.json')).map((path) => path.replace(/^.*\/|\.json$/g, ''));
+    const pictures = Object.keys(import.meta.glob('../../../public/posters/*/*.webp')).map((path) => path.slice(path.indexOf('/posters/')));
+    expect(ids.length).toBeGreaterThan(100);
+    expect(ids.filter((id) => !pictures.some((path) => pictureOf({ id })?.endsWith(path)))).toEqual([]);
+  });
 });
 
 describe('a picture several machines borrow', () => {

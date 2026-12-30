@@ -47,7 +47,7 @@ nohup kh-emu-run --forward 5882 --forward 6085 tinycore -- /opt/qemu-museum-5/bi
   -drive file="$STATE",if=virtio,format=qcow2 -cdrom /data/isos/TinyCore.iso -boot d \
   -vga std \
   -display dbus,p2p=on,audiodev=snd0 \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
   -usb -device usb-tablet \
   $LOADVM \
   -net nic -net user,restrict=on \

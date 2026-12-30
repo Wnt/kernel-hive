@@ -79,7 +79,7 @@ nohup kh-emu-run magiccap -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   -boot c \
   -vga std \
   -display dbus,p2p=on,audiodev=snd0 \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0 \
   -drive file="$KVM",format=qcow2,if=ide \
   -drive file="$GAMES",format=qcow2,if=ide,index=1 \
   -netdev user,id=n0,restrict=on -device pcnet,netdev=n0,mac="$MAGICCAP_MAC" \

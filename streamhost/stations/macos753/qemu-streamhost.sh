@@ -143,7 +143,7 @@ nohup kh-emu-run macos753 -- /opt/qemu-museum-7/bin/qemu-system-m68k \
   -display dbus,p2p=on,audiodev=snd0 \
   -chardev socket,id=ptr0,path=$D/ptr.sock,server=on,wait=off \
   -device kh-ramabs,chardev=ptr0,addr=0x828,layout=macpoint16be,publish=crsrnew,width=1152,height=870,trace=${PTR_TRACE:-off} \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 \
   -drive file=$D/pram-golden.qcow2,format=qcow2,if=mtd \
   -device scsi-hd,scsi-id=6,drive=hd0 \
   -drive file=$D/macos753-golden.qcow2,format=qcow2,cache=writeback,aio=threads,if=none,id=hd0 \

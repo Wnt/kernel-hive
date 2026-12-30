@@ -1290,6 +1290,10 @@ BSD remote-printing interface. The printer is on the guest's own retronet /24,
 so this needs no route and no guard change. Nothing was installed; `print.sw.spooler`
 and `print.sw.desktop` (Printing Tools 1.17.5) are already in the seed.
 
+**Pictures probably do not print** (not tried here). The queue gives them to `netprint`, which wants a
+converter of Impressario. On `indyr4400`, with the same queue, Print in ImageView was accepted and no sheet
+came (2026-12-30). The cure there: [`indyr4400.md`](indyr4400.md), "Printing to hpm477".
+
 The recipe is [`scripts/build-guests/irix/irix-print-hpm477-bake.sh`](../../scripts/build-guests/irix/irix-print-hpm477-bake.sh)
 (in-guest, root, idempotent). It does four things:
 

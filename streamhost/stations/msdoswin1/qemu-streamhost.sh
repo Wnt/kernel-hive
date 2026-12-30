@@ -26,7 +26,7 @@ nohup kh-emu-run msdoswin1 -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   -boot c \
   -vga std \
   -display dbus,p2p=on,audiodev=snd0 \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 \
   -drive file=/data/gallery-guests/MSDOSWin1/msdos-win1.qcow2,format=qcow2,if=ide \
   -net nic -net user,restrict=on \
   -qmp unix:"$S",server=on,wait=off \
