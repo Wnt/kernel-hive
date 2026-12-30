@@ -58,7 +58,7 @@ nohup kh-emu-run win11 -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   -drive if=pflash,unit=1,format=qcow2,file=$D/OVMF_VARS.qcow2 \
   -vga std \
   -display dbus,p2p=on,audiodev=snd0 \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 \
   -device ich9-intel-hda,id=hda -device hda-duplex,bus=hda.0,audiodev=snd0 \
   -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0 \
   -object iothread,id=iothread0 \

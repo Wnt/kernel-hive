@@ -85,7 +85,7 @@ nohup kh-emu-run --forward 17702 ravynos -- /opt/qemu-museum-5/bin/qemu-system-x
   -device ide-cd,drive=cd0,bus=ide.1,bootindex=1 \
   -vga std \
   -display dbus,p2p=on,audiodev=snd0 \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 \
   -device qemu-xhci,id=xhci \
   -device usb-kbd,bus=xhci.0 \
   -device usb-tablet,bus=xhci.0 \

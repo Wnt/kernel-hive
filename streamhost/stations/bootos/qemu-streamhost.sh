@@ -34,7 +34,7 @@ nohup kh-emu-run bootos -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   -drive file="$FLOPPY",if=floppy,format=qcow2 -boot a \
   -vga std \
   -display dbus,p2p=on,audiodev=snd0 \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 \
   $LOADVM \
   -net nic -net user,restrict=on \
   -qmp unix:$BASE/qmp.sock,server=on,wait=off \

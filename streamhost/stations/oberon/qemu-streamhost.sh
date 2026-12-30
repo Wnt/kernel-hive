@@ -88,7 +88,7 @@ nohup kh-emu-run oberon -- "${OBERON_QEMU:-/opt/qemu-museum-12/bin/qemu-system-x
   $LOADVM \
   -vga std \
   -display dbus,p2p=on,audiodev=snd0 \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0 \
   $NETDEV -device ne2k_pci,netdev=n0${NICMAC:-} \
   "${PTR_ARGS[@]}" \
   -qmp unix:$SDIR/qmp.sock,server=on,wait=off \

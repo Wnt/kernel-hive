@@ -56,7 +56,7 @@ nohup kh-emu-run alto -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
   -drive file="$OVERLAY",if=ide,format=qcow2 -boot c \
   -vga std \
   -display dbus,p2p=on,audiodev=snd0 \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
   -usb -device usb-tablet \
   -chardev file,id=prn,path="$PRINTER",append=on \
   -device virtio-serial-pci,id=vs0,addr=0x10 -device virtserialport,bus=vs0.0,chardev=prn,name=printer \

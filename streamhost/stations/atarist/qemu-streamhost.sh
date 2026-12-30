@@ -37,7 +37,7 @@ nohup kh-emu-run --rw "$BASE/mt32.lcd" atarist -- /opt/qemu-museum-5/bin/qemu-sy
   -drive file="$OVERLAY",if=ide,format=qcow2 -boot c \
   -vga std \
   -display dbus,p2p=on,audiodev=snd0 \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 -device AC97,audiodev=snd0 \
   -usb -device usb-tablet \
   -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:5816-:22 -device e1000,netdev=n0 \
   -object memory-backend-file,id=mt32,size=1M,share=on,mem-path="$BASE/mt32.lcd" \

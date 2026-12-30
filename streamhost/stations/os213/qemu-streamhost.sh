@@ -95,7 +95,7 @@ nohup kh-emu-run os213 -- "${OS213_QEMU:-/opt/qemu-museum-12/bin/qemu-system-x86
   -boot c \
   -device isa-cirrus-vga \
   -display dbus,p2p=on,audiodev=snd0 \
-  -audiodev dbus,id=snd0,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0 \
+  -audiodev dbus,id=snd0,nsamples=960,timer-period=2500,out.frequency=48000,out.channels=2,out.format=s16 -device sb16,audiodev=snd0 \
   -drive file=$D/disk.qcow2,format=qcow2,if=none,id=hd0 \
   -device ide-hd,drive=hd0,bus=ide.0,unit=0 \
   $LOADVM \
