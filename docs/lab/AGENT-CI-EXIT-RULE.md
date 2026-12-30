@@ -52,7 +52,7 @@ Run from the repo root. These are exactly what `.github/workflows/quality.yml`
 #    Rust (streamhost/):
 ( cd streamhost && cargo fmt --all --check && cargo clippy --all-targets -- -D warnings )
 #    Python (scripts/):
-ruff check scripts && ruff format --check scripts
+ruff check . scripts/labctl && ruff format --check scripts   # the gate finds or fetches CI's version: scripts/lint/ruff-pinned.sh
 #    Bash (*.sh + scripts/labctl):
 mapfile -t files < <(bash scripts/lint/shell-sources.sh) && shfmt -d "${files[@]}" && shellcheck "${files[@]}"
 
