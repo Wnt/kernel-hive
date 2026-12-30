@@ -61,6 +61,20 @@ Then run the demos for some minutes with the store writable (one start with `IRI
 the compiler takes up to half of the two cores. Without that code an idle desktop took a whole core; with it, 6 to 9 % within ten
 seconds of a restore (28 December 2026).
 
+The same holds for Mozilla. Its window came 3.5 to 4 minutes after a restore while its code was not in the store, and after 70 s
+once it was (30 December 2026, in a copy on labhost, twice). Run it for a page and close it before the store goes to the station.
+
+The desktop is 24 bits deep since 30 December 2026 (`scripts/octane/guest/desktop-24.sh`). `x11perf` on an M5, in operations a second:
+
+| | 8 bits | 24 bits |
+|---|---|---|
+| Filled rectangle, 500x500 | 33400 | 35100 |
+| Text | 2.98 M | 2.95 M |
+| Scroll, 500x500 | 267 | 93 |
+| Copy between windows, 500x500 | 316 | 162 |
+| Copy from a pixmap, 500x500 | 2640 | 1010 |
+| Picture from the program, 500x500 | 995 | 273 |
+
 ## Measured on labhost, 2026-12-27
 
 Within the limit of two cores, on a Xeon D-2146NT, with the compiled code of the demos in the store:

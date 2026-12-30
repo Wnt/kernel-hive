@@ -1,5 +1,5 @@
 // The PC keyboards of the hall. Keys, their widths and their colours are those of the
-// models (blender/hq/machines/*_modelm.py, *_kbd.py, *_desk.py), which were measured
+// models (blender/hq/machines/*/modelm.py, kbd.py, desk.py), which were measured
 // from photos of the real ones; the lengths are key pitches of 19.05 mm.
 import type { Mark } from './boardTypes';
 import { block, F, grey, HELVETICA, INK, NAV, PAD, PAIRED, pcBoard, SYSTEM } from './pcBoard';

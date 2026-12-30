@@ -17,6 +17,10 @@ the page: `hall/` draws and walks, the rest is React around it.
   picture runs on *its* screen). The page lights them with a picture of the baked
   hall taken from where they stand. The station's picture goes on the model's own
   `screen` surface, which is as curved as the glass was.
+  In a `with`, `extra` leaves a model out of the entrance hall and `alone` keeps it for there only.
+- **In the entrance hall** every machine stands on the same white table. A tower as high as that stands on the
+  carpet beside it (`BY_TABLE` in `concepts/kaari.py`), and `cut_leads.py`, run on the folder of the models, makes
+  the ones on the table over so that their leads go into its top and the tower's into the floor.
 - **Old exhibits**, for stations without an exact model yet, are packed in three
   files: `exhibits.bin`, `exhibits-index.json`, `atlas.png`. Nothing makes them
   any more; they are in the media archive under `hall/exhibits/`.
@@ -94,7 +98,7 @@ before it makes it smaller, and one of 4096 x 4096 takes 64 MB of the graphics m
 
 ## Machines that come apart
 
-`assemble.py` copies `<unit>.open.glb` for every machine whose `blender/hq/machines/<id>.json`
+`assemble.py` copies `<unit>.open.glb` for every machine whose `blender/hq/machines/<id>/spec.json`
 has `open` (docs/lab/HQ-MODELS.md, "The shared form") and lists its units in `tour.json`, those of the
 terminals and printers that stand with a machine too.
 Only the cards of those machines get "Take it apart" buttons, one for each unit; the file is

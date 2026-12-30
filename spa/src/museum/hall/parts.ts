@@ -67,7 +67,7 @@ const TRAFFIC = /^(net_0|socket|(nic|lan)_active(_0)?)$/;
 const BIT = /^(.+)_(\d+)$/;
 const DRIVES = ['hd', 'cd', 'fd0', 'fd1'];
 /** A drive in a box of its own, by the name of the model: its lamp is for that drive alone. */
-const BOXED: Record<string, string[]> = { jaz1gb: ['jaz'] };
+const BOXED: Record<string, string[]> = { jaz1gb: ['jaz'], jaz1gb_foot: ['jaz'] };
 /** The one disk of a machine with a row of them: the first, or each drive of an array, which reads and writes across them all. */
 const DISKS = /^(hd_0|drive_\d+)$/;
 /** Millimetres round a part, within which one still hits it. */

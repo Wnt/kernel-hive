@@ -5,7 +5,7 @@ import math
 import art
 import hp_ports as hpp
 import keyboard as kb
-from machines.b160l_layout import STATUS
+from machines.b160l.layout import STATUS
 
 GREY, INK = (98, 96, 92), (38, 38, 42)
 MOULDED = (150, 146, 134)  # letters that only stand out of the plastic: c44, c02

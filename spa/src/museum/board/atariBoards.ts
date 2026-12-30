@@ -1,4 +1,4 @@
-// The keyboards of the Ataris (key_list in blender/hq/machines/atarist_keys.py, keys() in atari800xl_art.py).
+// The keyboards of the Ataris (key_list in blender/hq/machines/atarist/keys.py, keys() in atari800xl/art.py).
 import { homeBoard, typing } from './homeBoard';
 import { figures, US } from './homeKeys';
 import { DIGITS, LETTER_ROWS } from './pcKeys';

@@ -6,7 +6,7 @@ Badge and wordmark outlines TRACED from Commons "Macintosh 128K - Badge direct
 
 import art
 import keyboard as kb
-import mac_rear
+from machines.mac128k import rear as mac_rear
 
 INK = (52, 50, 46)
 SHADE = (96, 90, 72)  # moulded-in icons read as a slightly darker line

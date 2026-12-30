@@ -58,6 +58,10 @@
   max-width: calc(100% - 24px); padding: 8px 12px; border-radius: 6px; background: #c8201a; color: #fff;
   font: 700 17px/1.2 var(--font-ui); pointer-events: none;
 }
+/* What a click on a machine does. */
+.museum-aimed.is-small { top: calc(50% + 20px); padding: 5px 9px; font-size: 14px; }
+.museum-aimed.is-at-mouse { position: fixed; left: 0; top: 0; transform: translate(-100vw, 0); }
+.museum-aimed[hidden] { display: block; visibility: hidden; }
 /* With the mouse captured there is nothing to click: only the picture and the keys. */
 .museum.is-held .museum-bar { visibility: hidden; }
 

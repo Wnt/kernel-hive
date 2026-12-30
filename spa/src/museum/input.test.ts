@@ -1,7 +1,8 @@
 // Mouse and keys of the hall: what a visitor holds down, and what it must not leave behind.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Hall } from './hall/engine';
-import { listenToHall, type Asked } from './input';
+import type { Unit } from './hall/place';
+import { byItself, listenToHall, type Asked } from './input';
 
 function enter() {
   const page = Object.assign(new EventTarget(), { matchMedia: () => ({ matches: false }) });
@@ -71,5 +72,26 @@ describe('walking in the hall', () => {
     expect(asked.escape).not.toHaveBeenCalled();
     key('Escape', 'Escape');
     expect(asked.escape).toHaveBeenCalledOnce();
+  });
+});
+
+describe('a tap', () => {
+  const machine = { kind: 'machine', part: 1, station: 'macsys1' } as const;
+  const unit: Unit = { unit: 'mac128k', name: 'Computer', open: 1 };
+  const body = { kind: 'apart', part: 1, station: 'macsys1', unit, body: true } as const;
+
+  it('on the screen or the case of the machine one aims at is for that', () => {
+    expect(byItself(machine, body)).toBe(true);
+    expect(byItself(body, machine)).toBe(true);
+  });
+
+  it('beside it, or on another machine, is for what one aims at', () => {
+    expect(byItself({ ...machine, beside: true }, body)).toBe(false);
+    expect(byItself({ ...machine, station: 'its' }, body)).toBe(false);
+    expect(byItself(machine, null)).toBe(false);
+  });
+
+  it('on the button of a card is for the button', () => {
+    expect(byItself({ kind: 'apart', part: 1, station: 'macsys1', unit }, { ...machine, station: 'its' })).toBe(true);
   });
 });

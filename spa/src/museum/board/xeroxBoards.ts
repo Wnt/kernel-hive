@@ -1,4 +1,4 @@
-// The keyboards of the Alto, the Star, the 6085 and the PERQ (blender/hq/machines: alto_art.py, star8010_art.py, xdr6085_kbd.py, perq_desk.py).
+// The keyboards of the Alto, the Star, the 6085 and the PERQ (blender/hq/machines: alto/art.py, star8010/art.py, xdr6085/kbd.py, perq/desk.py).
 // Their own keys ride the keys of a PC that each emulator has for them.
 import type { Board, BoardLook } from './boardTypes';
 import { ARROWS, half, SIGN_ROW } from './fullPages';

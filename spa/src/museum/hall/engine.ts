@@ -9,6 +9,7 @@ import { Bench } from './bench';
 import { BOARD_ROOM } from './board';
 import { BareTable, leaveOut } from './bare';
 import { faced } from './closest';
+import { partOf } from './component';
 import { TextureShelf } from './files';
 import { Glass } from './glass';
 import { Ground } from './ground';
@@ -75,7 +76,7 @@ export class Hall {
   /** The lamps and drives of the machines. */
   readonly touch: Touch;
   private wasAway = false;
-  private ground: Ground;
+  readonly ground: Ground;
   private coming: (Promise<void> | null)[];
   private veils: (Veil | null)[];
   private ray = new Raycaster();
@@ -466,8 +467,10 @@ export class Hall {
     this.castFrom(at);
     const part = this.ground.part(...this.visitor.at);
     const place = this.places[part] ?? null;
-    return this.touch.under(this.ray.ray, part, place, thingUnder(this.ray, part, place, this.signs.boards,
+    const thing = this.touch.under(this.ray.ray, part, place, thingUnder(this.ray, part, place, this.signs.boards,
       (station) => { const machine = this.machine(part, station); return machine && (machine.body ?? this.exact.shape(machine)); }));
+    const machine = thing?.kind === 'machine' ? this.machine(part, thing.station) : null;
+    return machine ? partOf(thing!, this.ray, machine, this.exact.model(machine)) : thing;
   }
 
   /** The spot on the floor under a point of the page. */
@@ -495,7 +498,8 @@ export class Hall {
 
   private shapesOf(thing: Thing | null) {
     if (thing?.kind === 'part') return this.touch.shape(thing.part, thing.station, thing.id);
-    return shapesOf(thing, thing && thing.kind !== 'board' ? this.machine(thing.part, thing.station) : null, this.signs.boards);
+    const machine = thing && thing.kind !== 'board' ? this.machine(thing.part, thing.station) : null;
+    return shapesOf(thing, machine, this.signs.boards, machine && this.exact.model(machine));
   }
 
   private resize() {

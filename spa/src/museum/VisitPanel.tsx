@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import FloorPlan from './FloorPlan';
 import Icon from './icons';
 import { turnSound, useMuseumSound } from './museumSound';
+import type { Deed } from './deed';
 import type { Stop, Tour } from './hall/tour';
 import type { Visitor } from './hall/visitor';
 
@@ -12,7 +13,7 @@ const PLAN_MS = 10_000;
 
 /** What little lies over the picture while one walks: two signs, the middle of
  *  the picture to aim with, and the floor plan for as long as one is moving. */
-export default function VisitPanel({ tour, part, walking, held, aimed, button, words, door, where, onFind, onGo }: {
+export default function VisitPanel({ tour, part, walking, held, aimed, deed, door, where, onFind, onGo }: {
   tour: Tour;
   part: number;
   walking: boolean;
@@ -20,10 +21,8 @@ export default function VisitPanel({ tour, part, walking, held, aimed, button, w
   held: boolean;
   /** There is something to open in the middle of the picture. */
   aimed: boolean;
-  /** What the button there says, which is too small on its card to read from afar. */
-  button: string | null;
-  /** What that is, for those who hear the page. */
-  words: string;
+  /** What a click there does. */
+  deed: Deed;
   /** What the way to the sign-in page is called; null for those who have no need of it. */
   door: string | null;
   where: () => Visitor | null;
@@ -54,10 +53,29 @@ export default function VisitPanel({ tour, part, walking, held, aimed, button, w
         </button>
       </nav>
       {plan && <FloorPlan tour={tour} part={part} where={where} onGo={onGo} />}
-      {(touch || held) && (button
-        ? <span className="museum-aimed" aria-hidden="true">{button}</span>
-        : <span className={`museum-cross${aimed ? ' is-on' : ''}`} aria-hidden="true" />)}
-      <p className="museum-heard" role="status">{words}</p>
+      {(touch || held) && (!deed.label || deed.quiet) && <span className={`museum-cross${aimed ? ' is-on' : ''}`} aria-hidden="true" />}
+      {(touch || held) && deed.label && <span className={`museum-aimed${deed.quiet ? ' is-small' : ''}`} aria-hidden="true">{deed.label}</span>}
+      {!touch && !held && <AtMouse words={deed.label} />}
+      <p className="museum-heard" role="status">{deed.words}</p>
     </>
   );
+}
+
+/** The same words beside a mouse that is not captured. */
+function AtMouse({ words }: { words: string | null }) {
+  const label = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const follow = ({ clientX, clientY, target }: PointerEvent) => {
+      const { current } = label;
+      if (!current) return;
+      // Over a sign or a page one points at that, not at the hall.
+      current.style.opacity = target instanceof HTMLCanvasElement ? '1' : '0';
+      const left = Math.min(clientX + 16, window.innerWidth - current.offsetWidth - 8);
+      current.style.transform = `translate(${left}px, ${clientY + 20}px)`;
+    };
+    window.addEventListener('pointermove', follow);
+    return () => window.removeEventListener('pointermove', follow);
+  }, []);
+  // It stays there without words, to be in its place when they come.
+  return <span ref={label} className="museum-aimed is-small is-at-mouse" aria-hidden="true" hidden={!words}>{words}</span>;
 }

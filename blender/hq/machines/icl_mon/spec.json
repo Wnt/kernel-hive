@@ -1,0 +1,21 @@
+{
+ "name": "ICL Alfaskop display",
+ "part": true,
+ "screen": "blender/hq/machines/icl_mon/screen.webp",
+ "views": {
+  "yleis": [[-0.55, 0.62, 1.05], [0, 0.2, 0], 28, 1400, 1200],
+  "ref": [[0.12, 0.52, 1.02], [0, 0.185, 0.1], 27, 1400, 1300],
+  "edesta": [[0, 0.23, 1.9], [0, 0.2, 0], 15, 1200, 1200],
+  "kylki": [[1.9, 0.22, 0], [0, 0.2, 0], 16, 1200, 1200],
+  "takaa": [[0.6, 0.55, -1.05], [0, 0.2, 0], 28, 1400, 1200],
+  "napit": [[0.12, 0.16, 0.42], [0.1, 0.095, 0.12], 24, 1500, 900],
+  "merkki": [[0.1, 0.4, 0.36], [0.1, 0.36, 0.12], 24, 1500, 900],
+  "ruutu": [[0.55, 0.3, 0.42], [0, 0.245, 0.1], 30, 1400, 1100]
+ },
+ "page": {
+  "maker_year": "ICL, early 1990s",
+  "intro": "An ICL colour display with the old Swedish terminal name Alfaskop, after one photo of its front.",
+  "dims": [["Display", "363 x 387 x 372 mm with its foot (scaled; the depth is an estimate)"], ["Picture", "256 x 192 mm on a curved 14-inch tube (estimate)"], ["Left out", "Mains cord"]],
+  "cams": [["Overview", [-0.55, 0.62, 1.05], [0, 0.2, 0], 28], ["Front", [0, 0.23, 1.9], [0, 0.2, 0], 15], ["Rear", [0.6, 0.55, -1.05], [0, 0.2, 0], 28]]
+ }
+}

@@ -1,5 +1,5 @@
 // A tape that runs through vacuum columns, drawn anew as its two loops go up and down. The model tells where the rollers
-// are; its own drawing of the tape follows the same rules (blender/hq/machines/tape_ibm7094_run.py) and stands still.
+// are; its own drawing of the tape follows the same rules (blender/hq/machines/tape_ibm7094/run.py) and stands still.
 import { BufferAttribute, BufferGeometry, Mesh, Sphere, Vector3, type Object3D } from 'three';
 import type { Panel } from './lightPanels';
 

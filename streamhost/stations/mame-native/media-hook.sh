@@ -37,7 +37,8 @@
 #   Macintosh draws "Please insert the disk", its ROM writes 30 to DSErrCode, $AF0,
 #   with ReqstVol, $3EE, pointing at the volume),
 #   else the next one that is in no drive. MAME writes an ejected diskette to its
-#   file, so what a visitor saved on it is there when it comes round. A station
+#   file, so what a visitor saved on it is there when it comes round. Finder 1.0
+#   forgets the ejected volumes when a program ends; `ask:mac` brings them back. A station
 #   without a box is as before: an ejected diskette stays out.
 #   Set by MAME_NATIVE_DISK_BOX and MAME_NATIVE_DISK_ASK in x11-runtime.sh.
 #
@@ -114,13 +115,14 @@ local pid = pidf:read("l"):match("^(%d+)")
 pidf:close()
 local disks, drives = {}, {}
 local asked -- the volume the guest waits for (the disk box, below)
+local app, feed -- the program that runs, and the disks to bring back (below)
 local function swap(nonce)
   local err
-  asked = nil
+  asked, app, feed = nil, nil, nil
   for _, d in ipairs(box) do err = err or copy(d.src, d.dst) end
   for _, m in ipairs(media) do
     m.img:unload()
-    err = copy(m.src, m.dst)
+    err = err or copy(m.src, m.dst)
     if not err then err = m.img:load(m.dst) end
     m.holds, m.out = m, 0
     if err then
@@ -162,6 +164,78 @@ local function label(path)
     end
   end
 end
+-- BRING THE DISKS BACK. As it starts, Finder 1.0 forgets each volume that is in no
+-- drive, so the icons of the box are gone when a visitor leaves a program. When the
+-- Finder has come up after a program, press Command-E for the visitor: it ejects the
+-- selected disk, which is the one in the drive, and refill() puts a forgotten one in.
+-- Only while the Finder waits (no wristwatch, button up, no drive empty for a second).
+local function missing()
+  local ram, known = manager.machine.devices[":maincpu"].spaces["program"], {}
+  local vcb = ram:read_u32(0x358) & 0xffffff
+  for _ = 1, 16 do
+    if vcb == 0 or vcb >= 0x400000 then break end
+    local name = {}
+    for i = 1, math.min(ram:read_u8(vcb + 44), 27) do name[i] = string.char(ram:read_u8(vcb + 44 + i)) end
+    known[table.concat(name)] = true
+    vcb = ram:read_u32(vcb) & 0xffffff
+  end
+  local out
+  for _, d in ipairs(disks) do
+    local name = label(d.dst)
+    if name and not known[name] then
+      out = out or {}
+      out[d] = true
+    end
+  end
+  return out
+end
+local function key(name, down)
+  for _, port in pairs(manager.machine.ioport.ports) do
+    local field = port.fields[name]
+    if field then
+      if down then field:set_value(1) else field:clear_value() end
+      return
+    end
+  end
+end
+local press = 0 -- frames left of the Command-E
+local function bring_back()
+  if ask ~= "mac" or #box == 0 then return end
+  if press > 0 then
+    press = press - 1
+    if press == 8 then key("e  E", true) end
+    if press == 4 then key("e  E", false) end
+    if press == 0 then key("Command", false) end
+    return
+  end
+  local ram = manager.machine.devices[":maincpu"].spaces["program"]
+  local name = {}
+  for i = 1, math.min(ram:read_u8(0x910), 31) do name[i] = string.char(ram:read_u8(0x910 + i)) end
+  name = table.concat(name)
+  if name ~= app then
+    feed = name == "Finder" and app and app ~= "" and { tries = 0, still = 0, rest = 0 } or nil
+    app = name
+  end
+  if not feed then return end
+  feed.rest = math.max(feed.rest - 1, 0)
+  -- a program can leave its own pointer behind, so any but the wristwatch will do, after a longer wait
+  local arrow = ram:read_u32(0x844) == 0x4000 and ram:read_u32(0x848) == 0x60007000
+  local idle = ram:read_u32(0x844) ~= 0x3f003f00 and ram:read_u8(0x172) >= 0x80
+  for _, m in ipairs(drives) do idle = idle and m.img.exists end
+  feed.still = idle and feed.still + 1 or 0
+  if feed.still < (arrow and 60 or 180) or feed.rest > 0 then return end
+  local lost = missing()
+  if not lost then
+    feed = nil
+    return
+  end
+  -- a disk in a drive that the Mac hasn't read yet: the startup disk may be the selected one
+  for _, m in ipairs(drives) do if lost[m.holds] then return end end
+  -- nothing happens while something else is selected: try again, after a while more seldom
+  feed.tries, press = feed.tries + 1, 12
+  feed.rest = feed.tries < 8 and 300 or 1200
+  key("Command", true)
+end
 local function refill()
   for _, m in ipairs(drives) do
     if m.img.exists then
@@ -170,6 +244,7 @@ local function refill()
       m.out = m.out + 1
       if m.out >= 90 and m.out % 30 == 0 then
         local at, next_one, pick, known = 0, nil, nil, false
+        local lost = feed and missing()
         for i, d in ipairs(disks) do if d == m.holds then at = i end end
         for i = 1, #disks do
           local d = disks[(at + i - 1) % #disks + 1]
@@ -179,7 +254,11 @@ local function refill()
             known = true
             if free then pick = pick or d end
           end
-          if free then next_one = next_one or d end
+          if free and lost and lost[d] then
+            next_one, lost = d, nil
+          elseif free then
+            next_one = next_one or d
+          end
         end
         -- asked for one that is in the other drive: wait
         if not known then pick = next_one end
@@ -213,12 +292,15 @@ _G.kh_media_reset_boot = emu.add_machine_reset_notifier(function()
     end
   end
   for _, d in ipairs(box) do disks[#disks + 1] = d end
-  asked = nil
+  asked, app, feed = nil, nil, nil
   if #box > 0 then listen() end
   _G.kh_media_reset = _G.kh_media_reset or emu.add_machine_frame_notifier(function()
     local f = io.open(dir .. "/media-reset.req", "r")
     if not f then
-      if not manager.machine.paused then refill() end
+      if not manager.machine.paused then
+        refill()
+        bring_back()
+      end
       return
     end
     local nonce = f:read("l") or "-"

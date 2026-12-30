@@ -16,8 +16,8 @@ and an ImageWriter. Host-native MAME 0.289, driver `mac512k` (until 2026-12-30 `
 | Disk | What is on it | Changed by us |
 |---|---|---|
 | System Disk | System 1.0, Finder 1.0, `Imagewriter` | no |
-| Write/Paint | MacWrite, MacPaint | `Hello picture`, and `Letter with picture`, a MacWrite letter with that drawing in it |
-| Multiplan Master | Multiplan 1.02 | `Budget`, a small sheet with a total |
+| Write/Paint | MacWrite, MacPaint | `Hello picture`, and `Letter with picture`, a MacWrite letter with that drawing in it; no System Folder |
+| Multiplan Master | Multiplan 1.02 | `Budget`, a small sheet with a total; no System Folder |
 | PageMaker | Aldus PageMaker 1.2 and its Quick Tour | see below |
 
 System 1.0 was kept: Multiplan 1.02 and PageMaker 1.2 both run on it. PageMaker was made for 512 KB.
@@ -30,6 +30,18 @@ opens a program on a grey (ejected) disk with a double-click, and File > Eject b
 insert the disk", and at that write `ReqstVol` ($3EE) points at the volume. Read them at the write, not later:
 measured, `ReqstVol` belonged to another call 40 ms afterwards, and $AF0 keeps its 30 when the box has gone. A poll
 therefore put in the wrong disk, and the Mac went round between two of them for ever.
+
+**The disks come back after a program.** As it starts, Finder 1.0 calls `UnmountVol` for each volume that is in no drive, so after
+Quit only the disks in the two drives had an icon. That is the Finder of 1984, not the disk box. When the Finder has come up after
+a program and waits, the hook therefore presses Command-E (Eject) for the visitor and puts in a disk the Mac does not know, until
+all four are back, about 40 s after Quit. The desktop can be used meanwhile: a visitor who opens a program in the middle gets it,
+and the rest of the disks come after the next Quit. Patching the Finder to keep the volumes also worked, but cost five or six more disk swaps
+at each Quit.
+
+**One System only.** Write/Paint and Multiplan Master came with a System Folder each, and with those PageMaker, opened after
+MacPaint, could stop at "Please insert the PageMaker Master disk". They are gone, as owners of two drives did it. Two things had to stay on the disks:
+the `Imagewriter` driver, invisible, which the programs look for on their own disk ("There is no printing resource"), and Multiplan's
+font Seattle, which came in its System and is now inside the program.
 
 **The PageMaker disk.** Aldus's Program disk as published by macintoshgarden.org, with three changes. The old `DeskTop` file is
 gone, as Finder 1.0 drew the disk's icon from it as a blank; the Finder made a new one. The volume is called PageMaker, as the
@@ -45,7 +57,8 @@ the diskette: MacPaint opens in 12.5 s, with 128K the same, Multiplan in about 2
 
 **Checked on a rig on another machine (2026-12-30).** Each program opened from its grey disk; a Multiplan sheet saved and gone
 after Restore; prints from Multiplan and PageMaker, whole; both drives emptied and filled again; 40 Restores,
-each followed by opening MacPaint.
+each followed by opening MacPaint. After Quit from each of the four programs all four disks came back, on the rig; on the station,
+after MacPaint. Rollback of that change: the four disks, `media-hook.sh` and `golden.sta`, each beside the live file as `*.pre-disks`; put all six back together.
 
 ## The ImageWriter
 
@@ -84,8 +97,9 @@ empty file, `assets/macsys1/media/imagewriter-empty.bin` (mode 444). A start and
 (`87d97500`, 2883 entries, to `be5bad35`, 2928). The new binary still loads the older
 checkpoint when the printer is left out, so binary, `station.env` and checkpoint go back together, or
 the last two alone. To capture it anew: start with `MAME_NATIVE_BAKE=1`, wait for the desktop, click Write/Paint once,
-put the pointer at guest 13,13, then `PAUSE`, `SAVEST golden`, `RESUME` on `ctl.sock`. The frame is
-pixel-identical to the checkpoint without a printer.
+put the pointer at guest 13,13, then `PAUSE`, `SAVEST golden`, `RESUME` on `ctl.sock`. Since the disk box a cold
+start first takes in all four disks (about 55 s): wait for that, eject PageMaker with Command-E, open Write/Paint, and copy
+the four disks out of the drives with the checkpoint.
 
 **Live since 2026-12-26.** Checked on a clone: MacPaint, all three qualities of MacWrite, a two-page letter, a
 full drawing, a print after 20 s of stopped processor. Checked live: a MacPaint and a MacWrite print, and

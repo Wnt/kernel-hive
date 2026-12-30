@@ -90,7 +90,7 @@ MW, MH, SEAM = 480.0, 412.0, 148.0
 BOW = 1500.0  # the bezel is bowed sideways like the tube; radius, mm
 OPEN = (416.0, 316.0, 9.0)  # width, height, centre above the bezel's middle
 SCREEN = (386.0, 289.5)
-TUBE = (7.0, 1500.0, 0.0)  # middle of the glass, its radius, no curve top to bottom (Trinitron): machines/b160l.sources.md
+TUBE = (7.0, 1500.0, 0.0)  # middle of the glass, its radius, no curve top to bottom (Trinitron): machines/b160l/sources.md
 MZ, TILT, CHIN = 62.0, -3.0, -MH / 2
 
 
@@ -209,7 +209,7 @@ def chinbar(m, arts):
 
 
 def keyboard(m, arts):
-    from machines import b160l_live
+    from machines.b160l import live as b160l_live
 
     keys, white = enhanced_keys(), arts["keys"]["white"]
     kb.assign(keys, arts["keys"])

@@ -1,4 +1,4 @@
-// The keyboard of the Apollo DN3500 (blender/hq/machines/set_dn3500_keys.py). The ids are the names of the keys in the model.
+// The keyboard of the Apollo DN3500 (blender/hq/machines/set_dn3500/keys.py). The ids are the names of the keys in the model.
 import type { Glyph } from '../../ui/device/deviceTypes';
 import type { Board, Mark } from './boardTypes';
 import { half } from './fullPages';

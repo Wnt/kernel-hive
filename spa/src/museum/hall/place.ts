@@ -92,7 +92,7 @@ export interface HallMachine extends TourMachine {
   absent?: boolean;
   /** Metres it moves to its right and forward to come apart, as the table beside it is gone then and its
    *  parts need the middle of the hollow, and how far it turns: the side that opens comes to the visitor. */
-  aside: [number, number, number];
+  aside: Aside;
   holder: Group;
   target: Mesh;
   body: Mesh | null;
@@ -359,6 +359,9 @@ export const lightOf = (part: Pick<TourPart, 'file' | 'lightWidth'>) => forPhone
 /** The pictures all rooms share. */
 export const atlasOf = (part: Pick<TourPart, 'lightWidth'>) => forPhone(part, 'atlas.webp');
 
+/** Metres to the right and forward, a turn, and metres down. */
+export type Aside = [right: number, forward: number, turn: number, down?: number];
+
 /** How far to the right and forward those come that lay their parts out wider or
  *  deeper than their hollow is at the back: to where the walls open. */
 const ROOM_APART: Record<string, [number, number]> = {
@@ -369,14 +372,21 @@ const ROOM_APART: Record<string, [number, number]> = {
   domainos: [-0.76, 0.45], rhapsody: [-0.37, 0.15], nextstep: [-0.12, 0], perq: [0.3, 0], daybreak: [0, 0.15], medley: [0, 0.15],
 };
 
+/** The same for a tower beside a white table of the entrance hall. Its carpet has no room for all of the
+ *  parts, so it goes over the rim, to the floor before it. */
+const CARPET = 0.107; // metres above the floor
+const OFF_CARPET: [number, number] = [-0.62, 1.95];
+
 /** How far to the right and forward a machine moves to come apart, and turns. One that has a table
  *  beside it goes before its visitor, who stands before the middle of the hollow. One seen from its
- *  back turns round where it stands: behind it there may be no room to look from. */
-export function asideOf({ key, with: joined = [] }: Pick<TourMachine, 'key' | 'with'>, matrix: number[], stops: Walk['stops']): [number, number, number] {
+ *  back turns round where it stands: behind it there may be no room to look from. The last number, if
+ *  there, is how far down it goes at the end. */
+export function asideOf({ key, with: joined = [] }: Pick<TourMachine, 'key' | 'with'>, matrix: number[], stops: Walk['stops']): Aside {
   const stop = stops.find((one) => one.key === key);
   const own = ([x, z]: number[]) => [
     (x - matrix[12]) * matrix[0] + (z - matrix[14]) * matrix[2], (x - matrix[12]) * matrix[8] + (z - matrix[14]) * matrix[10],
   ];
+  if (joined.some(({ model }) => model.endsWith('_foot'))) return [...OFF_CARPET, 0, CARPET];
   if (ROOM_APART[key]) return [...ROOM_APART[key], 0];
   if (joined.some(({ model }) => model.startsWith('table_'))) {
     return [stop ? own(stop.stand)[0] : 0, 0, 0];

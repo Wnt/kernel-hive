@@ -75,7 +75,7 @@ def phone_names(site):
 
 def openable(hq, model):
     """What of a machine comes apart: the units its page names and whose parts are there."""
-    about = MACHINES / f"{model}.json"
+    about = MACHINES / model / "spec.json"
     units = json.loads(about.read_text()).get("open", []) if about.exists() else []
     return [
         # Its views are named after steps: closed, open to look inside, all apart.
@@ -151,7 +151,7 @@ def main():
                 used_models[machine["hq"]] = models[machine["id"]]
                 beside = joined(machine["id"], models[machine["id"]], alone=not i)
                 if beside:
-                    machine["with"] = [{key: other[key] for key in other if key not in ("stations", "extra")} for other in beside]
+                    machine["with"] = [{key: other[key] for key in other if key not in ("stations", "extra", "alone")} for other in beside]
                     used_models |= {other["model"]: by_id[other["model"]] for other in machine["with"]}
                 units = openable(args.hq, machine["hq"])
                 units += joined_openable(args.hq, by_id, beside)

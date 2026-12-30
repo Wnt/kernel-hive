@@ -1,6 +1,6 @@
 // The graphic signs on the keys of the Commodores, one or two to a key: what comes with
 // Shift, and before it what comes with the Commodore key. The same table draws them on the model
-// (FRONTS in blender/hq/c64_art.py); a sign is a square of side 1, y down.
+// (FRONTS in blender/hq/machines/c64/art.py); a sign is a square of side 1, y down.
 const CORNERS: Record<string, [number, number]> = { SE: [1, 1], SW: [0, 1], NE: [1, 0], NW: [0, 0] };
 const LINES: Record<string, string> = {
   teeR: 'M.5 0V1M.5 .5H1', teeL: 'M.5 0V1M.5 .5H0', teeU: 'M0 .5H1M.5 .5V0', teeD: 'M0 .5H1M.5 .5V1', plus: 'M0 .5H1M.5 0V1',

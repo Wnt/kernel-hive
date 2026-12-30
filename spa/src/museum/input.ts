@@ -29,6 +29,16 @@ export function pinch(fingers: Map<number, [number, number]>, { pointerId, clien
 export const wheelZoom = ({ deltaMode, deltaY, ctrlKey }: WheelEvent) => (
   Math.exp((deltaMode === 1 ? deltaY * 24 : deltaY) * (ctrlKey ? -0.01 : -0.0015)));
 
+/** A tap anywhere is for what one aims at. Only a button, a drive or a paper may be tapped by itself,
+ *  and of the machine one aims at its screen or what comes apart. */
+export function byItself(tapped: Thing, aimed: Thing | null) {
+  if (tapped.kind === 'machine' || (tapped.kind === 'apart' && tapped.body)) {
+    return !tapped.beside && aimed !== null && aimed.kind !== 'board' && aimed.station === tapped.station
+      && (aimed.kind === 'machine' || aimed.kind === 'apart');
+  }
+  return ['apart', 'manual', 'paper', 'part'].includes(tapped.kind);
+}
+
 /** What the page is showing, and what it can be asked to do. */
 export interface Asked {
   /** A page to read lies over the hall. */
@@ -171,8 +181,8 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
       else capture();
       return;
     }
-    // A tap anywhere is for what one aims at; only a button, a drive or a paper may be tapped by itself.
-    const thing = tapped && ['apart', 'manual', 'paper', 'part'].includes(tapped.kind) ? tapped : hall.aimed() ?? tapped;
+    const aimed = hall.aimed();
+    const thing = tapped && byItself(tapped, aimed) ? tapped : aimed ?? tapped;
     if (thing) { page.open(thing); return; }
     const floor = hall.floorAt(spot);
     if (floor) hall.walkTo(floor);

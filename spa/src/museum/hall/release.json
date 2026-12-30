@@ -1,45 +1,45 @@
 {
-  "version": "641ba4249128",
+  "version": "09624fe4d35d",
   "files": {
     "atlas.webp": {
       "size": 2280822,
       "sha256": "0c9c909433ecd142fac213318744f8b60264fa618f01fa0aed429e624f6bc3a6"
     },
     "aula-bare-c64basic.webp": {
-      "size": 2556,
-      "sha256": "d6bf54dc4a7226ed2706026650810d6230132389c4190ac22701808990ac0eae"
+      "size": 2492,
+      "sha256": "a8ac71adbf22ff3abf3b80b0c6f032f9adbb83d7131f8cf345f52639e6e6249c"
     },
     "aula-bare-indyr4400.webp": {
-      "size": 656,
-      "sha256": "8ad1099889a307318f4db706c108ab24046740d2b48763c2f9fc66466a01c905"
+      "size": 674,
+      "sha256": "8c1f501a77e87c5a57cc15c8c31a970b32ec9fe8f6202a72cf17ef7a2e950e0b"
     },
     "aula-bare-macsys1.webp": {
-      "size": 2046,
-      "sha256": "58cd849191940fe65caad6a63e983bd38e92544ffe279e6103a35952bd268040"
+      "size": 2010,
+      "sha256": "bc9312377a83cc0d8ab068a238a8eb6f2920fd302707da7a54de529b45e1cace"
     },
     "aula-bare-os2warp.webp": {
-      "size": 1636,
-      "sha256": "2f6f6a116157ab1e2f1b712db2ff58b9d35bc1eaf051eb75ce547dd9011b2c28"
+      "size": 1612,
+      "sha256": "01b0372232894e297e30104d9f55f1bc73ff20c5e997968afc44d4205f44955a"
     },
     "aula-bare-rhapsody.webp": {
-      "size": 20790,
-      "sha256": "2b25cd785b0b6cf2e314bbda666ea517348d6e90f3fadf3da9c96c2df830c46f"
+      "size": 17832,
+      "sha256": "e212bd4501aafa0ed7e8c46df272e5eb7a3eb819668d0e50a1cab265e50f0a7c"
     },
     "aula-bare-win311.webp": {
-      "size": 2418,
-      "sha256": "49e2e979b1b576b294336d7f426bd3fa7d922bfba6ab27de5d14d8dc0479dd70"
+      "size": 2368,
+      "sha256": "91260ba4596bc3b95d2ffcc32417fd7a364182d0b4b08edf9edb6597c1c44755"
     },
     "aula-light.webp": {
-      "size": 2339324,
-      "sha256": "6966347cb7b3a24b9326e9ef6f7a91dc7f8311145b9809c3351c339b9a8518e4"
+      "size": 2342514,
+      "sha256": "6cb0fec968df65d47eb8a3c7ea051f27472599856daddd8e17270eaae9d0fc66"
     },
     "aula.bin.gz": {
-      "size": 4559140,
-      "sha256": "8cf0f719b78a0e58254f7be1fdabbcca78838a4f3455ffc31a33590266315aa3"
+      "size": 4594838,
+      "sha256": "f05b1bff1adef660a22091ea917a1fae4322d3b20901d790f7962ef8952bcc7f"
     },
     "aula.json": {
-      "size": 32985,
-      "sha256": "43e79365ad3c5619b00171b8b39fa133e71108698edf3f824618fb2e76cc785a"
+      "size": 32937,
+      "sha256": "3a24d66e7d82c3c42bc1268655d371b75c636542616728b66de4a12025a76fbd"
     },
     "hq/a1000.far.glb.gz": {
       "size": 109414,
@@ -985,6 +985,14 @@
       "size": 489007,
       "sha256": "e412e0d826c17c0153102546902bb6799d46e0360bf50cf5b436a439a4963fdd"
     },
+    "hq/jaz1gb_foot.far.glb.gz": {
+      "size": 30637,
+      "sha256": "2a16775a0948263e2a1465b5a8e4569862e4cc1a195f9a9ea66524941e0be25d"
+    },
+    "hq/jaz1gb_foot.near.glb.gz": {
+      "size": 482274,
+      "sha256": "2d63cc88a6ac002bd4ddc2c93346003eea45ecc81944a987894fb7783fd89578"
+    },
     "hq/kaypro.far.glb.gz": {
       "size": 201607,
       "sha256": "2168332bde11bceec25cab84fa7e9b5f2f1187a13af27e6bff5952a197a60e1d"
@@ -1144,6 +1152,14 @@
     "hq/mon_interview21.near.glb.gz": {
       "size": 476821,
       "sha256": "07cc57787c8772f42586ec9ac07c52eb69c8c2174105bd5f0452e29d44796250"
+    },
+    "hq/mon_interview21_foot.far.glb.gz": {
+      "size": 168120,
+      "sha256": "d09a18c8a6014956d08251836ea23d6510884d450aa0510268a38b1075c5eb58"
+    },
+    "hq/mon_interview21_foot.near.glb.gz": {
+      "size": 468331,
+      "sha256": "07ef6643eb298417f7c712bd47992a4b8bfb5bb1e975c8eb450b30f527b7d9f4"
     },
     "hq/mon_l1825.far.glb.gz": {
       "size": 130217,
@@ -1681,6 +1697,14 @@
       "size": 911627,
       "sha256": "faf13f73d56c06bcecf9ee1066a9c5b79197765550a7ca688fb4f1a4149c8d39"
     },
+    "hq/set_tdz2000_foot.far.glb.gz": {
+      "size": 218580,
+      "sha256": "79306b16fef8086ecbc38445e0f12ae4f54d042c5399ce3a35748a2725ebfcc3"
+    },
+    "hq/set_tdz2000_foot.near.glb.gz": {
+      "size": 899704,
+      "sha256": "e73d30a57cacd4d9db815c6cac0d344f6983038737e999989e316a7eae358b7c"
+    },
     "hq/set_xl1200.far.glb.gz": {
       "size": 112119,
       "sha256": "cdd549043ab8f8ff017d0a8ae8a896d25e63941044a71ce35b9025726332816b"
@@ -2174,8 +2198,8 @@
       "sha256": "f7a8bf1f5b9d4a1eac1a2b6269c1e3fb782370bcf36cfed7728967a0052b4cbd"
     },
     "phone/aula-light.webp": {
-      "size": 1273218,
-      "sha256": "4a9978a12e23dc3215e3faa0626eaed2d00ec0a3b62884b5c6e51cef531477c0"
+      "size": 1275564,
+      "sha256": "3992a16cdd4af7ca0ed2af8ad24ae4df5b52f059c3eca7c5fbaffb38a629c3ed"
     },
     "phone/hq/a1000.near.glb.gz": {
       "size": 1548718,
@@ -2789,6 +2813,10 @@
       "size": 417475,
       "sha256": "b55128d361af10b2a95b4324d68a07a0d0e68e5e8f887b202af6f89396b2ecbf"
     },
+    "phone/hq/jaz1gb_foot.near.glb.gz": {
+      "size": 410958,
+      "sha256": "4ed1b621ed20c8f876063bbf5dce22a303ae1238da6a4f452ccda87d4ede9be6"
+    },
     "phone/hq/kaypro.near.glb.gz": {
       "size": 1038794,
       "sha256": "305341aee0191eb2c259bf1218a925b680bdc3240b022fa42b969148dfc470c1"
@@ -2888,6 +2916,10 @@
     "phone/hq/mon_interview21.near.glb.gz": {
       "size": 399974,
       "sha256": "e15f51a7816db60660d9279f24996c054b5fbe9a0c4d1fe24e18b3bf6eb62d0e"
+    },
+    "phone/hq/mon_interview21_foot.near.glb.gz": {
+      "size": 391306,
+      "sha256": "7fb93470a215ff57c1834a0e9939e9ca821a63863ad875dddfbf36c1c10d0fe3"
     },
     "phone/hq/mon_l1825.near.glb.gz": {
       "size": 292689,
@@ -3216,6 +3248,10 @@
     "phone/hq/set_tdz2000.near.glb.gz": {
       "size": 845376,
       "sha256": "f75503ef6f74dd654b1af08e676651b659fe90d26290ebb1b4de8fad0dcab647"
+    },
+    "phone/hq/set_tdz2000_foot.near.glb.gz": {
+      "size": 835353,
+      "sha256": "b981d176b2b8f75a24ebd48f96e6b45f5d6d75b70488fa188c6e884a8585a7b9"
     },
     "phone/hq/set_xl1200.near.glb.gz": {
       "size": 741425,
@@ -4778,8 +4814,8 @@
       "sha256": "478f8bf8b56ed9cb8dc8914e3d3e38cad14f0a495af52d77dcd5825f1711c3e5"
     },
     "tour.json": {
-      "size": 106465,
-      "sha256": "5d0f440675410c045db46e416359ab980233a755d169ebdfaf7fabadbc13f8fd"
+      "size": 106460,
+      "sha256": "a8ba89a72031787a4245c254e00e3584fade21a7a0e054b37e4e04b6f2163387"
     }
   }
 }

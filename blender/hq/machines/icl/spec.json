@@ -1,0 +1,56 @@
+{
+ "name": "ICL TeamServer Hi",
+ "screen": "blender/hq/machines/icl_mon/screen.webp",
+ "with": [
+  {"model": "table_es40", "pos": [0.714, 0, 0.0], "rotY": 0},
+  {"model": "icl_mon", "pos": [0.66, 0.72, -0.055], "rotY": 0, "screen": true},
+  {"model": "icl_set", "pos": [0, 0, 0], "rotY": 0}
+ ],
+ "views": {
+  "sarja": [[1.45, 1.65, 2.3], [0.44, 0.52, 0], 32, 1500, 1200],
+  "sarja_edesta": [[0.45, 0.75, 4.0], [0.45, 0.58, 0], 24, 1500, 1200],
+  "sarja_ylh": [[0.45, 4.0, 0.02], [0.45, 0, 0.0], 24, 1500, 1100],
+  "sarja_taka": [[1.2, 1.5, -2.3], [0.42, 0.6, -0.1], 32, 1500, 1200],
+  "sarja_aukko": [[0.45, 0.85, -0.95], [0.1, 0.56, -0.34], 30, 1500, 1100],
+  "S": [[-0.6289, 0.32594999999999996, 1.35565], [-0.2560882844431218, 0.32594999999999996, 0.21503112204665964], 45.7, 1996, 2108],
+  "yleis": [[-0.95, 1.25, 1.75], [0, 0.38, 0], 30, 1300, 1300],
+  "oikea": [[1.05, 1.1, 1.7], [0, 0.38, 0], 30, 1300, 1300],
+  "edesta": [[0, 0.4, 3.0], [0, 0.38, 0], 17, 1100, 1500],
+  "kylki": [[-3.2, 0.4, 0], [0, 0.38, 0], 17, 1300, 1300],
+  "takaa": [[0.7, 0.9, -1.8], [0, 0.38, 0], 30, 1300, 1300],
+  "ovi": [[-0.3, 0.75, 0.95], [0.02, 0.6, 0.3], 28, 1500, 1200],
+  "ovioik": [[0.35, 0.45, 0.75], [0.1, 0.45, 0.31], 24, 1500, 1200],
+  "logo": [[0.106, 0.72, 0.55], [0.09, 0.71, 0.32], 24, 1500, 1200],
+  "jalka": [[-0.35, 0.3, 0.75], [-0.1, 0.08, 0.3], 28, 1500, 1200],
+  "pyora": [[-0.75, 0.2, -0.75], [-0.17, 0.05, -0.32], 24, 1500, 1200],
+  "takaylh": [[0.3, 1.0, -0.95], [0.02, 0.63, -0.33], 26, 1500, 1200],
+  "virta": [[0.0, 0.2, -0.75], [0.06, 0.09, -0.36], 24, 1500, 1200],
+  "ylh": [[-0.4, 1.5, 0.9], [0, 0.72, 0.1], 26, 1300, 1100],
+  "H": [[-0.9783999999999999, 0.36206, 1.4134], [-0.7228632052822954, 0.3955659664682826, 0.24140243312691645], 40.67, 3036, 1559]
+ },
+ "page": {
+  "maker_year": "ICL, 1994",
+  "intro": "A floor-standing Unix server from Britain's computer maker. ICL called it the Intel H-series System Cabinet. Few pictures of it survive: the outside follows two brochure photos, the colours and the inside ICL's own drawings of 1994.",
+  "dims": [
+   ["Cabinet", "290 x 668 mm, about 770 mm high; the floor plate is about 500 mm wide (scaled, not from a data sheet)"],
+   ["Badge", "Place and size from a photo of 1997, when it said Fujitsu; the plain ICL mark on it is our estimate"],
+   ["Behind the door", "Three drive bays, key switch and two buttons, where ICL's drawing has them; their looks are estimates"],
+   ["Rear", "No photo was found: a plain estimate"],
+   ["Desk set", "ICL Alfaskop display and ICL keyboard after a museum photo; the mouse is a plain stand-in of the period, the table our own choice"]
+  ],
+  "cams": [
+   ["Whole set", [1.45, 1.65, 2.3], [0.44, 0.52, 0]],
+   ["Front", [-0.75, 0.75, 1.9], [0, 0.4, 0]],
+   ["Door", [-0.3, 0.75, 0.95], [0.02, 0.6, 0.3]],
+   ["Keyboard", [0.64, 1.35, 0.68], [0.64, 0.73, 0.245]],
+   ["Rear", [0.3, 1.0, -1.5], [0.02, 0.45, -0.33]]
+  ]
+ },
+ "open": [
+  {"unit": "icl", "name": "Server cabinet", "views": {
+   "0": [[-0.9, 1.1, 2.2], [0, 0.4, 0]],
+   "2": [[-1.5, 1.5, 3.2], [-0.35, 0.6, 0]],
+   "8": [[-1.6, 1.6, 3.6], [-0.4, 0.62, 0]]
+  }}
+ ]
+}

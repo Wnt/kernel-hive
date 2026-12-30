@@ -8,7 +8,7 @@
 - John Kullmann from 2000, December 2001, the Sony Vaio, 7:30, the plane to Japan: Kim Scheinberg's account via MacRumors, 9 June 2012 [10] (her husband disputes who bought the Vaio, so the note does not say)
 - Apple's move to Intel announced in 2005: MacRumors [10]
 - Caption, HiveCut and its film: spa/public/posters/rhapsody/desktop.webp, streamhost/guest-agents/rhapsody/hivecut/README.md
-- TDZ 2000, a Windows NT workstation of 1998: blender/hq/machines/tdz2000.sources.md (the maker's setup guide, press pictures)
+- TDZ 2000, a Windows NT workstation of 1998: blender/hq/machines/tdz2000/sources.md (the maker's setup guide, press pictures)
 - Softimage DS 1.0 in January 1998 on an Intergraph TDZ workstation: Wikipedia, Avid DS, read 30 December 2026 (same file)
 - Drivers on Apple's disc for the Sound Blaster 16 and Symbios SCSI; the large picture and HiveCut the museum's own: docs/guests/rhapsody.md
 - Card, an ordinary PC, looks like a Mac, given to developers: docs/guests/rhapsody.md, the picture, TidBITS [2, 3, 6]

@@ -1,5 +1,5 @@
 """HP Visualize B160L: prints of the rear panel, connectors, plugs, badge and stickers.  The panel itself is built in
-machines/b160l_rear.py from the tables here.
+machines/b160l/rear.py from the tables here.
 
 Sources. Photo numbers are the project's reference folder (sellers' pictures, not in the repo);
 the machine in them is the B180L, the same case with another number on the badge.

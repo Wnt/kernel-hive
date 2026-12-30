@@ -21,7 +21,7 @@ const ALSO: Record<string, string> = { atari800xl: 'system.alu' };
 /** A keyboard that is a printed film has no caps: on the shape with this material each row of its drawing starts so far
  *  from the middle of the film and from its rear edge, its keys have one size and stand one pitch apart. In metres. */
 interface Film { material: string; rows: [number, number][]; size: [number, number]; pitch: number }
-/** Places and sizes are those of blender/hq/machines/zx81_art.py. */
+/** Places and sizes are those of blender/hq/machines/zx81/art.py. */
 const FILMS: Record<string, Film> = {
   zx81: { material: 'system.film', rows: [[-0.0741, 0.0075], [-0.0666, 0.0209], [-0.0631, 0.03435], [-0.0696, 0.0477]], size: [0.01115, 0.0083], pitch: 0.01405 },
 };
