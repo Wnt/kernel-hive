@@ -41,7 +41,7 @@
   "render": {
     "signalOrder": 89,
     "stationsManifestOrder": 87,
-    "stationsManifestPrelude": "\n# macsys1 (VMID 199) — Macintosh 128K, System 1.0 / Finder 1.0 (1984), host-native MAME mac128k.\n",
+    "stationsManifestPrelude": "\n# macsys1 (VMID 199) — Macintosh 512K, System 1.0 / Finder 1.0 (1984), host-native MAME mac512k.\n",
     "bringUpGroup": 6,
     "bindingOrder": 103,
     "bindingPrelude": "",
@@ -137,38 +137,42 @@
     "archetypeId": "apple-studio",
     "transport": "streamhost",
     "accentColor": "#8C8274",
-    "eraLabel": "1984 · Macintosh 128K — System 1.0"
+    "eraLabel": "1984 · Macintosh 512K — System 1.0"
   },
   "museum": {
     "id": "macsys1",
-    "displayName": "Macintosh System 1.0",
+    "displayName": "Macintosh 512K",
     "year": 1984,
     "lineage": "Apple Macintosh / classic Mac OS",
-    "arch": "Motorola 68000, 7.8336 MHz, 128 KB RAM, 512x342 1-bit",
+    "arch": "Motorola 68000, 7.8336 MHz, 512 KB RAM, 512x342 1-bit",
     "ramMB": 0,
-    "ramKB": 128,
+    "ramKB": 512,
     "era": "1980s",
     "accent": "#8C8274",
     "eraSoftware": [
       "System Software 1.0 (0.97)",
       "Finder 1.0",
       "MacPaint 1.0",
-      "MacWrite 1.0"
+      "MacWrite 1.0",
+      "Multiplan 1.02",
+      "PageMaker 1.2"
     ],
     "periodBrowser": "none — pre-network 1984 machine, no TCP/IP",
     "iconicApps": [
       "Finder",
       "MacPaint",
-      "MacWrite"
+      "MacWrite",
+      "Multiplan",
+      "PageMaker"
     ],
-    "blurb": "Paint a picture with the mouse in MacPaint, and print it on the ImageWriter next to the computer.",
-    "notes": "Host-native station: MAME 0.289's mac128k runs on the host (drawshm frames, ctlsock keys + the VIA quadrature mouse on :MOUSE0/:MOUSE1/:MOUSE2, FIFO audio) — no bridge kiosk, no nspawn container, no guest OS to exec into. -flop1 is the original January 1984 Macintosh System Disk (System 1.0, version string 0.97, with Finder 1.0); -flop2 is the companion Write/Paint disk carrying MacWrite 1.0 and MacPaint 1.0, so both volumes mount as icons on the desktop. No hard disk and no network exist on this machine: MFS is flat (folders live only in the Finder's Desktop file) and AppleTalk is still a year away, so retronet is permanently out of scope. Earliest point of the classic Mac OS lineage in the hall — macos753 (System 7.5.3) and macos9 are the same Finder, twelve and fifteen years on; lisa is the sibling one year earlier, the same desktop at four times the price."
+    "blurb": "Paint a picture in MacPaint or lay out a newspaper in PageMaker, and print it on the ImageWriter next to the computer.",
+    "notes": "Host-native station: MAME 0.289's mac512k runs on the host (drawshm frames, ctlsock keys + the VIA quadrature mouse on :MOUSE0/:MOUSE1/:MOUSE2, FIFO audio) — no bridge kiosk, no nspawn container, no guest OS to exec into. -flop1 is the original January 1984 Macintosh System Disk (System 1.0, version string 0.97, with Finder 1.0); -flop2 is the companion Write/Paint disk carrying MacWrite 1.0 and MacPaint 1.0, and Multiplan 1.02 and PageMaker 1.2 wait on two more diskettes that the media hook puts in when the Macintosh asks for them, so four volumes stand on the desktop. The machine is a Macintosh 512K (September 1984), as PageMaker needs the memory; the system is the first one, of January. No hard disk and no network exist on this machine: MFS is flat (folders live only in the Finder's Desktop file) and AppleTalk is still a year away, so retronet is permanently out of scope. Earliest point of the classic Mac OS lineage in the hall — macos753 (System 7.5.3) and macos9 are the same Finder, twelve and fifteen years on; lisa is the sibling one year earlier, the same desktop at four times the price."
   },
   "emulator": {
     "family": "MAME",
     "version": "0.289",
     "source": "scripts/build-guests/emulators/native.d/macsys1.sh",
-    "driver": "mac128k"
+    "driver": "mac512k"
   },
   "ui": "desktop",
   "reset": {
@@ -179,7 +183,7 @@
     "snapshot": null,
     "mouse": "MEASURED 2026-09-13 on a sandbox rig off the golden, fleet binary + mame-ctlsock-abs-ram.patch. ABSOLUTE, and not by dead reckoning: the module writes the visitor's pixel straight into the Macintosh's own documented low-memory pointer globals -- MTemp $828, RawMouse $82C, Mouse $830 (Point is {v,h}, big-endian) -- and then sets CrsrNew $8CE := CrsrCouple $8CF, the documented way to tell the Toolbox the position changed outside the mouse interrupt. NO mouse counts are issued, so the ROM's VBL acceleration (MEASURED 1.83 px/count trickling, ~1.98 in a burst -- one gain cannot describe both) and the 8-bit accumulator's drift are both out of the picture. The 512x342 raster is letterboxed 2x inside the published 1024x768 surface as 1024x684 at y=42, carried as MAME_CTL_ABS_RECT=0,42,1024,684 + MAME_CTL_ABS_GEOM=512x342; that 42 px is why the station first shipped transport=none. PROOF: five targets on the published surface -- (26,68) (998,68) (26,694) (998,694) (512,384) -- driven in TWO laps, cursor read back by exact masked-sprite match on `labctl shot` frames: WORST |err| = 0 px, both laps byte-identical. RawMouse readback at the same five targets: exactly the commanded guest pixel, (+0,+0) on every one. At the two extreme raster corners (0,42) and (1023,725) the Mac's own CrsrPin clamps 2 px inside, which is the guest pinning its cursor, not the transport missing. One CLICK1 at published (900,122) changed 6940 px -- the Finder reacted.",
     "keyboard": "MEASURED 2026-09-13 on the real fleet binary. The Macintosh keyboard is its own emulated device since MAME 0.221 -- an Intel 8021 MCU (romset mackbd_m0110, ip8021h_2173.bin, 1 KB) that debounces and clocks keycodes to the VIA over a synchronous serial line, NOT a CPU-scanned matrix, so MAME_CTL_KEY_EXCL is not expected and is not set; the station ships the fleet floor 40/40 ms. scripts/dev/mame-keymap.py --tags ':' generated 71 keys from KEYDUMP. TRAP: the mac128k default slot chain puts an M0120 numeric keypad IN FRONT of the keyboard, so every key field lives at ':kbd:pad:kbd:us:ROWn' (the keypad's own keys are at ':kbd:pad:ROWn') -- a keymap generated with the verb's default ':kbd:' tag filter finds nothing. SECOND TRAP: MAME's field names carry the shifted legend with DOUBLE spaces ('o  O', '1  !'), so a KEY verb spelled 'O' is rejected 'ERR noport'. PROOF: KEY down/up on ':kbd:pad:kbd:us:P2 Command' + ':kbd:pad:kbd:us:ROW5 o  O' produced 1900 changed pixels inside the selected icon's label -- the characters appeared on the framebuffer. (Finder 1.0 had put the label in rename mode from the preceding click, so the keystrokes landed as text rather than as the Command-O shortcut; the proof that keys REACH the guest and are RENDERED stands either way. That the rename was possible at all is why both floppies now ship mode 444 -- see the fixture.)",
-    "fixture": "Macintosh 128K at the Finder 1.0 desktop with BOTH 400K volumes mounted -- 'System Disk' (System Software 1.0 / Finder 1.0, January 1984) in the internal drive and 'Write/Paint' (MacPaint 1.0 + MacWrite 1.0) in the external -- plus the Trash and the Apple/File/Edit/View/Special menu bar, drawn at 512x342 1-bit and letterboxed at the 2x integer scale (1024x684) inside the published 1024x768 surface by MAME 0.289's mac128k running HOST-NATIVE (drawshm). MEASURED 2026-09-13: a cold boot takes ~37 s of wall time to the desktop ('Welcome to Macintosh.' at ~12 s), the golden savestate (63068 bytes, written in 27 ms) restores it in 2.4 s across a relaunch, and the restored frame is the cold-boot desktop. Reset is a relaunch with -state golden. BOTH DiskCopy 4.2 images are installed mode 444 (write-protected) on purpose: Finder 1.0 lets a click on an icon's label rename the volume, which a writable image would persist across every visitor."
+    "fixture": "Macintosh 512K at the Finder 1.0 desktop with four 400K volumes: System Disk (System Software 1.0 / Finder 1.0, January 1984) in the internal drive, Write/Paint (MacPaint 1.0, MacWrite 1.0, with its window open) in the external, and Multiplan Master and PageMaker as grey icons of ejected disks. Drawn at 512x342 1-bit and letterboxed at the 2x integer scale (1024x684) inside the published 1024x768 surface by MAME 0.289's mac512k running HOST-NATIVE (drawshm). Reset is in-process: fresh copies of all four disks, then LOADST golden. The disk templates are installed mode 444 and were copied out at the moment the golden was saved, so the Finder's notes on them match its memory."
   },
   "migrationExceptions": [],
   "notes": [

@@ -869,8 +869,14 @@ def aula(kit, helper):
         turned(kit, "carpet", [(1.335, 0.107), (0, 0.107)], x, z)
         turn = math.atan2(0 - x, 15.0 - z) * 0.8
         with kit.at(x, 0.11, z, turn):
-            mushroom(kit, "white", 0, 0, 0)
-            exhibit(kit, helper, stops, key, 0, 0)
+            if helper.by_key[key]["id"] in helper.floor:  # a cabinet with its own table, in the middle of the land
+                box = floor_box(helper, key)
+                bay = Bay(box)
+                bay.deep, bay.wide = 0.08 + (box[1][2] - box[0][2]) / 2, box[1][0] - box[0][0] - 0.1
+                standing(kit, helper, stops, bay, key)
+            else:
+                mushroom(kit, "white", 0, 0, 0)
+                exhibit(kit, helper, stops, key, 0, 0)
             arc_lamp(kit, 0, 0, 0, side, 165)
         obstacles.append([x, z, 0.95])
 
@@ -1071,9 +1077,10 @@ def standing_row(kit, helper, stops, bay, keys):
 def standing(kit, helper, stops, bay, key, aside=0.12):
     """A machine on the floor of its bay, a stand with its card beside it."""
     (x0, _, z0), (x1, y1, z1) = bay.box
-    x, z = -(x0 + x1) / 2 - 0.15, 0.08 - bay.deep - z0 + bay.behind
-    side, front = bay.wide / 2 + aside, min(z + z1, 0.4) - 0.05
     station = helper.by_key[key]["id"]
+    hand = -1 if station in CARD_LEFT else 1
+    x, z = -(x0 + x1) / 2 - hand * 0.15, 0.08 - bay.deep - z0 + bay.behind
+    side, front = hand * (bay.wide / 2 + aside), min(z + z1, 0.4) - 0.05
     # In the machine's own coordinates: those of one on the floor begin 0.72 m under it.
     turn, y = (TURNED.get(station, 0.0), 1.64) if station in helper.floor else (0.0, 0.92)
     c, s = math.cos(turn), math.sin(turn)
@@ -1384,6 +1391,8 @@ WAY_HALF, WAY_HIGH, WAY_LONG = 1.35, 2.2, 3.0  # the way there
 FURTHER = {2: 3.0, 3: 3.5, 4: 6.0, 5: 4.5}
 # These are seen from further off: a low tower beside its table would be cut off at the bottom.
 STEP_BACK = {"p5550q": 0.45, "ps2m80": 0.45, "aix432": 0.7}  # the last: its two cabinets and their table
+# Their parts are laid out on the right, where the card would stand among them.
+CARD_LEFT = {"domainos", "rhapsody"}
 # And where one stands to the side of the middle: the tray of this printer has a high plate in front.
 STEP_ASIDE = {"xeroxdover": -1.0}
 # These come further out of their hollow, whose arch would cut or hide the top corners of a wide, tall one.

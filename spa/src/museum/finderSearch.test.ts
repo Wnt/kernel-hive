@@ -78,6 +78,9 @@ describe('the search among all the machines', () => {
       expect(ids(words.slice(0, typed)).filter((id) => !before.includes(id)), words.slice(0, typed)).toEqual([]);
     }
   });
+  it('finds a machine by a program on it', () => {
+    for (const words of ['bob', 'microsoft bob', 'chip\'s challenge']) expect(ids(words), words).toContain('win311');
+  });
   it('finds every machine by its own name, among the first', () => {
     for (const { vm } of all) expect(ids(vm.displayName).slice(0, 3), vm.displayName).toContain(vm.id);
   });

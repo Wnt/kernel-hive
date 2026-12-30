@@ -367,7 +367,7 @@ far version 673 and the 2 of the screen. Sixteen look-and-fix rounds. A full bui
 | Machine | Height x width x depth | Source |
 |---|---|---|
 | HP Visualize B160L (`hpuxvue`), modelled as `b160l` | 116 x 445 x 452 mm | openpa.net, B132L/B160L/B180L page |
-| Macintosh 128K (`macsys1`), modelled as `mac128k` | 345 x 244 x 277 mm | everymac.com, Mac 128K specification |
+| Macintosh 512K (`macsys1`), the same case as the 128K, modelled as `mac128k` | 345 x 244 x 277 mm | everymac.com, Mac 128K specification |
 | Macintosh keyboard M0110 | 57 x 337 x 171 mm with its cord socket | Computer History Museum, 102672987 |
 | Macintosh mouse M0100 | 97 x 62 x 37 mm | Museums Victoria, item 1223787 |
 | SGI Indy (`irix`, `indyr4400`), modelled as `indy` | 3 x 16 x 14 in | SGI Indy guide 1994, archive.org; whole inches only |

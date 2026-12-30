@@ -175,7 +175,7 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   c128:        { osId: 'c128', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#7FD4C1', eraLabel: '1985 · C128 (80-column BASIC 7.0 · CP/M 3.0)' },
   pet2001:     { osId: 'pet2001', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#AEB8F0', eraLabel: '1977 · PET 2001 (COMMODORE BASIC)' },
   cbm8032:     { osId: 'cbm8032', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#41FF00', eraLabel: '1980 · CBM 8032 (BASIC 4.0, 80 columns)' },
-  cbm2:        { osId: 'cbm2', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#55D544', eraLabel: '1982 · CBM 610 (BASIC 128, 6509)' },
+  cbm2:        { osId: 'cbm2', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#55D544', eraLabel: '1982 · CBM 720 (BASIC 256, 6509)' },
   pdp11:       { osId: 'pdp11', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#9A4F96', eraLabel: '1975 · PDP-11/70 (2.11BSD)' },
   gt40:        { osId: 'gt40', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#3BE84B', eraLabel: '1973 · GT40 (VT11 vector, light pen)' },
   decos:       { osId: 'decos', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#7A5CC4', eraLabel: '1970 · PDP-11 · RT-11 / RSX-11M / RSTS-E' },
@@ -226,14 +226,14 @@ export const OS_BINDINGS: Record<string, OSBinding> = {
   medley:      { osId: 'medley', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#B23A48', eraLabel: '1987 · Interlisp Medley — the Xerox Lisp machine desktop' }, // ideal: Xerox 1186 Daybreak-style low workstation box with a large portrait-ish CRT (the D-machine Medley ran on)
   sculpt:      { osId: 'sculpt', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#4a90c2', eraLabel: '2025 · Genode Sculpt 25.04', pointerRel: true },
   lisa:        { osId: 'lisa', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#B9A27A', eraLabel: '1984 · Lisa Office System 3.1' }, // ideal: Apple Lisa 2 one-piece
-  domainos:    { osId: 'domainos', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#7A6A55', eraLabel: '1988 · Apollo DN3500 — Domain/OS SR10.4.1' },
+  domainos:    { osId: 'domainos', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#7A6A55', eraLabel: '1988 · Apollo DN10000 — Domain/OS SR10.4.1' },
   fmtowns:     { osId: 'fmtowns', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#CC3D33', eraLabel: '1995 · Towns OS V2.1 L51 — FM TOWNS (1989)', pointerRel: false },
   oberon:      { osId: 'oberon', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#3d6fb4', eraLabel: '1999 · ETH Native Oberon', pointerRel: false },
   magiccap:    { osId: 'magiccap', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#3a7fc9', eraLabel: '1995 · Magic Cap for Windows (pre-release)', bootVideo: '/boot/win98se/boot.mp4' },
   perq:        { osId: 'perq', archetypeId: 'mono-terminal', transport: 'streamhost', accentColor: '#7FA8C9', eraLabel: '1986 · POS G.7 (Three Rivers PERQ 1, portrait display)' }, // ideal: Apple Lisa 2 one-piece
   vision:      { osId: 'vision', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#7FB069', eraLabel: '1983 · Visi On 1.0', pointerRel: false }, // ideal: IBM PC XT 5160 with a mono CRT and the VisiCorp M1 mouse
   minix2:      { osId: 'minix2', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#c8a24a', eraLabel: '1997 · Tanenbaum\'s teaching microkernel', pointerRel: false },
-  macsys1:     { osId: 'macsys1', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#8C8274', eraLabel: '1984 · Macintosh 128K — System 1.0' },
+  macsys1:     { osId: 'macsys1', archetypeId: 'apple-studio', transport: 'streamhost', accentColor: '#8C8274', eraLabel: '1984 · Macintosh 512K — System 1.0' },
   apple2gs:    { osId: 'apple2gs', archetypeId: 'beige-tower-crt', transport: 'streamhost', accentColor: '#3F7FBF', eraLabel: '1986 · Apple IIGS — GS/OS 6.0.1', pointerRel: false },
   xenix:       { osId: 'xenix', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#4f8a8b', eraLabel: '1991 · Unix on the PC' },
   os213:       { osId: 'os213', archetypeId: 'beige-ibm-pc', transport: 'streamhost', accentColor: '#2d4f8e', eraLabel: '1990 · OS/2 1.3 Presentation Manager', pointerRel: false },

@@ -693,7 +693,7 @@ emit cbm8032 \
   "$T/vice-native/us-layout.keysyms" --env-append-file \
   "$T/cbm8032/station.env.fixture"
 
-# cbm2 — host-native VICE 3.10.0 xcbm2 -model 610 (Commodore CBM 610, PAL, 1982) -> commodore basic 128 v4.0. De-bridged 2026-08-16: no QEMU, no guest, no X, no ssh. Keyboard-only.
+# cbm2 — host-native VICE 3.10.0 xcbm2 -model 720 (Commodore CBM 720, PAL, 1982) -> commodore basic 256 v4.0. De-bridged 2026-08-16: no QEMU, no guest, no X, no ssh. Keyboard-only.
 emit cbm2 \
   --tile cbm2 --udp 54111 --x11 --x11-display :55 --capture shm --pointer \
   none --input-backend vicesock --audio on --fps 60 --x11-runtime-file \
@@ -1233,7 +1233,7 @@ emit xenix \
   --launcher-file "$T/xenix/qemu-streamhost.sh" --env-append-file \
   "$T/xenix/station.env.fixture"
 
-# macsys1 (VMID 199) — Macintosh 128K, System 1.0 / Finder 1.0 (1984), host-native MAME mac128k.
+# macsys1 (VMID 199) — Macintosh 512K, System 1.0 / Finder 1.0 (1984), host-native MAME mac512k.
 emit macsys1 \
   --tile macsys1 --udp 54199 --x11 --x11-display :73 --capture shm --pointer \
   abs --input-backend mamesock --audio on --fps 60 --x11-runtime-file \

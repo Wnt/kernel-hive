@@ -4,7 +4,7 @@ The museum's Onyx2 (Silicon Graphics, 1996): one MIPS R12000 at 270 MHz, 1 GB, o
 manager, with IRIX 6.5.30. The 3D hall has a rack of it as an exact model.
 
 - Slot / UDP: `251` / `54251`; the display number `:251` is a label, there is no X server. Container uid base 3276800
-- What runs here: the Onyx2's own build of [Iris](https://github.com/Wnt/iris), branch `onyx2` (BSD-3), in a systemd-nspawn container
+- What runs here: the Onyx2's own build of [Iris](https://github.com/Wnt/iris), branch `onyx2-b` (BSD-3), in a systemd-nspawn container
 - Network: the retronet, [`STATION-onyx2.md`](../lab/retronet/STATION-onyx2.md)
 - Frames, input, sound: as [`indyr4400`](indyr4400.md): IFB1 shared memory, `mamectl/1`, an audio FIFO
 - Reset: `LOADST golden` in the running machine; a start is a new process that restores the same snapshot
@@ -22,7 +22,13 @@ Iris profile `onyx2_ip27`: the deskside Onyx2. The rack in the hall holds the sa
 start of `idlerunq` an idle desktop took 25 % of a core of the development Mac, with the whole of it 3 %.
 
 The session runs `xset m 1/1 0`. The host finds the pointer under other cursor shapes by the counts it has sent, so the guest must not
-accelerate it.
+accelerate it. The same counts steer a visitor's mouse: a target is sent once, without waiting for the guest to draw the pointer there.
+Steering by what was drawn sent the way again while a 3D program held the guest up, and the pointer swung past the target.
+
+The root window is 24 bits deep (`/var/X11/xdm/Xservers`, in `guest-setup.sh`). With IRIX's 8-bit default, OpenOffice's windows, which
+have no background of their own, showed the pixels under them as green until they were drawn.
+
+OpenOffice and `lp` print to the museum's printer, `hpm477` (`print-apps.sh`). Mozilla opens at `http://www.sgi.com/`.
 
 Quake tints the whole screen when something is picked up, as SGI's build does. If it is killed the tint can stay until the next reset.
 
@@ -35,7 +41,7 @@ and the image's sum. The disk is not in this repo: it holds licensed software an
 ## The start view
 
 The colours of the scheme Arizona, a brown granite background, a shell with the output of `hinv`, the Icon Catalog at its Applications page, and `xlock`'s flames as a screen saver after three minutes. `scripts/sgi/start-view.sh onyx2 1`, then `2` makes it on
-the restored golden. It is on the overlay in the snapshot, not on the disk: a cold boot has the old desktop. The SGI stations have
+the restored golden. It is on the overlay in the snapshot, not on the disk, and so are the 24-bit root window, the printer in OpenOffice and Mozilla's home page: a cold boot has the old desktop. The SGI stations have
 start views of their own, so that they do not look alike. Log out of the serial console before the `SAVEST`, and empty the ARP table
 (`arp -d`), or the machine looks for its neighbours at old addresses after every reset.
 

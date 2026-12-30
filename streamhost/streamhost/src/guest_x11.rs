@@ -8,6 +8,12 @@
 //!
 //! The limit counts only the time the guest RUNS: a paused guest answers
 //! nothing, and its connection is still good when it goes on.
+//!
+//! Connecting is the same. The guest's network card keeps a request that arrives
+//! while the guest stands still, and the guest answers it as soon as it goes on.
+//! If the daemon has given up by then, the X server of DRS/NX (`drsnx`) never
+//! accepts anybody again and runs in a circle: a restore takes longer than a
+//! second, and one attempt that had given up during it froze the station.
 
 use std::io::{Error, ErrorKind, IoSlice, Result};
 use std::os::fd::AsRawFd as _;
@@ -21,6 +27,11 @@ use x11rb::utils::RawFdContainer;
 /// that grabs the server is silent too, but only until the button edge that
 /// ends its grab, and the edge hold lets that one through after 600 ms.
 pub const REPLY_LIMIT: Duration = Duration::from_secs(3);
+
+/// How long a running guest may take to accept a connection. It has to be longer
+/// than a restore, which the daemon does not see as a pause. The kernel repeats
+/// the request after 1, 3 and 7 s, so a lost one does not use this up.
+pub const CONNECT_LIMIT: Duration = Duration::from_secs(10);
 
 /// The wait looks this often at whether the guest runs.
 const SLICE: Duration = Duration::from_millis(100);
@@ -57,37 +68,9 @@ impl Stream for GuestStream {
         if mode.writable() {
             events |= libc::POLLOUT;
         }
-        let mut silent = Duration::ZERO;
-        loop {
-            let mut fd = libc::pollfd {
-                fd: self.inner.as_raw_fd(),
-                events,
-                revents: 0,
-            };
-            let asked = Instant::now();
-            // SAFETY: one valid pollfd, and its count.
-            match unsafe { libc::poll(&mut fd, 1, SLICE.as_millis() as libc::c_int) } {
-                0 => {}
-                n if n > 0 => return Ok(()),
-                _ => {
-                    let e = Error::last_os_error();
-                    if e.kind() != ErrorKind::Interrupted {
-                        return Err(e);
-                    }
-                }
-            }
-            if (self.paused)() {
-                silent = Duration::ZERO;
-                continue;
-            }
-            silent += asked.elapsed();
-            if silent >= self.limit && self.limited.load(Ordering::Relaxed) {
-                return Err(Error::new(
-                    ErrorKind::TimedOut,
-                    format!("the guest's X server did not answer in {:?}", self.limit),
-                ));
-            }
-        }
+        wait_ready(self.inner.as_raw_fd(), events, self.paused, || {
+            self.limited.load(Ordering::Relaxed).then_some(self.limit)
+        })
     }
 
     fn read(&self, buf: &mut [u8], fds: &mut Vec<RawFdContainer>) -> Result<usize> {
@@ -103,6 +86,90 @@ impl Stream for GuestStream {
     }
 }
 
+/// Wait until `fd` is ready, for at most `limit` of the time the guest runs.
+fn wait_ready(
+    fd: std::os::fd::RawFd,
+    events: libc::c_short,
+    paused: fn() -> bool,
+    limit: impl Fn() -> Option<Duration>,
+) -> Result<()> {
+    let mut silent = Duration::ZERO;
+    loop {
+        let mut fd = libc::pollfd {
+            fd,
+            events,
+            revents: 0,
+        };
+        let asked = Instant::now();
+        // SAFETY: one valid pollfd, and its count.
+        match unsafe { libc::poll(&mut fd, 1, SLICE.as_millis() as libc::c_int) } {
+            0 => {}
+            n if n > 0 => return Ok(()),
+            _ => {
+                let e = Error::last_os_error();
+                if e.kind() != ErrorKind::Interrupted {
+                    return Err(e);
+                }
+            }
+        }
+        if paused() {
+            silent = Duration::ZERO;
+            continue;
+        }
+        silent += asked.elapsed();
+        if let Some(limit) = limit().filter(|l| silent >= *l) {
+            return Err(Error::new(
+                ErrorKind::TimedOut,
+                format!("the guest's X server did not answer in {limit:?}"),
+            ));
+        }
+    }
+}
+
+/// `TcpStream::connect` that gives up only on a guest that runs.
+fn connect_tcp(
+    addr: std::net::SocketAddr,
+    limit: Duration,
+    paused: fn() -> bool,
+) -> Result<std::net::TcpStream> {
+    use nix::sys::socket::{connect, socket, AddressFamily, SockFlag, SockType, SockaddrStorage};
+    let family = if addr.is_ipv4() {
+        AddressFamily::Inet
+    } else {
+        AddressFamily::Inet6
+    };
+    let flags = SockFlag::SOCK_CLOEXEC | SockFlag::SOCK_NONBLOCK;
+    let fd = socket(family, SockType::Stream, flags, None)?;
+    // The kernel must not give up on a paused guest either; by itself it does
+    // after two minutes.
+    let tries: libc::c_int = 127;
+    // SAFETY: an int option on a socket this function owns, and its size.
+    let set = unsafe {
+        libc::setsockopt(
+            fd.as_raw_fd(),
+            libc::IPPROTO_TCP,
+            libc::TCP_SYNCNT,
+            std::ptr::from_ref(&tries).cast(),
+            std::mem::size_of_val(&tries) as libc::socklen_t,
+        )
+    };
+    if set != 0 {
+        return Err(Error::last_os_error());
+    }
+    match connect(fd.as_raw_fd(), &SockaddrStorage::from(addr)) {
+        Ok(()) => {}
+        Err(nix::errno::Errno::EINPROGRESS) => {
+            wait_ready(fd.as_raw_fd(), libc::POLLOUT, paused, || Some(limit))?;
+        }
+        Err(e) => return Err(e.into()),
+    }
+    let stream = std::net::TcpStream::from(fd);
+    match stream.take_error()? {
+        Some(e) => Err(e),
+        None => Ok(stream),
+    }
+}
+
 /// Connect to `display` (`host:n`) and PROVE the round trip (one QueryPointer)
 /// before anything is allowed to believe in this server. Returns its root.
 pub fn connect(
@@ -112,7 +179,8 @@ pub fn connect(
 ) -> anyhow::Result<(GuestX11, u32)> {
     use anyhow::Context as _;
     use x11rb::connection::Connection as _;
-    let (tcp, screen) = crate::station_path::connect_guest_display(display).context("connect")?;
+    let (addr, screen) = crate::station_path::guest_display_addr(display).context("connect")?;
+    let tcp = connect_tcp(addr, CONNECT_LIMIT, paused).context("connect")?;
     let _ = tcp.set_nodelay(true);
     let stream = GuestStream {
         inner: DefaultStream::from_tcp_stream(tcp)?.0,
@@ -145,3 +213,7 @@ pub fn warp_to(conn: &GuestX11, root: u32, x: u32, y: u32) -> anyhow::Result<()>
     conn.flush().context("flush")?;
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "guest_x11_tests.rs"]
+mod tests;

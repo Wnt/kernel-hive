@@ -100,7 +100,8 @@ describe('origin (E6)', () => {
     expect(originText(senderOf(rec(1, net({ station: 'nt4' }))), titleOf)).toMatch(/^Sent by nt4 /);
   });
 
-  it('copies and reports', () => {
+  it('copies, faxes and reports', () => {
+    expect(originText(senderOf(rec(1, { source: 'fax' })), titleOf)).toBe('Fax');
     expect(originText(senderOf(rec(1, { source: 'copy' })), titleOf)).toBe('Copy from the glass/feeder');
     expect(originText(senderOf(rec(1, { source: 'local' })), titleOf)).toBe('Printer report');
   });

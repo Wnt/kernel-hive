@@ -8,7 +8,7 @@ typedef struct {
     int silent; /* leave its sound track out */
 } Item; /* one picture in the clip library */
 
-@class Timeline, Monitor, Library, Player;
+@class Timeline, Monitor, Library, Player, NXPlayStream;
 
 @interface App : NSObject
 {
@@ -29,6 +29,7 @@ typedef struct {
     id tuning; /* the slider whose moves are one step of Undo */
     NSMutableArray *undo, *redo;
     NSString *path;
+    id sizeItem; /* the menu command that changes the window's size */
     Item items[128];
     int itemCount;
     Clip clipboard[32];
@@ -36,6 +37,8 @@ typedef struct {
     BOOL snap;
 }
 - (void)build;
+- (void)buildWindow;
+- (void)refreshClock;
 - (void)loadFolder:(NSString *)folder;
 - (BOOL)openProject:(NSString *)file;
 - (int)frame;
@@ -97,9 +100,10 @@ NSTextField *label(NSString *text, NSRect r, NSView *in);
 @interface Player : NSObject
 {
     NSTimer *timer;
-    id device, stream;
+    id device;
+    NXPlayStream *card, *stream; /* card: made once and kept; stream: the same while playing, or nil without sound */
     double began;  /* the time at which frame `first` was heard */
-    int first, queued, buffers, drawn, done;
+    int first, queued, buffers, firstTag, drawn, done;
 @public
     BOOL playing, ticking; /* ticking: the player itself moves the playhead */
 }

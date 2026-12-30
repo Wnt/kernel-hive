@@ -4,6 +4,22 @@
 #import <stdlib.h>
 #import <string.h>
 
+/* The colours of the timeline: 0x, then red, green and blue from 00 to ff.
+ * Something to try: change PICTURE_TRACK to 0xffb0c0, then build and launch (see README.txt). */
+#define PICTURE_TRACK 0xc8c8d4
+#define SOUND_TRACK 0xc6d0c8
+#define PICTURE_CLIP 0xb8bce8
+#define SOUND_CLIP 0xb4dcc0
+#define TITLE_CLIP 0xf0dca0
+#define PICTURE_NAME 0x8c92d0 /* the bar with the clip's name */
+#define SOUND_NAME 0x7cbc94
+#define TITLE_NAME 0xd8bc68
+#define SELECTED 0x333399
+#define WAVE 0x1f6b43
+#define FADE 0xcc3333
+#define TRANSITION 0xffcc33
+#define PLAYHEAD 0xcc0000
+
 #define RULER 24
 #define HANDLE 6 /* points at a clip's edge that trim it */
 
@@ -138,7 +154,7 @@ static float trackTop(int t, float height)
             bars[n++] = NSMakeRect(x, floor(mid - h), 1, floor(2 * h) + 1);
         }
     }
-    [rgb(0x1f6b43) set];
+    [rgb(WAVE) set];
     if (n)
         NSRectFillList(bars, n);
 }
@@ -147,8 +163,8 @@ static float trackTop(int t, float height)
 {
     NSRect b = [self clipRect:c];
     int sound = c->track >= PICTURES, title = c->media == TITLE;
-    int body = title ? 0xf0dca0 : sound ? 0xb4dcc0 : 0xb8bce8;
-    int bar = c->selected ? 0x333399 : title ? 0xd8bc68 : sound ? 0x7cbc94 : 0x8c92d0;
+    int body = title ? TITLE_CLIP : sound ? SOUND_CLIP : PICTURE_CLIP;
+    int bar = c->selected ? SELECTED : title ? TITLE_NAME : sound ? SOUND_NAME : PICTURE_NAME;
     const char *name = title ? c->text : [app nameOf:c];
     if (!NSIntersectsRect(b, r))
         return;
@@ -174,7 +190,7 @@ static float trackTop(int t, float height)
     if (sound && !title)
         [self drawWave:c box:b part:r];
     if (c->fade_in || c->fade_out) {
-        [rgb(0xcc3333) set];
+        [rgb(FADE) set];
         if (c->fade_in) {
             PSmoveto(b.origin.x, NSMaxY(b));
             PSlineto(b.origin.x + c->fade_in * scale, b.origin.y + 13);
@@ -187,7 +203,7 @@ static float trackTop(int t, float height)
     }
     if (c->transition != CUT) {
         float w = c->trans_len * scale, y;
-        [rgb(0xffcc33) set];
+        [rgb(TRANSITION) set];
         for (y = 13; y < b.size.height; y += 3)
             NSRectFill(NSMakeRect(b.origin.x, b.origin.y + y,
                                   c->transition == WIPE ? w * (y - 13) / (b.size.height - 13) + 1 : w, 1));
@@ -198,7 +214,7 @@ static float trackTop(int t, float height)
     }
     bevel(b, 0xffffff, 0x555555);
     if (c->selected)
-        bevel(NSInsetRect(b, 1, 1), 0x333399, 0x333399);
+        bevel(NSInsetRect(b, 1, 1), SELECTED, SELECTED);
     PSgrestore();
 }
 
@@ -210,7 +226,7 @@ static float trackTop(int t, float height)
     for (t = 0; t < TRACKS; t++) {
         NSRect k = [self trackRect:t];
         int off = app->project->muted[t];
-        fill(t < PICTURES ? (off ? 0x9a9aa2 : 0xc8c8d4) : (off ? 0x98a09a : 0xc6d0c8), r.origin.x, k.origin.y,
+        fill(t < PICTURES ? (off ? 0x9a9aa2 : PICTURE_TRACK) : (off ? 0x98a09a : SOUND_TRACK), r.origin.x, k.origin.y,
              r.size.width, k.size.height);
         fill(0x888888, r.origin.x, NSMaxY(k) - 1, r.size.width, 1);
     }
@@ -218,7 +234,7 @@ static float trackTop(int t, float height)
         [self drawClip:&app->project->c[i] in:r];
     if (ghostLen && ghostTrack >= 0) {
         NSRect k = [self trackRect:ghostTrack];
-        [rgb(0x333399) set];
+        [rgb(SELECTED) set];
         NSFrameRectWithWidth(NSMakeRect(ghostStart * scale, k.origin.y + 1, ghostLen * scale, k.size.height - 3), 2);
     }
     fill(0xdddddd, r.origin.x, 0, r.size.width, RULER);
@@ -235,9 +251,9 @@ static float trackTop(int t, float height)
     }
     {
         float x = floor(app->at[0] * scale);
-        fill(0xcc0000, x, 0, 1, [self bounds].size.height);
-        fill(0xcc0000, x - 4, 0, 9, 5);
-        fill(0xcc0000, x - 2, 5, 5, 3);
+        fill(PLAYHEAD, x, 0, 1, [self bounds].size.height);
+        fill(PLAYHEAD, x - 4, 0, 9, 5);
+        fill(PLAYHEAD, x - 2, 5, 5, 3);
     }
 }
 

@@ -218,13 +218,31 @@
       "File Manager",
       "Write",
       "Paintbrush",
+      "Microsoft Bob",
+      "Microsoft Word 6",
+      "Microsoft Excel",
+      "Microsoft PowerPoint",
+      "Lotus Ami Pro 3.1",
+      "NCSA Mosaic",
+      "Internet Explorer 5",
+      "Total Commander",
       "AOL Instant Messenger"
     ],
     "periodBrowser": "Netscape Navigator 4.08 (16-bit)",
     "iconicApps": [
       "Solitaire",
       "Minesweeper",
-      "Reversi"
+      "Hearts",
+      "FreeCell",
+      "SkiFree",
+      "Chip's Challenge",
+      "JezzBall",
+      "Rodent's Revenge",
+      "Tetris",
+      "Battle Chess",
+      "Doom",
+      "Duke Nukem 3D",
+      "Quake"
     ],
     "blurb": "Clear a minefield or ski down a mountain, then write a letter in Word and print it on the museum’s printer."
   },

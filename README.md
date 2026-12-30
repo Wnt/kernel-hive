@@ -131,7 +131,7 @@ straight into the running system.
 <tr>
 <td align="center"><a href="https://kernelhive.fi/os/craystation"><img src="spa/public/posters/craystation/desktop.webp" width="150" alt="Cray X-MP operator station"></a><br><sub>Cray X-MP operator station · 1984</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/lisa"><img src="spa/public/posters/lisa/desktop.webp" width="150" alt="Lisa Office System 3.1"></a><br><sub>Lisa Office System 3.1 · 1984</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/macsys1"><img src="spa/public/posters/macsys1/desktop.webp" width="150" alt="Macintosh System 1.0"></a><br><sub>Macintosh System 1.0 · 1984</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/macsys1"><img src="spa/public/posters/macsys1/desktop.webp" width="150" alt="Macintosh 512K"></a><br><sub>Macintosh 512K · 1984</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/oricatmos"><img src="spa/public/posters/oricatmos/desktop.webp" width="150" alt="Oric Atmos"></a><br><sub>Oric Atmos · 1984</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/plus4"><img src="spa/public/posters/plus4/desktop.webp" width="150" alt="Commodore Plus/4"></a><br><sub>Commodore Plus/4 · 1984</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/sinclairql"><img src="spa/public/posters/sinclairql/desktop.webp" width="150" alt="Sinclair QL"></a><br><sub>Sinclair QL · 1984</sub></td>
@@ -327,6 +327,7 @@ straight into the running system.
 
 
 
+
 ## Inside the museum
 
 <!-- museum-views:start -->
@@ -394,7 +395,7 @@ Others ran already, and we fixed or added something they needed:
 | SGI Onyx2, O2, Octane, Fuel, Indigo2, Indy | [Iris](https://github.com/techomancer/iris) by techomancer | 3D models on the Onyx2 without missing faces, and its keyboard and snapshots, an O2 that starts every time and answers on the network, a pointer that no longer freezes on the Indigo2, less work for the host when idle ([our branch](https://github.com/Wnt/iris/tree/kernel-hive)) |
 | PalmPilot | MAME | Full speed instead of a seventh of it, working buttons and sleep, and HotSync with a Windows 95 PC |
 | Acorn with RISC OS 3 | MAME | Floating point, without which !Draw drew nothing |
-| Macintosh 128K | MAME | A printer port that prints, and no more keys that nobody pressed |
+| Macintosh 512K | MAME | A printer port that prints, no more keys that nobody pressed, and diskettes that change when the Mac asks |
 | Atari 800XL | MAME | Star Raiders starts, and there is a RESET key |
 | Power Macintosh G3 All-in-One | [DingusPPC](https://github.com/dingusdev/dingusppc) | Ethernet |
 | Windows 2000 for Alpha, Tru64 UNIX | [es40](https://github.com/ES40-Emu/es40) | Savestates that restore, and a faster JIT compiler |

@@ -6,7 +6,7 @@
 # Then, once, with the disk in a rig that has a serial console and the bench's
 # retronet, as root on the console:
 #   1. cold boot, guest-setup.sh, init 6; guest-setup-2.sh
-#   2. launchers.sh, retronet-bake.sh, icq-bake.sh UIN NAME PASSWORDFILE GAIM.tar
+#   2. launchers.sh, retronet-bake.sh, print-apps.sh, icq-bake.sh UIN NAME PASSWORDFILE GAIM.tar
 #   3. restart, open Mozilla and OpenOffice once (Never register), quit them
 #   4. finish.sh, which halts to the PROM; in Iris's monitor: stop, cow commit
 #   5. cold boot on the x86-64 host with the tap down, SAVEST golden
