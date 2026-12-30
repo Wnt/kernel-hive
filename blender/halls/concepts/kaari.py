@@ -517,14 +517,14 @@ def entrance_stop(z):
     return {"key": "entrance", "stand": [0.0, z], "yaw": 0.0, "look": [0.0, EYE, 0.0]}
 
 
-TALL = ("hpuxvue", "sunos414", "indyr4400", "solaris")  # one looks up a little more at these
+TALL = ("win2000", "hpuxvue", "sunos414", "indyr4400", "solaris")  # one looks up a little more at these
 
 
 # Metres to the right: a machine whose parts need room when it comes apart, or whose
 # screen and keyboard all stand on one side of it. One looks from the middle all the same.
-ASIDE = {"fmtowns": -0.12, "beos": -0.24, "xserve": -0.1, "proliant380": -0.1}
+ASIDE = {"fmtowns": -0.12, "beos": -0.24, "xserve": -0.1, "xserve2008": -0.1, "win2000": -0.1, "proliant380": -0.1}
 # How far forward the card stands of one so wide and deep that it would hide half of it.
-CARD_FRONT = {"xserve": 0.26, "proliant380": 0.2}
+CARD_FRONT = {"xserve": 0.26, "xserve2008": 0.26, "win2000": 0.26, "proliant380": 0.2}
 
 # Machines whose leads end in a plug that lies on the table: no hole for those.
 PLUGS = {"armeval"}
@@ -607,7 +607,7 @@ def exhibit(kit, helper, stops, key, x, z, turn=0.0, away=1.25, wall=None):
             if station not in PLUGS and (wall is None or z + b > wall + 0.03):
                 turned(kit, "dark", [(0.031, 0.72), (0.031, 0.727), (0.024, 0.733), (0.012, 0.736), (0, 0.736)], a, b,
                        sides=28)
-        stand, look = kit.place([(eye, 0, away), (middle, 0.72 + (0.2 if key in TALL else 0.12), 0)])
+        stand, look = kit.place([(eye, 0, away + STEP_BACK.get(station, 0.0)), (middle, 0.72 + (0.2 if key in TALL else 0.12), 0)])
         facing = kit.turn((0, 0, 1))
     stops.append({"key": key, "stand": [stand[0], stand[2]], "yaw": math.atan2(facing[0], facing[2]),
                   "look": look.tolist()})
@@ -1115,6 +1115,8 @@ def standing(kit, helper, stops, bay, key, aside=0.12):
     helper.cards[key] = ((c * (side - x) - s * (front - z), y, s * (side - x) + c * (front - z)), -turn)
     if station in helper.floor:
         helper.machine(kit, key, x, 0.0, z, TURNED.get(station, 0.0))
+        for a, b, r in OUTLETS.get(station, ()):
+            turned(kit, "copper", [(r, 0), (r, 0.014), (r - 0.009, 0.02), (r - 0.03, 0.022), (0, 0.022)], x + a, z + b, sides=28)
     else:
         with kit.at(x, 0, z):
             desk(kit, bay.box)
@@ -1418,13 +1420,14 @@ WAY_HALF, WAY_HIGH, WAY_LONG = 1.35, 2.2, 3.0  # the way there
 # How much further off the room of an era lies, so that its hollows are clear of its neighbours' (rooms_apart.py).
 FURTHER = {2: 3.0, 3: 3.5, 4: 6.0, 5: 4.5}
 # These are seen from further off: a low tower beside its table would be cut off at the bottom.
-STEP_BACK = {"p5550q": 0.45, "ps2m80": 0.45, "aix432": 0.7}  # the last: its two cabinets and their table
+STEP_BACK = {"p5550q": 0.45, "ps2m80": 0.45, "aix432": 0.7,  # its two cabinets and their table
+             "tru64": 0.75, "win2000": 0.35}
 # Their parts are laid out on the right, where the card would stand among them.
 CARD_LEFT = {"domainos", "rhapsody"}
 # And where one stands to the side of the middle: the tray of this printer has a high plate in front.
 STEP_ASIDE = {"xeroxdover": -1.0}
 # These come further out of their hollow, whose arch would cut or hide the top corners of a wide, tall one.
-FORWARD = {"deepblue": 0.35}
+FORWARD = {"deepblue": 0.35, "tru64": -0.3}  # and this one stands further in: its doors open far into the room
 # This one stands straight before the door: first of its year, with as many on the island (5 at most) as brings it there.
 FACES_DOOR = {"deepblue"}
 ISLANDS = {4: 4}
@@ -1447,6 +1450,10 @@ WITH_IT = {"star": ("xerox8044",), "alto": ("xeroxdover",)}
 DESK = 1.0
 # Those with a printer or a synthesizer on their table: never on the island, where there is no room for it.
 ON_TABLE = {"c64", "cbm8032", "macsys1", "atarist", "perq", "palmos"}
+# Two that are to be compared stand side by side along the wall, the second after the first: never on the island.
+NEIGHBOURS = {"xserve": "xserve2008", "macos753": "copland"}
+# Where the mains leads of a machine beside a table reach the floor: (x, z, radius) in its own coordinates.
+OUTLETS = {"rhapsody": [(-1.231, -0.51, 0.045), (-0.352, -0.474, 0.045), (-0.594, -0.49, 0.1)]}
 BESIDE_AT = {"crayxmp": 3, "besm6": 5}  # the hollow, counted from the way in, that it has behind it or at its side
 
 
@@ -1531,6 +1538,11 @@ def room(kit, helper, era=2):
     kit.material("raised", "#c9cbc6", "room/tile-albedo.jpg", 2.4)  # the lifted floor of a machine room, plates of 60 cm
     keys = helper.keys(era)
     keys = sorted(keys, key=lambda key: (helper.by_key[key]["year"], helper.by_key[key]["id"] not in FACES_DOOR))
+    here = {helper.by_key[key]["id"]: key for key in keys}
+    for first, second in NEIGHBOURS.items():
+        if first in here and second in here:
+            keys.remove(here[second])
+            keys.insert(keys.index(here[first]) + 1, here[second])
     own = next((key for key in keys if helper.by_key[key]["id"] in OWN_ROOM), None)
     if own:
         there = OWN_ROOM[helper.by_key[own]["id"]]
@@ -1545,7 +1557,7 @@ def room(kit, helper, era=2):
     pairs = {key: (key, *also) for key in keys
              if (also := tuple(k for k in WITH_IT.get(helper.by_key[key]["id"], ()) if k in keys))}
     keys = [key for key in keys if not any(key in pair[1:] for pair in pairs.values())]
-    walls = {key for key in keys if key in pairs or helper.by_key[key]["id"] in {*helper.towers, *helper.floor}}
+    walls = {key for key in keys if key in pairs or helper.by_key[key]["id"] in {*helper.towers, *helper.floor, *NEIGHBOURS, *NEIGHBOURS.values()}}
     most = ISLANDS.get(era, 5)
     around, middle = share_out(keys, walls, most)
     if any(helper.by_key[key]["id"] in ON_TABLE for key in middle):
@@ -1636,7 +1648,7 @@ def room(kit, helper, era=2):
         track(kit, [(0, threshold), (0, loop[128][1] + 0.27)], (1.3, 1.3))
     for k in range(niches):
         foot, into, _ = wall_frame(shell, k)
-        more = FORWARD.get(helper.by_key[around[k]]["id"], 0.0) if isinstance(around[k], str) else 0.0
+        more = max(0.0, FORWARD.get(helper.by_key[around[k]]["id"], 0.0)) if isinstance(around[k], str) else 0.0
         stop = (foot + into * (1.0 + more))[[0, 2]]
         if bays[k].way:
             track(kit, [loop[np.argmin(np.linalg.norm(loop - stop, axis=1))], (foot - into * (WAY_LONG + there.size[1] - there.lane))[[0, 2]]], (1.3, 1.3), y=UNDER, edge=None)
