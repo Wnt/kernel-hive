@@ -153,14 +153,15 @@ case "${1:-}" in
     ;;
   swap)
     N=pre-${2:?swap needs a name, such as 20261230b}
-    free() { kh-viewers rhapsody | grep -qw free; }
+    # "swap <name> anyway" is for a tab that was left open, when the operator has said so.
+    free() { [ "${3:-}" = anyway ] || kh-viewers rhapsody | grep -qw free; }
     for x in $DISKS; do
       [ ! -e "$S/rhapsody-$x.qcow2.$N" ]
       install -m 600 /dev/null "$S/new-$x.qcow2"
       cp --reflink=auto "$W/fin/rhapsody-$x.qcow2" "$S/new-$x.qcow2"
       qemu-img snapshot -l "$S/new-$x.qcow2" | grep -qw golden
     done
-    free || {
+    free "$@" || {
       kh-viewers rhapsody
       rm -f "$S"/new-*.qcow2
       exit 2
