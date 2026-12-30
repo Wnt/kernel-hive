@@ -242,7 +242,8 @@ places are in `Default.WSShelf` of `Viewer.app` (the first one is beside it as `
 `labctl exec rhapsody '<cmd>'` (`exec_kind serial_sh`): init keeps `kh-serial`, a root shell, on COM1. Only root on labhost
 opens the other end. 50 calls took 2.2 s; 260 KB of output 12.6 s. A hanging command is ended with Control-C; one that
 ignores it holds the line until it ends. In the visitor's session: `gopen <app or file>`, `inlogin <cmd>`, `gkill <app>`.
-Sources: `streamhost/guest-agents/rhapsody/`.
+Sources: `streamhost/guest-agents/rhapsody/`. The guest's `sh` garbles a here-document of a few kilobytes without a word, so send
+a file in short `echo`s of hex and compare `cksum`.
 
 ### Compiling
 
@@ -259,6 +260,16 @@ SystemProfiler. ToyAlbum crashes and CuttingRoom opens no window; both are gone 
 Jaz, which it finds as `/Local/Movies`. Its source is a ProjectBuilder project that a visitor can change, build and run:
 `sh tools/install.sh` in the guest puts it in `/Local/Users/guest/HiveCut`. On this machine the 42 s demo project drew 1271 of 1277 frames at 30 a second with
 unbroken sound, for 25 s of a server core; "Make Movie" of it takes about 70 s. Apple's QuickTimePlayer keeps time as well.
+
+**QuickTimePlayer's full screen** (`streamhost/guest-agents/rhapsody/moviekeys`): Apple's own never changes the display's mode.
+It opens a window over the screen and paints past the window server, stretched to 4:3; the square that stayed was the menu under
+the pointer, which the window server put back. Esc and the space bar did nothing, and the last picture stayed, so the machine
+looked dead (2026-12-30); Command-1, which is Alt+1 on a visitor's keyboard, was the way out. `MovieKeys.dylib` keeps the
+film's shape on black, makes Esc and the space bar work and goes back to the window at the end. The player loads it by one more
+load command (`addlib.pl`; Apple's program is beside it as `.apple`). Its Mach-O header must keep the "prebound" flag, or the
+program dies in `_start`. In a clone the first 5 s of HallTour drew 32-35 new pictures a second on the full screen and 24-31 at
+double size, for 1.2-1.3 server cores against 0.9. DR2 does not load bundles from `InputManagers`; two programs were tried.
+
 
 ## Networking
 
