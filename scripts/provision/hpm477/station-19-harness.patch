@@ -1,0 +1,161 @@
+--- a/hw-emu/harness/lib/pageimg.py
++++ b/hw-emu/harness/lib/pageimg.py
+@@ -7,8 +7,8 @@
+ 
+ This module turns those planes into PNG files (stdlib only, no PIL):
+   * one grey PNG per plane (black = full colorant),
+-  * one composite RGB PNG per page from the C, M, Y, K planes (naive
+-    subtractive model: R = (1-C)(1-K), ...).
++  * one composite RGB PNG per page from the C, M, Y, K planes, in the colours
++    of toner on paper (ink_rgb; a pixel of black alone stays 255 - K).
+ 
+ Pixel depth: the firmware's Opal DMA writes ``bpp`` bits per pixel per plane
+ (6 normally, 8 in diagnostic/1200-dpi modes; page program +0x4f548), packed
+@@ -40,6 +40,7 @@
+ import argparse
+ import glob
+ import json
++import operator
+ import os
+ import re
+ import struct
+@@ -298,8 +299,60 @@
+         return None
+     idx = events_backs(path)
+     return {p for n, p in enumerate(pages(capdir)) if n in idx}
++
++
++# The colours of the eight ways cyan (4), magenta (2) and yellow (1) can lie on paper, sRGB. Process inks of coated paper,
++# moved as little as the printer's own greys need to stay grey: its firmware lays more cyan than magenta and yellow for a
++# grey, because real magenta takes some blue and real cyan some green. With ideal inks (R = 1 - C ...) reds were purple
++# and greys green. TONER_N: how far light spreads in the paper between the dots (Yule and Nielsen).
++TONER = ((255, 255, 255), (247, 250, 3), (236, 5, 144), (229, 9, 20), (0, 156, 243), (0, 161, 64), (55, 33, 141),
++         (53, 53, 55))
++TONER_N = 1.51
++
++
++def _linear(v):
++    v /= 255
++    return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+ 
+ 
++_TONER = [[_linear(p[i]) ** (1 / TONER_N) for p in TONER] for i in range(3)]
++LEVEL = bytes((v + 1) // 3 * 3 for v in range(256))     # 86 levels of an ink: none and full are exact
++
++
++def _srgb(v):
++    v = v * 12.92 if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055
++    return min(255, max(0, round(v * 255)))
++
++
++_SRGB = bytes(_srgb((i / 4080) ** TONER_N) for i in range(4081))        # 255 * 16 steps
++
++
++class _InkRGB(dict):
++    """(C, M, Y), each of LEVEL's values -> the paper's three bytes there, before black. A page can have 60 000 of them,
++    so what M and Y make of the light is kept: without cyan, and what a step of cyan adds."""
++    def __init__(self):
++        self.my = {}
++
++    def _light(self, my):
++        m, y = my[0] / 255, my[1] / 255
++        w = (1 - m) * (1 - y), (1 - m) * y, m * (1 - y), m * y
++        out = []
++        for p in _TONER:
++            none, full = sum(map(operator.mul, w, p[:4])) * 4080, sum(map(operator.mul, w, p[4:])) * 4080
++            out += none + 0.5, (full - none) / 255
++        self.my[my] = out
++        return out
++
++    def __missing__(self, cmy):
++        c, m, y = cmy
++        r, rc, g, gc, b, bc = self.my.get((m, y)) or self._light((m, y))
++        v = self[cmy] = bytes((_SRGB[int(r + rc * c)], _SRGB[int(g + gc * c)], _SRGB[int(b + bc * c)]))
++        return v
++
++
++INK_RGB = _InkRGB()
++
++
+ def write_page(capdir, page, outdir, chmap=(0, 1, 2, 3), bpp=None, scale=1, view=None, backs=None):
+     """Write per-plane grey PNGs and a CMYK composite; returns a summary dict.
+     Track CS: view = 'capture' / 'paper' / 'engine' (default DEFAULT_VIEW); backs as side_info()."""
+@@ -333,9 +386,7 @@
+                 out = bytearray(w * 3)
+                 for x in range(w):
+                     kk = 255 - k[x]
+-                    out[3 * x] = (255 - c[x]) * kk // 255
+-                    out[3 * x + 1] = (255 - m[x]) * kk // 255
+-                    out[3 * x + 2] = (255 - yy[x]) * kk // 255
++                    out[3 * x:3 * x + 3] = bytes(v * kk // 255 for v in INK_RGB[LEVEL[c[x]], LEVEL[m[x]], LEVEL[yy[x]]])
+                 yield out
+         res['composite'] = _png(os.path.join(outdir, 'page%d-cmyk.png' % page), w, h, rgb_rows(), True)
+     return res
+--- a/hw-emu/harness/live/fastpage.py
++++ b/hw-emu/harness/live/fastpage.py
+@@ -11,8 +11,8 @@
+     are at most 64 * 255 < 2**16, so lanes never carry. Other n: pageimg.downscale;
+   - ink_pixels: len(row) - row.count(0); ink_sum: sum(row) (C loops);
+   - the grey PNG rows: bytes.translate with the 255 - v table;
+-  - the composite R = (255 - C) * (255 - K) // 255 ...: per run of equal K (found by a regex in C), one translate
+-    table per K value.
++  - the composite: the colour of each pixel's C, M and Y from pageimg.INK_RGB, only between the first and the last of
++    them in a row, and black over it per run of equal K (found by a regex in C), one translate table per K value.
+ Everything else (planes, back-side orientation, PNG writer) is pageimg's own code, called as is. The result dict is
+ pageimg.write_page's. Checked byte for byte against pageimg.write_page (tests_lib/test_live_pages.py; a real page
+ on the box: proofs/live4).
+@@ -35,11 +35,9 @@
+ 
+ 
+ def ktable(k):
+-    """translate table c -> (255 - c) * (255 - k) // 255 for one K value."""
+-    t = _KTAB.get(k)
+-    if t is None:
+-        kk = 255 - k
+-        t = _KTAB[k] = bytes((255 - c) * kk // 255 for c in range(256))
++    """translate table: a value of the paper -> the same under black, v * (255 - k) // 255, for one K value (a byte)."""
++    kk = 255 - k[0]
++    t = _KTAB[k] = bytes(v * kk // 255 for v in range(256))
+     return t
+ 
+ 
+@@ -131,20 +129,25 @@
+ 
+ 
+ def composite_row(c, m, yy, k, w):
+-    if not (c.strip(b'\0') or m.strip(b'\0') or yy.strip(b'\0') or k.strip(b'\0')):
+-        return b'\xff' * (w * 3)
+-    out = bytearray(w * 3)
+-    rs, gs, bs = [], [], []
+-    for mo in _RUNS.finditer(k[:w]):
+-        a, e = mo.span()
+-        t = ktable(k[a])
+-        rs.append(c[a:e].translate(t))
+-        gs.append(m[a:e].translate(t))
+-        bs.append(yy[a:e].translate(t))
+-    out[0::3] = b''.join(rs)
+-    out[1::3] = b''.join(gs)
+-    out[2::3] = b''.join(bs)
+-    return out
++    c, m, yy = [p.translate(pageimg.LEVEL) for p in (c, m, yy)]
++    a = min(w - len(p.lstrip(b'\0')) for p in (c, m, yy))
++    e = max(len(p.rstrip(b'\0')) for p in (c, m, yy))
++    if e <= a:                                          # black alone, or nothing
++        if not k.strip(b'\0'):
++            return b'\xff' * (w * 3)
++        out = bytearray(w * 3)
++        out[0::3] = out[1::3] = out[2::3] = k.translate(INV)
++        return out
++    rgb = b''.join((b'\xff' * (a * 3), *map(pageimg.INK_RGB.__getitem__, zip(c[a:e], m[a:e], yy[a:e])),
++                    b'\xff' * ((w - e) * 3)))
++    if not k.strip(b'\0'):
++        return rgb
++    out, at = [], 0
++    for mo in _RUNS.finditer(k):
++        e = mo.end() * 3
++        out.append(rgb[at:e].translate(_KTAB.get(mo[1]) or ktable(mo[1])))
++        at = e
++    return b''.join(out)
+ 
+ 
+ def write_page(capdir, page, outdir, chmap=None, bpp=None, scale=1, view=None, backs=None):
