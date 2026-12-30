@@ -39,7 +39,8 @@ grep requestPort $X >/dev/null || echo 'DisplayManager.requestPort:		0' >>$X
 # so aa- is the last word.
 cat >/var/netscape/mozilla/defaults/pref/aa-museum.js <<'EOF'
 pref("browser.startup.page", 1);
-pref("browser.startup.homepage", "http://www.sgi.com/");
+// The address of a file with the setting in it: a plain address here gives an empty page.
+pref("browser.startup.homepage", "data:text/plain,browser.startup.homepage=http://www.sgi.com/");
 pref("browser.startup.homepage_override.1", false);
 pref("browser.startup.homepage_override.mstone", "ignore");
 pref("startup.homepage_override_url", "");
