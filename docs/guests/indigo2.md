@@ -64,3 +64,9 @@ shelf and send `SAVEST golden`. `state/jit` keeps the recompiled code between ru
 To change a golden instead: restore it with the cable out, move the pointer at least every minute (after four without it the sharks come, and a
 `SAVEST` would keep them), make the change over the console line, run `icq-hold.sh`, log out, move the pointer and save. The console
 line loses bytes of a long burst: send a file a line at a time and compare its size. `double-click.sh` allows 900 ms for a double click.
+
+## Back to the Iris before 2026-12-30
+
+`assets/indigo2/iris.pre-6740fa52` and `stations/indigo2/state.pre-6740fa52` belong together. With that Iris the GL demo `fractal` soon draws
+its landscape under its own control panel, and on a busy host IRIX can report "VDMA TIMEOUT", reset the graphics board and drop to the login
+screen.
