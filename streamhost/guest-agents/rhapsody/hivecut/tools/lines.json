@@ -1,0 +1,135 @@
+[
+{
+"file": "Searcher.mov",
+"start": 60,
+"at": 0,
+"length": 45,
+"name": "I'm looking for my machine."
+},
+{
+"file": "Narrator.mov",
+"start": 198,
+"at": 0,
+"length": 127,
+"name": "The first web browser"
+},
+{
+"file": "Searcher.mov",
+"start": 343,
+"at": 54,
+"length": 53,
+"name": "No... it's not that one."
+},
+{
+"file": "Narrator.mov",
+"start": 431,
+"at": 136,
+"length": 87,
+"name": "Spaceships for Hollywood"
+},
+{
+"file": "Searcher.mov",
+"start": 558,
+"at": 116,
+"length": 29,
+"name": "Not that one."
+},
+{
+"file": "Narrator.mov",
+"start": 642,
+"at": 232,
+"length": 115,
+"name": "Dinosaurs of Jurassic Park"
+},
+{
+"file": "Searcher.mov",
+"start": 783,
+"at": 154,
+"length": 41,
+"name": "It's not one of those."
+},
+{
+"file": "Narrator.mov",
+"start": 866,
+"at": 356,
+"length": 90,
+"name": "Beautiful even inside"
+},
+{
+"file": "Searcher.mov",
+"start": 1050,
+"at": 204,
+"length": 44,
+"name": "Not the one I'm looking for."
+},
+{
+"file": "Narrator.mov",
+"start": 1155,
+"at": 455,
+"length": 33,
+"name": "Keep searching."
+},
+{
+"file": "Searcher.mov",
+"start": 1465,
+"at": 257,
+"length": 55,
+"name": "Hey! This is the one!"
+},
+{
+"file": "Searcher.mov",
+"start": 1574,
+"at": 321,
+"length": 45,
+"name": "They made millions of these."
+},
+{
+"file": "Searcher.mov",
+"start": 1648,
+"at": 375,
+"length": 38,
+"name": "One of them was mine."
+},
+{
+"file": "Narrator.mov",
+"start": 1782,
+"at": 497,
+"length": 43,
+"name": "Which one was yours?"
+},
+{
+"file": "Narrator.mov",
+"start": 1853,
+"at": 549,
+"length": 67,
+"name": "You can find it in the Kernel Hive."
+},
+{
+"file": "Narrator.mov",
+"start": 1963,
+"at": 625,
+"length": 125,
+"name": "A museum"
+},
+{
+"file": "Narrator.mov",
+"start": 2101,
+"at": 759,
+"length": 40,
+"name": "And take them apart."
+},
+{
+"file": "Narrator.mov",
+"start": 2164,
+"at": 808,
+"length": 36,
+"name": "In your browser."
+},
+{
+"file": "Narrator.mov",
+"start": 2216,
+"at": 853,
+"length": 41,
+"name": "Or on your phone."
+}
+]

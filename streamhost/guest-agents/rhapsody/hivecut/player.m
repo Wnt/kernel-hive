@@ -51,18 +51,13 @@ static double now(void)
     if (f < first)
         f = first;
     if (f >= end) {
-        ticking = YES;
-        [app goTo:end > 0 ? end - 1 : 0];
-        ticking = NO;
-        [self stop];
+        [app goTo:end > 0 ? end - 1 : 0]; /* this stops */
         return;
     }
     [self feed]; /* before the picture: a late picture is seen, late sound is a gap */
     if (f != [app frame]) {
         drawn++;
-        ticking = YES;
-        [app goTo:f];
-        ticking = NO;
+        [app showFrame:f];
     }
 }
 
@@ -90,6 +85,8 @@ static double now(void)
                                     repeats:YES] retain];
     [[NSRunLoop currentRunLoop] addTimer:timer forMode:NSDefaultRunLoopMode];
     [[NSRunLoop currentRunLoop] addTimer:timer forMode:NSEventTrackingRunLoopMode];
+    if (getenv("HIVECUT_LOG"))
+        fprintf(stderr, "PLAY %d\n", first);
     [app->playButton setTitle:@"Stop"];
 }
 
@@ -99,7 +96,7 @@ static double now(void)
         return;
     playing = NO;
     if (getenv("HIVECUT_LOG")) /* for measurements */
-        fprintf(stderr, "played %d frames, drew %d; %d sound buffers done\n", [app frame] - first, drawn, done);
+        fprintf(stderr, "STOP %d\nplayed %d frames, drew %d; %d sound buffers done\n", [app frame], [app frame] - first, drawn, done);
     [timer invalidate];
     [timer autorelease]; /* stop may be called by this very timer, which the run loop still holds in its hand */
     timer = nil;

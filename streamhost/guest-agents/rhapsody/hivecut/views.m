@@ -153,9 +153,7 @@ const unsigned char *title_mask(const Clip *c)
 - (id)initWithFrame:(NSRect)r
 {
     [super initWithFrame:r];
-    zoomed = (int)r.size.width >= CW * 2 ? 2 : 1;
-    rep = newRep(CW * zoomed, CH * zoomed);
-    small = zoomed == 2 ? (unsigned char *)malloc(CW * CH * 3) : NULL;
+    small = (unsigned char *)malloc(CW * CH * 3);
     return self;
 }
 
@@ -164,33 +162,85 @@ const unsigned char *title_mask(const Clip *c)
     return YES;
 }
 
-- (void)dealloc
+- (BOOL)acceptsFirstMouse:(NSEvent *)e
 {
+    return YES;
+}
+
+/* Everything that depends on the view's size. */
+- (void)fit
+{
+    int x;
+    NSSize s = [self bounds].size;
+    if (rep && w == (int)s.width && h == (int)s.height)
+        return;
+    w = (int)s.width;
+    h = (int)s.height;
     [rep release];
-    free(small);
-    [super dealloc];
+    rep = newRep(w, h);
+    column = (int *)realloc(column, w * sizeof(int));
+    for (x = 0; x < w; x++)
+        column[x] = w == CW ? x << 8 : x * ((CW - 1) << 8) / (w - 1);
+    line[0] = (unsigned char *)realloc(line[0], w * 3);
+    line[1] = (unsigned char *)realloc(line[1], w * 3);
+}
+
+- (void)widen:(int)y into:(unsigned char *)d
+{
+    const unsigned char *row = small + y * CW * 3;
+    const int *c = column, *end = column + w;
+    for (; c < end; c++, d += 3) {
+        const unsigned char *s = row + (*c >> 8) * 3;
+        int part = *c & 255;
+        if (part) {
+            d[0] = (unsigned char)(s[0] + ((s[3] - s[0]) * part >> 8));
+            d[1] = (unsigned char)(s[1] + ((s[4] - s[1]) * part >> 8));
+            d[2] = (unsigned char)(s[2] + ((s[5] - s[2]) * part >> 8));
+        } else {
+            d[0] = s[0];
+            d[1] = s[1];
+            d[2] = s[2];
+        }
+    }
 }
 
 - (void)render
 {
-    int x, y, k, row = CW * 6;
-    unsigned char *big = [rep bitmapData];
-    if (zoomed == 1) {
-        edit_picture(app->shown, [app frame], big);
+    int y, x, have = -1, row;
+    unsigned char *d;
+    [self fit];
+    d = [rep bitmapData];
+    row = w * 3;
+    if (w == CW && h == CH) {
+        edit_picture(app->shown, [app frame], d);
         return;
     }
     edit_picture(app->shown, [app frame], small);
-    for (y = CH - 1; y >= 0; y--) { /* twice the size, with the mean in between */
-        const unsigned char *s = small + y * CW * 3;
-        unsigned char *d = big + y * 2 * row, *next = d + row, *below = y < CH - 1 ? next + row : d;
-        for (x = 0; x < CW; x++, s += 3, d += 6)
-            for (k = 0; k < 3; k++) {
-                d[k] = s[k];
-                d[k + 3] = (unsigned char)(x < CW - 1 ? (s[k] + s[k + 3]) >> 1 : s[k]);
-            }
-        d -= row;
-        for (x = 0; x < row; x++)
-            next[x] = (unsigned char)((d[x] + below[x]) >> 1);
+    for (y = 0; y < h; y++, d += row) {
+        int at = h == CH ? y << 8 : y * ((CH - 1) << 8) / (h - 1), part = at & 255, top = at >> 8;
+        const unsigned char *a, *b;
+        if (top != have) { /* line[0] is source row top, line[1] the one below it */
+            unsigned char *t = line[0];
+            line[0] = line[1];
+            line[1] = t;
+            if (top != have + 1 || have < 0)
+                [self widen:top into:line[0]];
+            if (top < CH - 1)
+                [self widen:top + 1 into:line[1]];
+            have = top;
+        }
+        a = line[0];
+        b = line[1];
+        if (part < 32)
+            memcpy(d, a, row);
+        else if (part >= 224)
+            memcpy(d, b, row);
+        else if (part >= 96 && part < 160)
+            for (x = 0; x < row; x++)
+                d[x] = (unsigned char)((a[x] + b[x]) >> 1);
+        else
+            for (x = 0; x < row; x++)
+                d[x] = (unsigned char)(a[x] + ((b[x] - a[x]) * part >> 8));
     }
 }
 

@@ -25,11 +25,13 @@ typedef struct {
     NSSlider *zoom, *level, *volume, *fadeIn, *fadeOut;
     NSPopUpButton *layout, *transition;
     NSButton *playButton, *snapButton;
-    NSView *heads;
+    NSView *heads, *transport, *inspector, *editTools, *zoomTools;
+    NSScrollView *libraryScroll, *timelineScroll;
+    NSTextField *clipsLabel;
     id tuning; /* the slider whose moves are one step of Undo */
     NSMutableArray *undo, *redo;
     NSString *path;
-    id sizeItem; /* the menu command that changes the window's size */
+    BOOL fitted; /* the whole project is in view, and stays so when the window changes */
     Item items[128];
     int itemCount;
     Clip clipboard[32];
@@ -42,7 +44,8 @@ typedef struct {
 - (void)loadFolder:(NSString *)folder;
 - (BOOL)openProject:(NSString *)file;
 - (int)frame;
-- (void)goTo:(int)frame;    /* moves the playhead of what the monitor shows */
+- (void)goTo:(int)frame;    /* stops, and moves the playhead of what the monitor shows */
+- (void)showFrame:(int)frame;
 - (const char *)nameOf:(const Clip *)c; /* the library's name for that part of the movie */
 - (void)showProject;
 - (void)showItem:(int)i;
@@ -83,8 +86,9 @@ NSTextField *label(NSString *text, NSRect r, NSView *in);
 @interface Monitor : NSView
 {
     NSBitmapImageRep *rep;
-    int zoomed;
-    unsigned char *small;
+    int w, h;   /* rep's size: the view's */
+    int *column; /* for each x of the view: which source pixel, and how much of the next one (of 256) */
+    unsigned char *small, *line[2];
 }
 - (void)show; /* draws the current frame now */
 @end
@@ -105,7 +109,7 @@ NSTextField *label(NSString *text, NSRect r, NSView *in);
     double began;  /* the time at which frame `first` was heard */
     int first, queued, buffers, firstTag, drawn, done;
 @public
-    BOOL playing, ticking; /* ticking: the player itself moves the playhead */
+    BOOL playing;
 }
 - (void)play;
 - (void)stop;
