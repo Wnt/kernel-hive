@@ -1,7 +1,7 @@
 // The hall on the screen: draws, loads room by room, walks the visitor and says
 // what happened. It knows nothing of React; MuseumView owns one of these.
 import {
-  AgXToneMapping, BackSide, Mesh, MeshBasicMaterial, PerspectiveCamera, Raycaster, Scene,
+  AgXToneMapping, Mesh, PerspectiveCamera, Raycaster, Scene,
   SphereGeometry, Vector2, Vector3, WebGLRenderer, type Intersection, type Object3D, type Texture,
 } from 'three';
 import { ExactModels, disposeTree } from './exact';
@@ -22,13 +22,13 @@ import { Loupe } from './loupe';
 import { Manuals } from './manuals';
 import { Outline } from './outline';
 import type { Label } from './paper';
-import { buildPlace, gainOf, lightOf, type Place, type Unit } from './place';
+import { buildPlace, gainOf, lightOf, SKY, type Place, type Unit } from './place';
 import { Darkroom } from './picture';
 import { Printers } from './printers';
 import { Seat, watchedOn } from './seat';
 import { shapesOf } from './shapes';
 import type { Leaf } from './sheet';
-import { showShell } from './shell';
+import { seenFrom, showShell } from './shell';
 import { viewWithSign } from './signInView';
 import { CRIMSON, Signs } from './signs';
 import { Spent } from './spent';
@@ -64,7 +64,7 @@ export class Hall {
   private renderer: WebGLRenderer;
   private camera = new PerspectiveCamera(60, 1, 0.05, 250);
   private scene = new Scene();
-  private sky = new Mesh(new SphereGeometry(200, 24, 12), new MeshBasicMaterial({ side: BackSide }));
+  private sky = new Mesh(new SphereGeometry(200, 24, 12), SKY);
   private shelf = new TextureShelf();
   private exact: ExactModels;
   /** A machine being taken apart. */
@@ -78,6 +78,7 @@ export class Hall {
   private wasAway = false;
   readonly ground: Ground;
   private coming: (Promise<void> | null)[];
+  private built: (Object3D | null)[] = []; // stands in the scene long before it is among the places
   private veils: (Veil | null)[];
   private ray = new Raycaster();
   private resizing: ResizeObserver;
@@ -175,6 +176,7 @@ export class Hall {
 
   private fetchPart(index: number): Promise<void> {
     this.coming[index] ??= (index ? this.rooms.walls(index) : Promise.resolve()).then(() => buildPlace(this.tour.parts[index], this.shelf)).then(async (place) => {
+      this.built[index] = place.group;
       await leaveOut(this.renderer, place, (machine) => !this.labels.has(machine.id), () => this.closed);
       const ready = () => warm(place.group, this.scene, this.renderer, this.camera, this.darkroom.develops, () => this.closed, !this.places[0]);
       const veil = this.veils[index];
@@ -209,8 +211,7 @@ export class Hall {
   private leave(index: number) {
     const place = this.places[index];
     if (!place) return;
-    this.places[index] = null;
-    this.coming[index] = null;
+    for (const all of [this.places, this.coming, this.built]) all[index] = null;
     this.glass.forget(place.machines);
     this.printers.forget(place);
     this.manuals.forget(place);
@@ -565,10 +566,9 @@ export class Hall {
     this.printers.rig?.hold(this.camera);
     this.manuals.hold(this.camera, this.shift);
     this.sky.position.copy(this.camera.position);
-    // From inside a room only that room and the aula can be seen.
-    places.forEach((place, i) => { if (place) place.group.visible = part === 0 || i === 0 || i === part; });
+    seenFrom(part, this.built);
     const spec = places[0]?.spec;
-    if (spec) this.sky.material.color.setRGB(...spec.sky).multiplyScalar(gainOf(spec));
+    if (spec) SKY.color.setRGB(...spec.sky).multiplyScalar(gainOf(spec));
     for (const i of this.spare(part)) this.leave(i);
     const first = faced(visitor.moving, this.goal, this.thing);
     this.exact.update(this.camera.position, rush(hurries(this.coming, places, this.veils, visitor.at, this.goal?.part)),

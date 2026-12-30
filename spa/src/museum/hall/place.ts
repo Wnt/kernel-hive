@@ -227,6 +227,10 @@ function shader(defines: Record<string, string>, uniforms: Record<string, IUnifo
   });
 }
 
+/** The sky, the same behind the windows of the hall and on those of the rooms: through clear panes one would
+ *  see the back of the hall from there. engine.ts gives it its colour. */
+export const SKY = new MeshBasicMaterial({ side: DoubleSide });
+
 /** What hangs over the tables or stands tall beside them. */
 const OVERHEAD = /^(copper|shade|lamp|white)$/;
 /** Of those, what lies behind both planes is left out: bench.ts looks past the lamps. */
@@ -445,7 +449,8 @@ export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<P
       smoothing = smoothing.then(() => new Promise((resolve) => { setTimeout(resolve); })).then(() => smoothNormals(geometry));
       await smoothing;
     }
-    const built = new Mesh(geometry, shader(defines, {
+    const pane = mesh.material === 'sky';
+    const built = new Mesh(geometry, pane ? SKY : shader(defines, {
       ...shared, map: { value: map }, lightMap: { value: lightMap },
       color: { value: new Color(material.color) }, emit: { value: material.emit },
       ...(finish && { ...shining, ...finishUniforms(finish) }),
@@ -453,7 +458,7 @@ export async function buildPlace(part: TourPart, shelf: TextureShelf): Promise<P
     if (OVERHEAD.test(mesh.material) && (mesh.kind === 'small' || mesh.material === 'copper')) {
       Object.assign(built.material, { clipping: true, clipIntersection: true, clippingPlanes: Object.values(PAST_LAMPS) });
     }
-    if (alpha === 1) walls.push(built);
+    if (pane || alpha === 1) walls.push(built);
     group.add(built);
   }));
 

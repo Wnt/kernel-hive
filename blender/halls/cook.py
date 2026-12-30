@@ -391,7 +391,7 @@ def hidden_from_room(scene, ob, size, target):
     for o in scene.objects:
         o.hide_render = o is not ob
     for slot in ob.material_slots:
-        slot.material = clear if slot.material.name == "glass" else back
+        slot.material = clear if slot.material.name in ("glass", "sky") else back
     strength = scene.world.node_tree.nodes["Background"].inputs[1]
     bounces, strength.default_value, scene.cycles.max_bounces, scene.cycles.samples = scene.cycles.max_bounces, 0, 0, 48
     bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, target="IMAGE_TEXTURES")

@@ -20,3 +20,9 @@ export function showShell(place: Place, veil: Object3D, scene: Scene, ready: () 
     undo: () => { off = true; scene.remove(place.group); scene.add(veil); redraw(); },
   };
 }
+
+/** From inside a room only that room and the aula can be seen. The others are hidden, those still without their
+ *  machines too: the alcoves of one reach into those of the next. */
+export function seenFrom(part: number, built: (Object3D | null)[]) {
+  built.forEach((group, i) => { if (group) group.visible = part === 0 || i === 0 || i === part; });
+}

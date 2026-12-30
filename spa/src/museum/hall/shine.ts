@@ -99,7 +99,7 @@ export const SHINE_FRAGMENT = `
 
 /** Where among a place's shapes a floor mirrors the hall itself. */
 export function mirroringFloors(walls: Mesh<BufferGeometry, Material | Material[]>[]): { floor: Mesh; box: Box3 }[] {
-  return walls.filter(({ material }) => (material as ShaderMaterial).uniforms.flatFloor?.value).map((floor) => {
+  return walls.filter(({ material }) => (material as ShaderMaterial).uniforms?.flatFloor?.value).map((floor) => {
     const box = new Box3().setFromObject(floor);
     box.min.y = Math.max(box.min.y, -FLAT);
     box.max.y = Math.min(box.max.y, FLAT);

@@ -471,7 +471,7 @@ def aula_shell():
     return shell
 
 
-def skylight(kit, shell, k, hole, roll=0.22, deep=1.0, bar=0.025, glazing="glass"):
+def skylight(kit, shell, k, hole, roll=0.22, deep=1.0, bar=0.025, glazing="glass", apart=1.05):
     edge, out, half = shell.outline(k, hole)
     # As deep as it is wide, or its narrow ends would be black clefts.
     depth = np.clip(half * 1.6, 0.03, deep)
@@ -480,18 +480,16 @@ def skylight(kit, shell, k, hole, roll=0.22, deep=1.0, bar=0.025, glazing="glass
     pane = far - out * (depth * 0.25)[:, None]
     left, right = pane[:n + 1], pane[n:][::-1]
     kit.strip(glazing, left, right, (0, 0, 0))
-    if not bar:
-        return
-    # The pane sits deep in the slot in a copper frame, held by bars about a metre apart.
+    # The pane sits deep in the slot in a copper frame, held by bars `apart` metres apart.
     # Clear of the wall: points of it inside would be black and darken their neighbours.
-    line = pane
+    line, sides = pane, 8 if bar > 0.02 else 5
     across = np.concatenate([right, left[-2::-1]]) - line
     wide = np.linalg.norm(across, axis=1, keepdims=True)
-    pipe(kit, "copper", dense(line + across / np.maximum(wide, 1e-6) * np.minimum(wide * 0.45, bar * 1.15), 0.4), bar)
+    pipe(kit, "copper", dense(line + across / np.maximum(wide, 1e-6) * np.minimum(wide * 0.45, bar * 1.15), 0.4), bar, sides)
     run = lengths((left + right) / 2)
-    for at in np.arange(1.0, run[-1] - 0.8, 1.05):
+    for at in np.arange(0.95 * apart, run[-1] - 0.75 * apart, apart):
         a, b = (np.array([np.interp(at, run, side[:, i]) for i in range(3)]) for side in (left, right))
-        pipe(kit, "copper", dense(np.array([a, b]), 0.2), bar * 0.8)
+        pipe(kit, "copper", dense(np.array([a, b]), 0.2), bar * 0.8, sides)
 
 
 def doorway(kit, end, out, colour, glow):
@@ -765,16 +763,20 @@ def climb(kit, shell, k):
             kit.area(at[0], 0.03, at[1], unit(np.array([-inwards[0] * 0.22, 1, -inwards[1] * 0.22])), 0.24, 0.24, 150, (1, 0.8, 0.54), 100)
 
 
-def eye(kit, shell, r, y):
+def eye(kit, shell, r, y, glazing="glass", columns=17):
     """The round land in the crown where all the slots point."""
     angles = np.linspace(0, math.tau, 65)
     edge = shell.plan(angles, r, np.full(65, y))
     centre = edge[:-1].mean(axis=0)
     ring = edge - centre
     rows = [(1.0, 0.0), (0.985, 0.01), (0.965, 0.04), (0.95, 0.1), (0.945, 0.18), (0.945, 1.0)]
-    kit.grid("shell", [centre + ring * f + (0, h, 0) for f, h in rows], tuple(centre + (0, -3, 0)), crease=180)
+    # The very points of the shell's last row, drawn with as many columns: between others the sky would glint.
+    ends = [shell.seam(k, shell.length) for k in range(len(shell.seams) + 1)]
+    crown = np.concatenate([shell.point(k, np.linspace(a, b, columns), shell.length)[1 if k else 0:]
+                            for k, (a, b) in enumerate(zip(ends, ends[1:]))]) - centre
+    kit.grid("shell", [centre + crown * f + (0, h, 0) for f, h in rows], tuple(centre + (0, -3, 0)), crease=180)
     pane = centre + (0, 0.7, 0)
-    kit.strip("glass", pane + ring * 1e-3, pane + ring * 0.945, "down")
+    kit.strip(glazing, pane + crown * 1e-3, pane + crown * 0.945, "down")
     for f in (0.94, 0.42):
         pipe(kit, "copper", pane + ring * f - (0, 0.05, 0), 0.02 * r)
     for a in range(0, 64, 8):
@@ -847,7 +849,7 @@ def aula(kit, helper):
                 entrance(kit, shell, k, hole)
         if k not in (3, 10, 11):  # the name hangs on one pier, two flank the entrance
             climb(kit, shell, k)
-    eye(kit, shell, 2.3, 16.75)
+    eye(kit, shell, 2.3, 16.75, columns=25)
 
     # The floor, in rings round the pit; the outer ones carry the tunnels.
     rings = [PIT_R + 0.4, 6.5, 8.5, 10.5, 13, 16, FLOOR_R]
@@ -1487,14 +1489,14 @@ def own_room(kit, helper, stops, shell, k, key, plan, outline):
                 niche(kit, helper, stops, walls, i, rows[i] if bay.row else rows[i][0] if rows[i] else None, bay)
             for i, holes in enumerate(walls.openings):
                 for hole in holes[1:]:
-                    skylight(kit, walls, i, hole, 0.09, 0.5, 0, "frost")
+                    skylight(kit, walls, i, hole, 0.09, 0.5, 0.012, "sky", 0.65)
             obstacles, along = [], stops[first:]
             for one, x, z, stand_at in own.middle:
                 if one in keys:
                     with kit.at(x, 0, z):
                         obstacles += centrepiece(kit, helper, stops, keys[one], own.rugs, stand_at)
             stand_clear(along, obstacles)
-            eye(kit, walls, 2.0, 3.88)
+            eye(kit, walls, 2.0, 3.88, "sky")
             kit.area(0, 4.45, 0, (0, -1, 0), 2.4, 3.0, 60, (0.82, 0.92, 1))
             cornice(kit, walls)
             edge, _, _ = walls.outline(len(bays), walls.openings[len(bays)][0])
@@ -1533,7 +1535,8 @@ def own_room(kit, helper, stops, shell, k, key, plan, outline):
 def room(kit, helper, era=2):
     materials(kit)
     kit.material("era", ERA_COLORS[era])
-    kit.material("frost", "#e6eef4", emit=0.9, fine=0.05)  # even as the sky; clear glass shows the hall's back
+    # Clear to the light, but place.ts paints the sky itself on it: through glass one would see the back of the hall.
+    kit.material("sky", "#dfeaf0", alpha=0.06, fine=0.05)
     kit.material("ground", GROUNDS[era], "room/carpet-albedo.jpg", 1.4)
     kit.material("raised", "#c9cbc6", "room/tile-albedo.jpg", 2.4)  # the lifted floor of a machine room, plates of 60 cm
     keys = helper.keys(era)
@@ -1593,7 +1596,7 @@ def room(kit, helper, era=2):
     along = stops[1:]
     for k, holes in enumerate(shell.openings):
         for hole in holes[1:]:
-            skylight(kit, shell, k, hole, 0.09, 0.5, 0, "frost")
+            skylight(kit, shell, k, hole, 0.09, 0.5, 0.012, "sky", 0.65)
     # One to walk round stands before the door, and what else is in the middle moves back.
     back = -plan.z * 0.3 if free else 0.0
     obstacles = []
@@ -1612,7 +1615,7 @@ def room(kit, helper, era=2):
         rims.append(rim)
         obstacles += taken_there
     stand_clear(along, obstacles)
-    eye(kit, shell, 2.0, 3.88)
+    eye(kit, shell, 2.0, 3.88, "sky")
     pane = plan.x / 5.1
     kit.area(0, 4.45, 0, (0, -1, 0), 2.4 * pane, 3.4 * pane, 85 * pane**2, (0.82, 0.92, 1))  # daylight under the pane
     cornice(kit, shell)

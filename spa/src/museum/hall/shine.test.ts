@@ -1,4 +1,4 @@
-import { BoxGeometry, BufferAttribute, BufferGeometry, Mesh, PerspectiveCamera, ShaderMaterial, Vector3 } from 'three';
+import { BoxGeometry, BufferAttribute, BufferGeometry, Mesh, MeshBasicMaterial, PerspectiveCamera, ShaderMaterial, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { floorInSight, mirroringFloors, underFloor } from './shine';
 import { smoothNormals } from './smooth';
@@ -43,6 +43,10 @@ describe('a floor that mirrors', () => {
   };
 
   it('is the only one the hall is drawn twice for', () => expect(floors).toHaveLength(1));
+
+  it('is never a window, which has no light of its own to tell', () => {
+    expect(mirroringFloors([new Mesh(new BoxGeometry(), new MeshBasicMaterial())])).toHaveLength(0);
+  });
 
   it('counts only while it can be in the picture', () => {
     expect(looking([0, 1.6, 0], [0, 1.6, -5])).toBe(true);
