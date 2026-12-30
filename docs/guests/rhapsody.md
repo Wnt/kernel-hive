@@ -261,6 +261,17 @@ Jaz, which it finds as `/Local/Movies`. Its source is a ProjectBuilder project t
 `sh tools/install.sh` in the guest puts it in `/Local/Users/guest/HiveCut`. The demo project is the museum's 83 s
 trailer in its parts, with seven tracks. With the window as large as the screen it drew 1566 of 1570 frames with unbroken sound; "Make Movie" of the first, 42 s demo took about 70 s. Apple's QuickTimePlayer keeps time as well.
 
+**HivePaint** and **HiveWrite** are ours too (`streamhost/guest-agents/rhapsody/hiveoffice`): a paint program in the manner of
+Microsoft Paint, and a word processor with pages, styles, pictures and WordArt. Both print to `hpm477`. `tools/pack.sh` on the host
+makes `hiveoffice-src.tar.gz`; `sh hiveoffice/install.sh` in the guest compiles both, puts them in `/Local/Applications` and in
+guest's home, and leaves their ProjectBuilder projects in `/Local/Users/guest/HivePaint` and `HiveWrite`.
+
+- HiveWrite saves RTFD, which TextEdit opens. A WordArt is an EPS file in it; its text and settings are in the comment
+  `%%HiveWordArt:`, so a double-click can change it again. On paper it is outlines, not pixels.
+- DR2 cannot draw a letter's outline (`appendBezierPathWithGlyph:` ends in a DPS error), so `outline.c` reads the Type 1 and
+  TrueType files itself. AppKit writes no BMP, and turns a new page into a new line in RTF; HiveWrite writes `\page` itself.
+- A view that is printed must be in a window, or printing ends with "Error while printing!".
+
 **QuickTimePlayer's full screen** (`streamhost/guest-agents/rhapsody/moviekeys`): Apple's own never changes the display's mode.
 It opens a window over the screen and paints past the window server, stretched to 4:3; the square that stayed was the menu under
 the pointer, which the window server put back. Esc and the space bar did nothing, and the last picture stayed, so the machine
@@ -546,7 +557,7 @@ su guest -c "defaults write NSGlobalDomain NSPrinterHost hpm477"
 six minutes without the checks. `src/` there holds the four disks after a clean halt, `pay/` what goes in.
 
 1. Put the new parts in `pay/`: `hivecut-src.tar.gz` (`tar` of the `hivecut` directory), `hivecut-films.tar.gz` if films changed,
-   `moviekeys/`, `ps2fix.pl`, `clockfix.pl`. A part that is not there stays as it is on the disk.
+   `hiveoffice-src.tar.gz`, `moviekeys/`, `ps2fix.pl`, `clockfix.pl`. A part that is not there stays as it is on the disk.
 2. `bake.sh install`: cold boot of a copy of `src/`, `in.sh` as root in the guest, tidy up, halt. The copy becomes `src/`.
 3. `bake.sh boot`: cold boot with the launcher's device set. It prints the pointer's address; the lowest must be the launcher's.
 4. `bake.sh view`: opens ProjectBuilder and HiveCut and writes `view.png`. Look at it.

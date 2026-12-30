@@ -8,6 +8,13 @@ if [ -f hivecut-src.tar.gz ]; then
   gzip -dc hivecut-src.tar.gz | gnutar xf -
   sh hivecut/tools/install.sh || exit 1
 fi
+if [ -f hiveoffice-src.tar.gz ]; then
+  echo "== HivePaint and HiveWrite"
+  /usr/local/bin/gkill HivePaint
+  /usr/local/bin/gkill HiveWrite
+  gzip -dc hiveoffice-src.tar.gz | gnutar xf -
+  sh hiveoffice/install.sh || exit 1
+fi
 if [ -d moviekeys ]; then
   echo "== QuickTimePlayer"
   cd moviekeys && sh mk.sh || exit 1

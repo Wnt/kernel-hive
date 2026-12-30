@@ -15,6 +15,7 @@ What the museum added to Rhapsody DR2 for Intel. The station is described in
 | `desktop/` | `/Local/Library/Backgrounds/Rhapsody.tiff`, `Default.WSShelf` of `Viewer.app` | the background picture (`backdrop.py` in Blender, `glow.py`, `to_tiff.py`) and where the icons stand |
 | `moviekeys/` | `/usr/local/lib/MovieKeys.dylib`, loaded by `QuickTimePlayer.app` | a full screen that keeps the film's shape, plays without gaps and that Esc leaves; `mk.sh` builds it in the guest and adds it to the player |
 | `hivecut/` | `/Local/Applications/HiveCut.app` | the video editor |
+| `hiveoffice/` | `/Local/Applications/HivePaint.app`, `HiveWrite.app` | the paint program and the word processor; `tools/pack.sh` makes the archive for the guest |
 
 `golden/bake.sh` runs on the server and makes the station's start state again from the clean disks and the parts above;
 `docs/guests/rhapsody.md`, "A new golden", has the steps.

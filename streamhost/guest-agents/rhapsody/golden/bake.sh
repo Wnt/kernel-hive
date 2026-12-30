@@ -11,7 +11,7 @@
 #   hmp <clone> <command>..., sh <clone> <command>, shot <clone> <png>, kill <clone>
 #
 # $W/src holds the four disks after a clean halt (golden, media, projects, jaz) and $W/pay what
-# goes in: hivecut-src.tar.gz, hivecut-films.tar.gz, moviekeys/, ps2fix.pl, clockfix.pl. All are optional.
+# goes in: hivecut-src.tar.gz, hivecut-films.tar.gz, hiveoffice-src.tar.gz, moviekeys/, ps2fix.pl, clockfix.pl. All are optional.
 # docs/guests/rhapsody.md, "A new golden", has the whole round with its checks.
 set -euo pipefail
 W=${W:-/data/vms/sandbox/rhapsody-golden}
