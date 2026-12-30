@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import FloorPlan from './FloorPlan';
 import FullScreenButton from './FullScreen';
+import { useGamepadInHand } from './gamepad';
 import Icon from './icons';
 import { turnSound, useMuseumSound } from './museumSound';
 import type { Deed } from './deed';
@@ -31,6 +32,8 @@ export default function VisitPanel({ tour, part, walking, held, aimed, deed, doo
   onGo: (stop: Stop) => void;
 }) {
   const [plan, setPlan] = useState(false);
+  /** One aims with the middle of the picture, not with the mouse. */
+  const middle = useGamepadInHand() || touch || held;
   const sounds = useMuseumSound();
   const soundLabel = sounds ? 'Turn the sound off' : 'Turn the sound on';
   useEffect(() => {
@@ -57,9 +60,9 @@ export default function VisitPanel({ tour, part, walking, held, aimed, deed, doo
         </span>
       </nav>
       {plan && <FloorPlan tour={tour} part={part} where={where} onGo={onGo} />}
-      {(touch || held) && (!deed.label || deed.quiet) && <span className={`museum-cross${aimed ? ' is-on' : ''}`} aria-hidden="true" />}
-      {(touch || held) && deed.label && <span className={`museum-aimed${deed.quiet ? ' is-small' : ''}`} aria-hidden="true">{deed.label}</span>}
-      {!touch && !held && <AtMouse words={deed.label} />}
+      {middle && (!deed.label || deed.quiet) && <span className={`museum-cross${aimed ? ' is-on' : ''}`} aria-hidden="true" />}
+      {middle && deed.label && <span className={`museum-aimed${deed.quiet ? ' is-small' : ''}`} aria-hidden="true">{deed.label}</span>}
+      {!middle && <AtMouse words={deed.label} />}
       <p className="museum-heard" role="status">{deed.words}</p>
     </>
   );

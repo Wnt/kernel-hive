@@ -1,6 +1,7 @@
 import type { Hall } from './hall/engine';
 import type { Thing } from './hall/tour';
 import { toggleFullScreen } from './fullScreenMode';
+import { listenToGamepad } from './gamepad';
 
 const CLICK_PX = 6;
 /** Escape first lets go of the mouse; one soon after it is still the same press. */
@@ -254,12 +255,14 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
     if (down.delete(code) || (key === 'Shift' && down.size)) push(shiftKey);
   }, { signal });
   window.addEventListener('blur', letGo, { signal });
+  const endGamepad = listenToGamepad(hall, ask);
 
   return {
     capture,
     release,
     stop: () => {
       release();
+      endGamepad();
       ending.abort();
     },
   };

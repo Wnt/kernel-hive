@@ -6,6 +6,7 @@ import { giveKeysBackAfterClicks, isDeviceKeyActivation, isDeviceKeyTabNav, isTy
 import { EdgePan } from './edgePan';
 import type { GuideHand } from './guideAside';
 import type { Hall } from './hall/engine';
+import { STEP_BACK } from './gamepad';
 import { pinch, wheelZoom } from './input';
 import type { SeatKeys } from './boardKeys';
 import type { TouchControl } from '../ui/grid/StreamView/useTouchControl';
@@ -357,6 +358,11 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
     letGo();
     ask().onLeave(byKey);
   };
+  window.addEventListener(STEP_BACK, (event) => {
+    if (ask().paused) return;
+    event.preventDefault();
+    leave(false);
+  }, { signal });
   window.addEventListener('blur', letGo, { signal });
   window.addEventListener('pagehide', letGo, { signal });
   document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); }, { signal });
