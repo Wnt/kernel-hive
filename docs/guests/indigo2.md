@@ -68,5 +68,8 @@ line loses bytes of a long burst: send a file a line at a time and compare its s
 ## Back to the Iris before 2026-12-30
 
 `assets/indigo2/iris.pre-6740fa52` and `stations/indigo2/state.pre-6740fa52` belong together. With that Iris the GL demo `fractal` soon draws
-its landscape under its own control panel, and on a busy host IRIX can report "VDMA TIMEOUT", reset the graphics board and drop to the login
-screen.
+its landscape under its own control panel.
+
+The newer Iris also waits up to 10 us in each poll of a running graphics DMA. IRIX times its delays with a loop it measures at boot, and the start
+view keeps that measurement: 76 ns a turn (the word at 0xffffb120). A copy restored on a faster host, where a cold boot measures 11 to 13 ns, runs
+through its 500,000 polls in 30 ms instead of half a second, reports "VDMA TIMEOUT" and can lose the desktop.
