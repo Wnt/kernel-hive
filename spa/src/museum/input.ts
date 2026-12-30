@@ -1,5 +1,6 @@
 import type { Hall } from './hall/engine';
 import type { Thing } from './hall/tour';
+import { toggleFullScreen } from './fullScreenMode';
 
 const CLICK_PX = 6;
 /** Escape first lets go of the mouse; one soon after it is still the same press. */
@@ -210,6 +211,8 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
     if (event.altKey || event.ctrlKey || event.metaKey) { letGo(); return; }
     const { target, key, code } = event;
     if (target instanceof HTMLElement && target.closest('select, input') && event.key !== 'Escape') return;
+    // In full screen the browser leaves a short Escape to the page.
+    if (key === 'Escape' && held()) { release(); return; }
     const page = ask();
     if (page.seated) return;
     if (page.reading) {
@@ -242,6 +245,7 @@ export function listenToHall(canvas: HTMLCanvasElement, hall: Hall, ask: () => A
       else if (thing) page.read(thing.station);
     } else if (code === 'KeyO') page.takeApart(hall.thingAt(hall.pointer));
     else if (code === 'KeyL') page.list();
+    else if (code === 'KeyF') toggleFullScreen(canvas);
     else if (/^Digit[1-9]$/.test(code)) page.carried(Number(code.slice(5)));
     else return;
     event.preventDefault();

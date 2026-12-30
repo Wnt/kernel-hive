@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { did } from '../data/presence';
+import FullScreenButton from './FullScreen';
 import type { Hall } from './hall/engine';
 import type { KitPart } from './hall/kit';
 import type { Unit } from './hall/place';
@@ -44,6 +45,7 @@ export default function TakeApart({ hall, part, station, name, unit, onClose }: 
             <Icon name="around" />
           </button>
         )}
+        <FullScreenButton />
         <button type="button" className="museum-icon" aria-label="Put it together" title="Put it together" onClick={onClose}>
           <Icon name="together" />
         </button>

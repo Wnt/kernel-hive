@@ -65,6 +65,34 @@ describe('walking in the hall', () => {
     expect(asked.escape).toHaveBeenCalledOnce();
   });
 
+  it('in full screen, where Escape comes to the page, it lets go of the mouse', () => {
+    const { asked, canvas, document, key } = enter();
+    const exitPointerLock = vi.fn(() => {
+      document.pointerLockElement = null;
+      document.dispatchEvent(new Event('pointerlockchange'));
+    });
+    Object.assign(document, { pointerLockElement: canvas, exitPointerLock });
+    key('Escape', 'Escape');
+    expect(exitPointerLock).toHaveBeenCalledOnce();
+    expect(asked.onCapture).toHaveBeenLastCalledWith(false);
+    expect(asked.escape).not.toHaveBeenCalled();
+  });
+
+  it('F fills the screen with the museum, and gives it back', () => {
+    const { canvas, document, key } = enter();
+    const museum = { requestFullscreen: vi.fn(() => Promise.resolve()) };
+    Object.assign(canvas, { closest: () => museum });
+    key('KeyF', 'f'); // a browser that cannot
+    expect(museum.requestFullscreen).not.toHaveBeenCalled();
+    const exitFullscreen = vi.fn(() => Promise.resolve());
+    Object.assign(document, { fullscreenEnabled: true, exitFullscreen });
+    key('KeyF', 'f');
+    expect(museum.requestFullscreen).toHaveBeenCalledOnce();
+    Object.assign(document, { fullscreenElement: museum });
+    key('KeyF', 'f');
+    expect(exitFullscreen).toHaveBeenCalledOnce();
+  });
+
   it('Escape gives up on a page that did not come', () => {
     const { asked, key } = enter();
     asked.reading = true;

@@ -39,7 +39,8 @@ export interface ChromeDock {
  *  view both use: chrome floats in the stage exactly as it always has. */
 export const ChromeDockContext = createContext<ChromeDock | null>(null);
 
-function useFullscreenOn(): boolean {
+/** Whether something on the page fills the screen. */
+export function useFullscreenOn(): boolean {
   const [on, setOn] = useState(() => currentFullscreenElement() !== null);
   useEffect(() => {
     const read = () => setOn(currentFullscreenElement() !== null);

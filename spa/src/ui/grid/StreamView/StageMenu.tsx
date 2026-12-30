@@ -99,11 +99,14 @@ export function StageMenu({
 
   return (
     <>
-      <DockedControl order={1} corner={S.backWrap} name="back">
-        <button style={S.menuBtn} onClick={run(exit)} title="Back to the gallery" aria-label="Back to the gallery">
-          ←
-        </button>
-      </DockedControl>
+      {/* In fullscreen there is only the machine: one leaves fullscreen first. */}
+      {!fs && (
+        <DockedControl order={1} corner={S.backWrap} name="back">
+          <button style={S.menuBtn} onClick={run(exit)} title="Back to the gallery" aria-label="Back to the gallery">
+            ←
+          </button>
+        </DockedControl>
+      )}
 
       <DockedControl order={2} corner={S.menuWrap} name="menu" elRef={wrapRef}>
       {posterAvailable && onOpenPoster && (
@@ -202,15 +205,11 @@ export function StageMenu({
             </button>
           )}
 
-          {/* Entry only. In fullscreen the exits are the ones the browser
-              already owns — Esc (held, while the system keyboard lock is on)
-              or F11 — and the hint toast names them, so the menu does not
-              carry a row for the state you are already in. */}
-          {!fs && (
-            <button style={S.menuItem} onClick={run(toggleFullscreen)} title="Go fullscreen">
-              ⤢ Fullscreen
-            </button>
-          )}
+          {/* The browser's own way out is Esc (held, while the system keyboard
+              lock is on), which a tablet does not have. */}
+          <button style={S.menuItem} onClick={run(toggleFullscreen)} title={fs ? 'Leave fullscreen' : 'Go fullscreen'}>
+            {fs ? '⤡ Exit fullscreen' : '⤢ Fullscreen'}
+          </button>
 
           {/* Reload the page from scratch. A
               standalone/installed PWA has no browser reload button, so a wedged

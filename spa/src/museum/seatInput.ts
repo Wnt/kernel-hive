@@ -1,6 +1,7 @@
 import type { StreamControlHandle } from '../three/useStreamControl';
 import { MouseChord } from '../input/mouseChord';
 import { resolveMoveSamples } from '../input/moveSamples';
+import { currentFullscreenElement } from '../ui/fullscreen';
 import { giveKeysBackAfterClicks, isDeviceKeyActivation, isDeviceKeyTabNav, isTypingField, needsPreventDefault } from '../ui/grid/StreamView/keyboardLock';
 import { EdgePan } from './edgePan';
 import type { GuideHand } from './guideAside';
@@ -295,7 +296,7 @@ export function listenAtSeat(canvas: HTMLCanvasElement, hall: Hall, { touch, pre
     event.stopImmediatePropagation(); // no key of the page's own while one sits here
     ask().control?.sendKeyEvent(event, down);
     ask().keys?.typed(event.code, down);
-    if (needsPreventDefault(event, document.fullscreenElement !== null) && !isDeviceKeyTabNav(event.target, event.key)) {
+    if (needsPreventDefault(event, currentFullscreenElement() !== null) && !isDeviceKeyTabNav(event.target, event.key)) {
       event.preventDefault();
     }
   };

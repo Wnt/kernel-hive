@@ -42,6 +42,7 @@ import ThumbStick from './ThumbStick';
 import { useMachinePrints } from './useMachinePrints';
 import { useSeatAddress, type Sits } from './useSeatAddress';
 import { FULL, usePrinters } from './usePrinters';
+import { useFullScreenKeys } from './fullScreenMode';
 import { useDriveSound } from './useDriveSound';
 import { usePrinterSound } from './usePrinterSound';
 import { useHush } from './museumSound';
@@ -387,6 +388,7 @@ function Visit({ tour, onError }: {
     setManual({ part: state.part, station: '', printed: false, carried });
   };
   const seated = seat !== null || manual !== null;
+  useFullScreenKeys(seat !== null);
   const page: Asked = {
     reading: reading !== null,
     apart: apart !== null,

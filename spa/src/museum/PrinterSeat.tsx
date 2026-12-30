@@ -4,6 +4,7 @@ import { bindingFromManifest } from '../three/archetypeRegistry';
 import { useLiveStream } from '../three/useLiveStream';
 import type { RuntimeVMManifestEntry } from '../types';
 import { LOCAL_KEYS_ATTR } from '../ui/grid/StreamView/keyboardLock';
+import FullScreenButton from './FullScreen';
 import type { Hall } from './hall/engine';
 import { PEN_WORDS } from './hall/pens';
 import type { Scanned } from './hall/printer';
@@ -263,8 +264,9 @@ export default function PrinterSeat({ hall, canvas, part, vm, printer, onLeave, 
   return (
     <section aria-label={`Using ${vm.displayName}`}>
       <div className="museum-corner">
+        <FullScreenButton />
         <button {...{ [LOCAL_KEYS_ATTR]: '' }} type="button" className="museum-icon" aria-label="Full page" title="Full page" onClick={onFull}>
-          <Icon name="full" />
+          <Icon name="page" />
         </button>
       </div>
       {reads === 'sheets' && (

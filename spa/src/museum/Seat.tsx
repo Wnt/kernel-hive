@@ -15,6 +15,7 @@ import { OnScreenKeyboard } from '../ui/keyboard/OnScreenKeyboard';
 import { boardFor } from './board';
 import MachineKeyboard from './board/MachineKeyboard';
 import ManualReader from './ManualReader';
+import FullScreenButton from './FullScreen';
 import type { Hall } from './hall/engine';
 import { useGuideAside } from './guideAside';
 import { pressButton } from './buttonKeys';
@@ -229,8 +230,9 @@ export default function Seat({ hall, canvas, part, vm, press, paused = false, on
                 <Icon name="guide" />
               </button>
             )}
+            <FullScreenButton />
             <button {...LOCAL_KEYS} type="button" className="museum-icon" aria-label="Full page" title="Full page" onClick={onFull}>
-              <Icon name="full" />
+              <Icon name="page" />
             </button>
           </>
         )}

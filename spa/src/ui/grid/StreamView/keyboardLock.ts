@@ -22,11 +22,13 @@ export const keyboardLockApi = (): KeyboardLockApi | undefined =>
 //   lock() only actually intercepts system keys while the document is fullscreen,
 // and is a graceful no-op when the API is absent (Safari/Firefox — JS-level
 // keydown capture + preventDefault remains the baseline there).
-export function lockAllSystemKeys(): void {
+export function lockAllSystemKeys(): void { lockSystemKeys(); }
+/** Only these keys, by their codes; without any, all of them. */
+export function lockSystemKeys(codes?: string[]): void {
   if (!window.isSecureContext) return;
   const kb = keyboardLockApi();
   if (!kb?.lock) return;
-  try { kb.lock()?.catch(() => { /* rejected — JS-level capture still applies */ }); }
+  try { kb.lock(codes)?.catch(() => { /* rejected — JS-level capture still applies */ }); }
   catch { /* unsupported */ }
 }
 export function unlockSystemKeys(): void {

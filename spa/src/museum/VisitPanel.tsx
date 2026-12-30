@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import FloorPlan from './FloorPlan';
+import FullScreenButton from './FullScreen';
 import Icon from './icons';
 import { turnSound, useMuseumSound } from './museumSound';
 import type { Deed } from './deed';
@@ -48,9 +49,12 @@ export default function VisitPanel({ tour, part, walking, held, aimed, deed, doo
           </button>
           {door && <a className="museum-icon" href="/login" aria-label={door} title={door}><Icon name="enter" /></a>}
         </span>
-        <button type="button" className="museum-icon" aria-label="Find a machine or a room" title="Find a machine or a room" onClick={onFind}>
-          <Icon name="find" />
-        </button>
+        <span>
+          <FullScreenButton />
+          <button type="button" className="museum-icon" aria-label="Find a machine or a room" title="Find a machine or a room" onClick={onFind}>
+            <Icon name="find" />
+          </button>
+        </span>
       </nav>
       {plan && <FloorPlan tour={tour} part={part} where={where} onGo={onGo} />}
       {(touch || held) && (!deed.label || deed.quiet) && <span className={`museum-cross${aimed ? ' is-on' : ''}`} aria-hidden="true" />}

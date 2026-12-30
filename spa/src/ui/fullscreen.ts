@@ -17,6 +17,7 @@ type FsElement = HTMLElement & {
 };
 type FsDocument = Document & {
   webkitFullscreenElement?: Element | null;
+  webkitFullscreenEnabled?: boolean;
   webkitExitFullscreen?: () => Promise<void> | void;
 };
 
@@ -24,6 +25,11 @@ type FsDocument = Document & {
 export function currentFullscreenElement(): Element | null {
   const d = document as FsDocument;
   return document.fullscreenElement ?? d.webkitFullscreenElement ?? null;
+}
+
+/** Whether this browser fills the screen with a part of a page: an iPhone does so only with a video. */
+export function fullscreenOffered(): boolean {
+  return Boolean(document.fullscreenEnabled ?? (document as FsDocument).webkitFullscreenEnabled);
 }
 
 /** Enter fullscreen on `el`, rejecting (never silently no-op) when unsupported. */

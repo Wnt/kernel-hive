@@ -15,6 +15,7 @@ import { renderRuns } from './posterRuns';
 import './ExhibitPoster.css';
 import PosterGalleryCarousel from './PosterGalleryCarousel';
 import { gallerySlotIndex } from './posterGallerySection';
+import { currentFullscreenElement } from './fullscreen';
 import { beginPosterReadEpisode } from './posterReadEpisode';
 
 function PosterFigure({ image, hero = false }: { image: PosterImage; hero?: boolean }) {
@@ -287,5 +288,5 @@ export default function ExhibitPoster({
         </footer>
       </article>
     </div>
-  ), document.fullscreenElement ?? document.body);
+  ), currentFullscreenElement() ?? document.body);
 }
