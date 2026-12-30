@@ -341,10 +341,10 @@ SMALL = (":", ";", ",", ".")
 
 
 def crop_screen():
-    """The museum's still is 1152 x 861, the full raster of the real 19-inch display, pixel for pixel."""
+    """The museum's still is the full raster of the real 19-inch display, 1152 x 861, pixel for pixel; one capture lacks the last row."""
     here = Path(__file__).resolve().parent
     pic = art.Image.open(here.parents[2] / "spa/public/posters/daybreak/desktop.webp").convert("RGB")
-    if pic.size != (1152, 861):
+    if pic.size not in ((1152, 860), (1152, 861)):
         raise SystemExit(f"daybreak/desktop.webp has changed to {pic.size}: is it still the bare raster?")
     pic.save(here / "xdr6085_screen.webp", lossless=True)
 
