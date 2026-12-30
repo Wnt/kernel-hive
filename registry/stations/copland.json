@@ -241,10 +241,5 @@
   },
   "notes": [
     "The disk and the ROMs are carried in by hand; docs/guests/copland.md has their origin and the hashes."
-  ],
-  "listing": {
-    "state": "hidden",
-    "since": "2026-12-30",
-    "reason": "Dark launch at /os/copland, until the station has been tried from a browser and has its place in the hall."
-  }
+  ]
 }

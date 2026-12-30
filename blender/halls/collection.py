@@ -13,7 +13,7 @@ from rooms import room_of, year_of
 # of its year, as the parts of an installation that stand together.
 EXHIBITS = Path(__file__).with_name("exhibits.json")
 # Hidden stations that have their place already: the page leaves them out until they are listed.
-COMING: set[str] = {"copland"}
+COMING: set[str] = set()
 # The same for stations that the registry does not have yet: id -> name and year.
 RESERVED: dict[str, tuple[str, int]] = {}
 # The same metres as "behind", for a machine with a station.
