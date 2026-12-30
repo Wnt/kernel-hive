@@ -259,7 +259,7 @@ SystemProfiler. ToyAlbum crashes and CuttingRoom opens no window; both are gone 
 **HiveCut** is ours: a video editor with several tracks (`streamhost/guest-agents/rhapsody/hivecut`). Its films are on the
 Jaz, which it finds as `/Local/Movies`. Its source is a ProjectBuilder project that a visitor can change, build and run:
 `sh tools/install.sh` in the guest puts it in `/Local/Users/guest/HiveCut`. The demo project is the museum's 83 s
-trailer in its parts, with seven tracks. With the window as large as the screen it drew 1551 of 1554 frames with unbroken sound; "Make Movie" of the first, 42 s demo took about 70 s. Apple's QuickTimePlayer keeps time as well.
+trailer in its parts, with seven tracks. With the window as large as the screen it drew 1566 of 1570 frames with unbroken sound; "Make Movie" of the first, 42 s demo took about 70 s. Apple's QuickTimePlayer keeps time as well.
 
 **QuickTimePlayer's full screen** (`streamhost/guest-agents/rhapsody/moviekeys`): Apple's own never changes the display's mode.
 It opens a window over the screen and paints past the window server, stretched to 4:3; the square that stayed was the menu under

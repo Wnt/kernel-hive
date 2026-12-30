@@ -4,7 +4,7 @@ Try this:
 
  1. Open timeline.m, under Classes. At the top is PICTURE_TRACK, the
     colour behind the video tracks.
- 2. Double-click 0xc8c8d4, type 0xffb0c0 and choose Save in the File
+ 2. Double-click 0x7c8194, type 0xffb0c0 and choose Save in the File
     menu.
  3. Click the hammer. In the Project Build window click its hammer and
     wait for "Build succeeded". That takes a few seconds.
@@ -17,8 +17,9 @@ the line there to go to the place in the code.
 
 Where things are:
 
- timeline.m   the tracks: drawing, dragging, trimming
- views.m      the picture, the clip library, the track names
+ timeline.m   the tracks and their names: drawing, dragging, trimming
+ views.m      the picture and the clip library
+ controls.m   the buttons, the headings, the counter
  player.m     sound, and pictures in time with it
  main.m       the window, the menus, saving, Make Movie
  edit.c       the project: clips, layouts, fades, mixing

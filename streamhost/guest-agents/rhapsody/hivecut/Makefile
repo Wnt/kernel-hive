@@ -16,9 +16,9 @@ LANGUAGE = English
 NEXTSTEP_APPICON = HiveCut.tiff
 ICONSECTIONS =  -sectcreate __ICON app HiveCut.tiff
 
-GLOBAL_RESOURCES = HiveCut.tiff Demo.hivecut
+GLOBAL_RESOURCES = HiveCut.tiff Icons.tiff Demo.hivecut
 
-CLASSES = timeline.m views.m player.m
+CLASSES = timeline.m views.m controls.m player.m
 
 HFILES = app.h edit.h movie.h cinepak.h
 

@@ -8,7 +8,7 @@ typedef struct {
     int silent; /* leave its sound track out */
 } Item; /* one picture in the clip library */
 
-@class Timeline, Monitor, Library, Player, NXPlayStream;
+@class Timeline, Monitor, Library, Player, NXPlayStream, Desk, Heading, Counter;
 
 @interface App : NSObject
 {
@@ -21,13 +21,15 @@ typedef struct {
     Monitor *monitor;
     Library *library;
     Player *player;
-    NSTextField *clock, *what, *titleText, *levelLabel, *volumeLabel, *fadeInLabel, *fadeOutLabel;
+    NSTextField *titleText, *levelLabel, *volumeLabel, *fadeInLabel, *fadeOutLabel;
     NSSlider *zoom, *level, *volume, *fadeIn, *fadeOut;
     NSPopUpButton *layout, *transition;
-    NSButton *playButton, *snapButton;
+    NSButton *playButton, *snapButton, *importButton;
     NSView *heads, *transport, *inspector, *editTools, *zoomTools;
     NSScrollView *libraryScroll, *timelineScroll;
-    NSTextField *clipsLabel;
+    Desk *desk;
+    Heading *clipsHead, *what, *inspectorHead, *timelineHead;
+    Counter *clock;
     id tuning; /* the slider whose moves are one step of Undo */
     NSMutableArray *undo, *redo;
     NSString *path;
@@ -45,6 +47,7 @@ typedef struct {
 - (BOOL)openProject:(NSString *)file;
 - (int)frame;
 - (void)goTo:(int)frame;    /* stops, and moves the playhead of what the monitor shows */
+- (void)showPlaying:(BOOL)on;
 - (void)showFrame:(int)frame;
 - (const char *)nameOf:(const Clip *)c; /* the library's name for that part of the movie */
 - (void)showProject;
@@ -62,8 +65,54 @@ extern App *app;
 NSString *timecode(int frame);
 NSBitmapImageRep *thumbnail(int media, int frame, int w, int h);
 void paintFlipped(NSBitmapImageRep *rep, float x, float y);
+
+/* The order of the pictures in Icons.tiff; tools/makeicons.py draws them. */
+enum {
+    START_ICON, BEFORE_ICON, PLAY_ICON, STOP_ICON, AFTER_ICON, END_ICON, SPLIT_ICON, DELETE_ICON, UNDO_ICON, REDO_ICON,
+    SNAP_ICON, OUT_ICON, IN_ICON, WHOLE_ICON, TITLE_ICON, MAKE_ICON, IMPORT_ICON, EYE_ICON, EYE_OFF_ICON, SPEAKER_ICON,
+    SPEAKER_OFF_ICON, FILM_ICON
+};
+
+NSColor *rgb(int hex);
+NSDictionary *look(int hex, float size); /* the system's font in that colour */
+NSDictionary *boldLook(int hex, float size);
+void fill(int hex, float x, float y, float w, float h);
+void bevel(NSRect r, int light, int dark);
+void drawIcon(int icon, float x, float y);
+NSButton *toolButton(int icon, NSString *title, NSString *tip, NSRect r, SEL action, NSView *in);
 NSButton *pushButton(NSString *title, NSRect r, id target, SEL action, NSView *in);
 NSTextField *label(NSString *text, NSRect r, NSView *in);
+
+@interface ToolCell : NSButtonCell
+{
+    int icon;
+    BOOL down;
+}
+- (void)setIcon:(int)i;
+@end
+
+@interface Heading : NSView
+{
+    NSString *text;
+}
+- (void)setStringValue:(NSString *)s;
+@end
+
+@interface Counter : NSView
+{
+    int frames;
+}
+- (void)setFrames:(int)f;
+@end
+
+#define PANELS 4 /* library, monitor, inspector, timeline */
+
+@interface Desk : NSView
+{
+    NSRect panels[PANELS];
+}
+- (void)setPanel:(int)i to:(NSRect)r;
+@end
 
 @interface Timeline : NSView
 {
