@@ -4,7 +4,7 @@ The museum's Onyx2 (Silicon Graphics, 1996): one MIPS R12000 at 270 MHz, 1 GB, o
 manager, with IRIX 6.5.30. The 3D hall has a rack of it as an exact model.
 
 - Slot / UDP: `251` / `54251`; the display number `:251` is a label, there is no X server. Container uid base 3276800
-- What runs here: the Onyx2's own build of [Iris](https://github.com/Wnt/iris), branch `onyx2-b` (BSD-3), in a systemd-nspawn container
+- What runs here: the Onyx2's own build of [Iris](https://github.com/Wnt/iris), branch `onyx2-c` (BSD-3), in a systemd-nspawn container
 - Network: the retronet, [`STATION-onyx2.md`](../lab/retronet/STATION-onyx2.md)
 - Frames, input, sound: as [`indyr4400`](indyr4400.md): IFB1 shared memory, `mamectl/1`, an audio FIFO
 - Reset: `LOADST golden` in the running machine; a start is a new process that restores the same snapshot
@@ -52,6 +52,9 @@ As on [`fuel`](fuel.md): on labhost, again after every new binary, and with the 
 code is for its processor: from the golden with `IRIS_STATE_RW=1` open each program for about 50 s with a reset between them, in two
 rounds. Visitors get the store read-only, so what is missing is compiled again in every session.
 
+Do not cold boot for a new golden: the start view is only in the old one. Restore that with `KH_PROVENANCE=warn`, give `init 6` on
+the serial line, wait seven minutes, log out, empty the ARP table, put the pointer on the background and `SAVEST`.
+
 ## Measured
 
 On labhost (Xeon D-2146NT, limit of two cores), 2026-12-28, with Iris `ae010a1d`:
@@ -69,6 +72,8 @@ On labhost (Xeon D-2146NT, limit of two cores), 2026-12-28, with Iris `ae010a1d`
 | Tux_and_Iris | 4.3 to 6.3 pictures a second (earlier build, empty store) |
 
 - Mozilla, OpenOffice, NEdit, a shell and all seven 3D programs open.
+- The media player's sample film (6.3 s) plays in 7 s with its sound, in 11 s with a cold store (2026-12-30). Before `a0c17ad9` the
+  picture stayed at the first frame: the audio board's clock did not start from zero when IRIX asked for it.
 - The arrow lands within a pixel at four places.
 - From the guest only the gateway (web, ICQ) and the printer answer, also with a default route set by hand: not the host, the LAN, the
   router, the internet or a neighbour.
