@@ -183,6 +183,10 @@ step_ct() {
   ctexec systemctl mask --now ssh.socket >/dev/null 2>&1 || true
   ctexec sh -c 'ss -lnt | grep -q ":22 "' && die "sshd is still listening in CT $RN_VMID"
   info "sshd disabled (pct exec is the door)"
+
+  # No WAN, so apt's daily timers can only wait for a network and log an error.
+  ctexec systemctl disable --now apt-daily.timer apt-daily-upgrade.timer >/dev/null 2>&1 || true
+  info "apt's daily timers disabled (no WAN)"
 }
 
 # --- 3. server --------------------------------------------------------------

@@ -132,7 +132,9 @@ watch_loop() {
   while sleep "$WATCH_S"; do
     systemctl is-active --quiet "$SVC.service" || exit 0
     [ -e "$LAUNCHING" ] && continue
-    err="$(halted_error)"
+    # A front end that does not answer in time (curl 28, right after a start) is asked
+    # again: under `set -e` that one answer used to end the watch for the whole run.
+    err="$(halted_error)" || continue
     [ -n "$err" ] || continue
     halt_cycle "$err" || true
     exit 0
