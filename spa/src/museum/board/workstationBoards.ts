@@ -14,12 +14,12 @@ const none = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, []]));
 const enhanced = (
   look: BoardLook, figuresAt: number, tone: (id: string) => string, f1 = 2, codes = {},
   /** Between Ctrl and Alt, between the fours of function keys, and where the blocks on the right begin. */
-  { apart = 1, fours = 0.45, nav = 15.25, pad = 18.5 } = {},
+  { apart = 1, fours = 0.45, nav = 15.25, pad = 18.5, bottom = [['ControlLeft', 1.5], apart, ['AltLeft', 1.5], ['Space', 9 - 2 * apart], ['AltRight', 1.5], apart, ['ControlRight', 1.5]] as Row } = {},
 ): Board => pcBoard({
   look, print: { letter: 17, pair: 13, word: 10 }, tone, figures: figuresAt, codes,
   blocks: [
     { at: [0, 0], rows: [['Escape', f1 - 1, ...F(1, 4), fours, ...F(5, 8), fours, ...F(9, 12)]] }, { at: [nav, 0], rows: SYSTEM },
-    { at: [0, figuresAt], rows: block([['ControlLeft', 1.5], apart, ['AltLeft', 1.5], ['Space', 9 - 2 * apart], ['AltRight', 1.5], apart, ['ControlRight', 1.5]]) },
+    { at: [0, figuresAt], rows: block(bottom) },
     { at: [nav, figuresAt], rows: NAV }, { at: [pad, figuresAt], rows: PAD },
   ],
   tall: [{ id: 'NumpadAdd', at: [pad + 3, figuresAt + 1] }, { id: 'NumpadEnter', at: [pad + 3, figuresAt + 3] }],
@@ -37,9 +37,14 @@ export const SGI_INDY = enhanced(SGI, 2, grey, 1.95, none(['CapsLock', 'PrintScr
 /** The granite one of the Octane and the O2. */
 export const SGI_GRANITE = enhanced({ ...SGI, shell: '#b9bbb2', well: '#4a4d4c', tones: { light: '#e1e1da', dark: '#a0a6a9' }, ink: '#282a30' }, 2, grey, 1.95);
 /** The slate one of the Fuel. */
-export const SGI_SLATE = enhanced({
+const SLATE: BoardLook = {
   ...SGI, shell: '#45474b', well: '#17181b', tones: { slate: '#2f3139' }, ink: '#e0e6ec', font: `"Helvetica Neue", ${HELVETICA}`, weight: 500, slope: { side: 4, back: 2, front: 7 },
-}, 1.5, () => 'slate', 1.93, {}, { apart: 1.25, fours: 0.54, nav: 15.6, pad: 19.14 });
+};
+export const SGI_SLATE = enhanced(SLATE, 1.5, () => 'slate', 1.93, {}, { apart: 1.25, fours: 0.54, nav: 15.6, pad: 19.14 });
+/** That of the 540, which ran Windows. */
+export const SGI_540 = enhanced({ ...SLATE, tones: { slate: '#52555d' }, ink: '#e2e5e9' }, 1.64, () => 'slate', 1.95, {}, {
+  bottom: [['ControlLeft', 1.25], ['MetaLeft', 1.25], ['AltLeft', 1.25], ['Space', 6.25], ['AltRight', 1.25], ['MetaRight', 1.25], ['ContextMenu', 1.25], ['ControlRight', 1.25]],
+});
 
 /** The keys on the left of a Sun, and those for the sound: nothing that the hall's line carries. */
 const SUN_LEFT = ['Stop', 'Again', 'Props', 'Undo', 'Front', 'Copy', 'Open', 'Paste', 'Find', 'Cut'];

@@ -524,7 +524,7 @@ TALL = ("win2000", "hpuxvue", "sunos414", "indyr4400", "solaris")  # one looks u
 # screen and keyboard all stand on one side of it. One looks from the middle all the same.
 ASIDE = {"fmtowns": -0.12, "beos": -0.24, "xserve": -0.1, "xserve2008": -0.1, "win2000": -0.1, "proliant380": -0.1}
 # How far forward the card stands of one so wide and deep that it would hide half of it.
-CARD_FRONT = {"xserve": 0.26, "xserve2008": 0.26, "win2000": 0.26, "proliant380": 0.2}
+CARD_FRONT = {"copland": 0.3, "xserve": 0.26, "xserve2008": 0.26, "win2000": 0.26, "proliant380": 0.2}
 
 # Machines whose leads end in a plug that lies on the table: no hole for those.
 PLUGS = {"armeval"}

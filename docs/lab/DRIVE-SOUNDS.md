@@ -149,6 +149,9 @@ by its kind or year is an estimate, and so are its numbers.
 | Compaq Deskpro EN | fd0 | 1.44 MB drive | `necfd1231b` | derived | 3 ms a step | 1, 1270 |
 | Compaq Deskpro EN | hd | Seagate Barracuda ATA III | `deskstar` | derived | 7200 rpm, seeks 1.2 to 8.9 ms | 0.94, 490 |
 | Compaq Deskpro EN | cd | drive of 2000 | `cdrom` | derived | turns 1.35 times as fast | 1.11, 750 |
+| Silicon Graphics 540 | fd0 | 1.44 MB drive | `necfd1231b` | derived | 3 ms a step | 1, 1270 |
+| Silicon Graphics 540 | hd | SCSI disk of 2000 | `deskstar` | derived | 7200 rpm, seeks 1.2 to 8.9 ms | 0.9, 620 |
+| Silicon Graphics 540 | cd | drive of 2000 | `cdrom` | derived | turns 1.35 times as fast | 1.11, 750 |
 | Dell Dimension 8100 | fd0 | 1.44 MB drive | `necfd1231c` | derived | 3 ms a step | 1, 1810 |
 | Dell Dimension 8100 | hd | IDE disk of 2001 | `toshibahdwr` | derived | 7200 rpm, seeks 1.5 to 9 ms | 0.7, 350 |
 | Dell Dimension 8100 | cd | drive of 2001 | `cdrom` | derived | turns 1.45 times as fast | 1.22, 1230 |
@@ -200,6 +203,8 @@ by its kind or year is an estimate, and so are its numbers.
 | HP workstation c3700 | cd | DVD drive | `cdrom` | derived | turns 1.25 times as fast | 1.05, 2390 |
 | HP Workstation zx6000 | hd | 73 GB SCSI disk | `toshibahdwr` | derived | 15000 rpm, seeks 0.4 to 3.8 ms | 1.35, 2350 |
 | HP Workstation zx6000 | cd | slim drive | `cdrom` | derived | turns 1.12 times as fast | 0.95, 760 |
+| AlphaServer GS320 | hd | SCSI disk of 1998 | `hdddosbox` | derived | 7200 rpm, seeks 1 to 8 ms | 1.4, 1920 |
+| AlphaServer GS320 | cd | drive of 1999 | `cdrom` | derived | turns 1.2 times as fast | 1, 1870 |
 | AlphaServer ES40 | hd | SCSI disk of 1998 | `hdddosbox` | derived | 7200 rpm, seeks 1 to 8 ms | 1.4, 1920 |
 | AlphaServer ES40 | cd | drive of 1999 | `cdrom` | derived | turns 1.2 times as fast | 1, 1870 |
 | IBM System p5 550Q | hd | SCSI disk of 2005 | `toshibahdwr` | derived | 10000 rpm, seeks 0.4 to 4.7 ms | 1.4, 1860 |

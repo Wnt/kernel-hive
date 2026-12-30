@@ -169,7 +169,7 @@ def open_kit(a, arts):
     part("memory_a", "Cache memory", unit.memory(m, arts, "a"), 10, 0.4, 0.8, "An SDRAM module: the cache of this controller.", parent="controller_a", first=((-14, 0, 2.6),), cut=0.15)  # fmt: skip
     part("board_a", "Controller board", unit.controller_board(m, arts, "a"), 10, 0.55, 1, "Four HighPoint chips drive the seven disks. The beige connectors plug into the midplane.", first=((0, -14, 0),), cut=0.15, **kid)  # fmt: skip
     report(desk.lies, box(was["chassis"]))
-    return {"parts": parts, "steps": STEPS, "replaces": [], "at": (0, 0, 0)}
+    return {"parts": parts, "steps": STEPS, "replaces": ["unit"], "at": (0, 0, 0)}
 
 
 def report(lies, chassis):
