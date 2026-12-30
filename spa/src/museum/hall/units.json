@@ -160,7 +160,7 @@
   "xl1200": ["case", "rear", "fill"],
   "xpst": ["system"],
   "xserve2008": ["system", "rack"],
-  "xserve_raid": [],
+  "xserve_raid": ["unit"],
   "xserveg4": ["system", "rack"],
   "zx6000": ["system"],
   "zx81": ["system", "ram"]
