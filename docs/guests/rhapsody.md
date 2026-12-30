@@ -267,8 +267,18 @@ the pointer, which the window server put back. Esc and the space bar did nothing
 looked dead (2026-12-30); Command-1, which is Alt+1 on a visitor's keyboard, was the way out. `MovieKeys.dylib` keeps the
 film's shape on black, makes Esc and the space bar work and goes back to the window at the end. The player loads it by one more
 load command (`addlib.pl`; Apple's program is beside it as `.apple`). Its Mach-O header must keep the "prebound" flag, or the
-program dies in `_start`. In a clone the first 5 s of HallTour drew 32-35 new pictures a second on the full screen and 24-31 at
-double size, for 1.2-1.3 server cores against 0.9. DR2 does not load bundles from `InputManagers`; two programs were tried.
+program dies in `_start`. DR2 does not load bundles from `InputManagers`; two programs were tried.
+
+QuickTime's own stretch is slow at any size but 1x and 2x: 3 to 6 pictures a second at 3.3x, and the sound got only 62-80 % of
+the time it needed. Now QuickTime draws at the film's own size into memory, and `stretch()` in the library puts that on the
+screen (`NSFramebuffer` of `Interceptor.framework` has the address; QuickTime's own main device says 0). In a clone: about 23 new
+pictures a second, sound at 100 %.
+
+**The clock is repaired** (`streamhost/guest-agents/rhapsody/clockfix.pl`, run as root in the guest, needs a boot). DR2's kernel
+adds the timer chip's count to its count of ticks. When the chip starts again, there is a moment before the interrupt; the first
+reading in it is right, the second is 10 ms too early. In a virtual machine that moment is long enough: 1111 steps back in 40 s
+for a program that only reads the time. QuickTime takes a negative step for a very long one, so a film **jumped to its end or
+stood still**, in the window too. After: none in 433 000 readings. The script checks Apple's kernel and refuses any other file.
 
 ## Networking
 
@@ -329,8 +339,9 @@ write, not a loop step: no gain, and each attempt is complete in itself.
 guest). Apple's drivers have two faults that put the mouse driver out of step with its 3-byte packets. It then
 reads the wrong byte as the flags: **a held button looks released**, nudges land 10 to 28 px off, clicks miss.
 
-- `PS2Mouse` begins a new packet when more than 250 ms went by since the last byte. DR2's clock can step back by
+- `PS2Mouse` begins a new packet when more than 250 ms went by since the last byte. DR2's clock could step back by
   one 10 ms tick between two bytes, and the unsigned compare takes that for a very long time. One jump is now signed.
+  `clockfix.pl` has since taken away the steps themselves (see QuickTimePlayer above).
 - `PS2Keyboard` asks "is there a byte from the keyboard?" by bit 0 of port 0x64 alone, which a byte of the mouse
   sets too. When a key and a mouse byte came together, its thread waited for a byte with interrupts held off and took
   the next one of the mouse. The check and the interrupt handler now want bit 5 (the mouse's) clear.
@@ -534,7 +545,7 @@ su guest -c "defaults write NSGlobalDomain NSPrinterHost hpm477"
 six minutes without the checks. `src/` there holds the four disks after a clean halt, `pay/` what goes in.
 
 1. Put the new parts in `pay/`: `hivecut-src.tar.gz` (`tar` of the `hivecut` directory), `hivecut-films.tar.gz` if films changed,
-   `moviekeys/`, `ps2fix.pl`. A part that is not there stays as it is on the disk.
+   `moviekeys/`, `ps2fix.pl`, `clockfix.pl`. A part that is not there stays as it is on the disk.
 2. `bake.sh install`: cold boot of a copy of `src/`, `in.sh` as root in the guest, tidy up, halt. The copy becomes `src/`.
 3. `bake.sh boot`: cold boot with the launcher's device set. It prints the pointer's address; the lowest must be the launcher's.
 4. `bake.sh view`: opens ProjectBuilder and HiveCut and writes `view.png`. Look at it.

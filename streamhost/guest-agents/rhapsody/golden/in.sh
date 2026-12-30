@@ -17,4 +17,8 @@ if [ -f ps2fix.pl ]; then
   echo "== PS/2 drivers"
   perl ps2fix.pl || exit 1
 fi
+if [ -f clockfix.pl ]; then
+  echo "== the clock"
+  perl clockfix.pl || exit 1
+fi
 echo "== all in"

@@ -10,6 +10,9 @@
  * that ends goes back to its window.
  */
 #import <AppKit/AppKit.h>
+#import <stdio.h>
+#import <stdlib.h>
+#import <string.h>
 #import <objc/objc-class.h>
 #import <objc/objc-runtime.h>
 
@@ -25,6 +28,13 @@ extern long MCSetVisible(void *controller, unsigned char visible);
 extern long MCSetControllerBoundsRect(void *controller, const Rect *bounds);
 extern short UpdateMovie(void *movie);
 extern void MoviesTask(void *movie, long most);
+extern void SetMovieBox(void *movie, const Rect *box);
+extern void GetMovieGWorld(void *movie, void **port, void **device);
+extern void SetMovieGWorld(void *movie, void *port, void *device);
+extern void SetMovieDrawingCompleteProc(void *movie, long when, short (*proc)(void *, long), long ref);
+extern short NewGWorldFromPtr(void **world, unsigned long format, const Rect *bounds, void *colors, void *device,
+                              unsigned long flags, void *base, long rowBytes);
+extern void DisposeGWorld(void *world);
 
 typedef struct { void *before[5]; void *controller; void *movie; } Player; /* 0x14 and 0x18 */
 typedef void (*Zoom)(id, SEL, double);
@@ -34,6 +44,14 @@ extern void _objc_flush_caches(Class);
 
 @interface NSView (QuickTimeView)
 - (void)normalSize:(id)sender;
+@end
+
+/* NSFramebuffer of Interceptor.framework, as far as it is used here */
+@interface ScreenMemory : NSObject
+- initFromScreen:(int)screen andMapIfPossible:(BOOL)map;
+- (unsigned char *)bitmapData;
+- (int)bytesPerRow;
+- (int)bitsPerPixel;
 @end
 
 @interface MovieKeys : NSObject
@@ -75,16 +93,112 @@ static Player *playerOf(NSView *film)
     return player && ((Player *)player)->movie && ((Player *)player)->controller ? player : NULL;
 }
 
+/* The film is drawn at its own size into `small`, and stretch() puts it on the screen. QuickTime's
+ * own stretch to a size that is not double takes about 0.2 s a picture and starves the sound. */
+#define MOST 1600
+static unsigned *small, *screenBase;
+static int smallWide, smallHigh, bigWide, bigHigh, bigLeft, bigTop, screenRow;
+static void *world, *oldPort, *oldDevice;
+static short at[MOST], part[MOST];
+
+static void blend(unsigned *to, const unsigned *a, const unsigned *b, int f, int n)
+{
+    int g = 256 - f;
+    if (!f) memcpy(to, a, n * 4);
+    else while (n--) {
+        unsigned p = *a++, q = *b++;
+        *to++ = ((((p & 0xff00ff) * g + (q & 0xff00ff) * f) >> 8) & 0xff00ff)
+            | ((((p >> 8) & 0xff) * g + ((q >> 8) & 0xff) * f) & 0xff00);
+    }
+}
+
+static void widen(unsigned *to, const unsigned *from)
+{
+    int x;
+    for (x = 0; x < bigWide; x++) {
+        unsigned p = from[at[x]], q = from[at[x] + 1];
+        int f = part[x], g = 256 - f;
+        to[x] = ((((p & 0xff00ff) * g + (q & 0xff00ff) * f) >> 8) & 0xff00ff)
+            | ((((p >> 8) & 0xff) * g + ((q >> 8) & 0xff) * f) & 0xff00);
+    }
+}
+
+static short stretch(void *movie, long ref)
+{
+    static unsigned rows[2][MOST], shown;
+    unsigned sum = 0, *from = small, *end = small + (smallWide + 1) * smallHigh;
+    unsigned *up = rows[0], *down = rows[1], *swap;
+    int y, have = -2;
+    if (!world) return 0;
+    while (from < end) sum = (sum << 1 | sum >> 31) + *from++;
+    if (movie && sum == shown) return 0; /* QuickTime calls 30 times a second for a still picture too */
+    shown = sum;
+    for (y = 0; y < bigHigh; y++) {
+        int place = y * ((smallHigh - 1) * 256) / (bigHigh - 1), row = place >> 8;
+        if (row >= smallHigh - 1) { row = smallHigh - 2; place = (row << 8) + 255; }
+        if (row != have) {
+            if (row == have + 1) { swap = up; up = down; down = swap; }
+            else widen(up, small + row * (smallWide + 1));
+            widen(down, small + (row + 1) * (smallWide + 1));
+            have = row;
+        }
+        blend((unsigned *)((char *)screenBase + (bigTop + y) * screenRow) + bigLeft, up, down, place & 255, bigWide);
+    }
+    return 0;
+}
+
+static BOOL stretchTo(void *movie, int wide, int high, int left, int top, int filmWide, int filmHigh)
+{
+    static ScreenMemory *direct; /* the screen's own memory, through the window server's framework */
+    Rect box;
+    int x;
+    if (!direct) direct = [[objc_getClass("NSFramebuffer") alloc] initFromScreen:0 andMapIfPossible:YES];
+    screenBase = (unsigned *)[direct bitmapData];
+    screenRow = [direct bytesPerRow];
+    if ([direct bitsPerPixel] != 32 || !screenBase || wide > MOST || filmWide < 2 || filmHigh < 2) return NO;
+    smallWide = filmWide; smallHigh = filmHigh; bigWide = wide; bigHigh = high; bigLeft = left; bigTop = top;
+    small = calloc((filmWide + 1) * filmHigh, 4);
+    box.top = box.left = 0; box.right = filmWide; box.bottom = filmHigh;
+    x = small ? NewGWorldFromPtr(&world, 'BGRA', &box, NULL, NULL, 0, small, (filmWide + 1) * 4) : -1;
+    if (x || !world) { free(small); world = NULL; return NO; }
+    for (x = 0; x < wide; x++) {
+        int place = x * ((filmWide - 1) * 256) / (wide - 1);
+        at[x] = place >> 8;
+        part[x] = place & 255;
+    }
+    GetMovieGWorld(movie, &oldPort, &oldDevice);
+    SetMovieGWorld(movie, world, NULL);
+    SetMovieBox(movie, &box);
+    SetMovieDrawingCompleteProc(movie, 0, stretch, 0);
+    return YES;
+}
+
+static void stretchEnd(void *movie)
+{
+    if (!world) return;
+    if (movie) {
+        SetMovieDrawingCompleteProc(movie, 0, NULL, 0);
+        SetMovieGWorld(movie, oldPort, oldDevice);
+    }
+    DisposeGWorld(world);
+    free(small);
+    world = NULL;
+}
+
 /* A film that stands still paints itself only when it is asked to. */
 static void paint(Player *player)
 {
     UpdateMovie(player->movie);
     MoviesTask(player->movie, 0);
+    stretch(NULL, 0);
 }
 
 static void leave(void)
 {
+    Player *player;
     if (!fullFilm) return;
+    player = playerOf(fullFilm);
+    stretchEnd(player ? player->movie : NULL);
     fullFilm = nil;
     [NSCursor setHiddenUntilMouseMoves:NO];
 }
@@ -96,7 +210,7 @@ static void newResizeWithZoom(NSView *self, SEL sel, double zoom)
     Rect film, box;
     NSEnumerator *all;
     NSWindow *window;
-    int wide, high;
+    int wide, high, filmWide, filmHigh;
     float scale;
 
     if (zoom || !player) {
@@ -116,8 +230,8 @@ static void newResizeWithZoom(NSView *self, SEL sel, double zoom)
     [window setContentView:[[[BlackView alloc] initWithFrame:screen] autorelease]];
 
     GetMovieNaturalBoundsRect(player->movie, &film);
-    wide = film.right - film.left;
-    high = film.bottom - film.top;
+    filmWide = wide = film.right - film.left;
+    filmHigh = high = film.bottom - film.top;
     scale = MIN(NSWidth(screen) / wide, NSHeight(screen) / high);
     wide = (int)(wide * scale) & ~3;
     high = (int)(high * scale) & ~1;
@@ -130,6 +244,7 @@ static void newResizeWithZoom(NSView *self, SEL sel, double zoom)
     GetMovieBox(player->movie, &box); /* the hidden controls still keep their strip */
     film.bottom += high - (box.bottom - box.top);
     MCSetControllerBoundsRect(player->controller, &film);
+    stretchTo(player->movie, wide, high, film.left, film.top, filmWide, filmHigh);
     [window display]; /* the player's own window over the screen is grey */
     PSWait();
     paint(player);
