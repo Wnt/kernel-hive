@@ -64,7 +64,7 @@ seconds of a restore (28 December 2026).
 The same holds for Mozilla. Its window came 3.5 to 4 minutes after a restore while its code was not in the store, and after 70 s
 once it was (30 December 2026, in a copy on labhost, twice). Run it for a page and close it before the store goes to the station.
 
-The desktop is 24 bits deep since 30 December 2026 (`scripts/octane/guest/desktop-24.sh`). `x11perf` on an M5, in operations a second:
+The desktop is 24 bits deep since 30 December 2026 (`scripts/sgi/desktop-24.sh`). `x11perf` on an M5, in operations a second:
 
 | | 8 bits | 24 bits |
 |---|---|---|

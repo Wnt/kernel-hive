@@ -1,0 +1,347 @@
+From f7f3a7539ce7848540699340031cf686260b6f5e Mon Sep 17 00:00:00 2001
+From: Jonni Madekivi <jonni@madekivi.fi>
+Date: Wed, 30 Dec 2026 02:34:05 +0200
+Subject: [PATCH 3/5] ati_mach64: update the display from the dirty bitmap
+
+Every refresh converted all of VRAM and reported the whole screen as
+changed. With a remote display that polls every few milliseconds that is a
+full frame to encode each time while nothing moves, and the conversion holds
+the BQL that the guest needs. Convert the rows the guest has written, compare
+them with what is on screen and report the rectangle that differs. The scaler
+path of the 2D engine did not mark its rows, and a CRTC register written with
+the value it already had rebuilt the surface.
+
+Checked by comparing the picture after scripted use with the full redraw that
+loadvm causes: identical.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ hw/display/ati_mach64.c     | 173 ++++++++++++++++++++++++++++--------
+ hw/display/ati_mach64_2d.c  |  15 +++-
+ hw/display/ati_mach64_int.h |   1 +
+ 3 files changed, 149 insertions(+), 40 deletions(-)
+
+diff --git a/hw/display/ati_mach64.c b/hw/display/ati_mach64.c
+index 7721e26..b592666 100644
+--- a/hw/display/ati_mach64.c
++++ b/hw/display/ati_mach64.c
+@@ -200,14 +200,15 @@ static bool ati_mach64_mode_valid(ATIMach64State *s, const ATIMach64Mode *mode)
+  * out dark red).
+  */
+ static void ati_mach64_draw_8bpp(ATIMach64State *s, DisplaySurface *ds,
+-                                 const ATIMach64Mode *mode)
++                                 const ATIMach64Mode *mode,
++                                  int y0, int y1)
+ {
+     uint8_t *src = (uint8_t *)memory_region_get_ram_ptr(&s->vram) +
+-                   mode->fb_offset;
++                   mode->fb_offset + y0 * mode->pitch;
+     uint32_t *dst;
+     int x, y;
+ 
+-    for (y = 0; y < mode->height; y++) {
++    for (y = y0; y < y1; y++) {
+         dst = (uint32_t *)((uint8_t *)surface_data(ds) +
+                            y * surface_stride(ds));
+         for (x = 0; x < mode->width; x++) {
+@@ -232,14 +233,15 @@ static void ati_mach64_draw_8bpp(ATIMach64State *s, DisplaySurface *ds,
+  * (hw/display/macfb.c macfb_draw_line16).
+  */
+ static void ati_mach64_draw_16bpp(ATIMach64State *s, DisplaySurface *ds,
+-                                  const ATIMach64Mode *mode, bool rgb565)
++                                  const ATIMach64Mode *mode, bool rgb565,
++                                  int y0, int y1)
+ {
+     uint8_t *src = (uint8_t *)memory_region_get_ram_ptr(&s->vram) +
+-                   mode->fb_offset;
++                   mode->fb_offset + y0 * mode->pitch;
+     uint32_t *dst;
+     int x, y;
+ 
+-    for (y = 0; y < mode->height; y++) {
++    for (y = y0; y < y1; y++) {
+         dst = (uint32_t *)((uint8_t *)surface_data(ds) +
+                            y * surface_stride(ds));
+         for (x = 0; x < mode->width; x++) {
+@@ -268,14 +270,15 @@ static void ati_mach64_draw_16bpp(ATIMach64State *s, DisplaySurface *ds,
+ 
+ /* Packed 24bpp: three big-endian bytes per pixel, R first. */
+ static void ati_mach64_draw_24bpp(ATIMach64State *s, DisplaySurface *ds,
+-                                  const ATIMach64Mode *mode)
++                                  const ATIMach64Mode *mode,
++                                  int y0, int y1)
+ {
+     uint8_t *src = (uint8_t *)memory_region_get_ram_ptr(&s->vram) +
+-                   mode->fb_offset;
++                   mode->fb_offset + y0 * mode->pitch;
+     uint32_t *dst;
+     int x, y;
+ 
+-    for (y = 0; y < mode->height; y++) {
++    for (y = y0; y < y1; y++) {
+         dst = (uint32_t *)((uint8_t *)surface_data(ds) +
+                            y * surface_stride(ds));
+         for (x = 0; x < mode->width; x++) {
+@@ -308,14 +311,15 @@ static void ati_mach64_draw_24bpp(ATIMach64State *s, DisplaySurface *ds,
+  * without it this mode is mapped straight out of VRAM.
+  */
+ static void ati_mach64_draw_32bpp(ATIMach64State *s, DisplaySurface *ds,
+-                                  const ATIMach64Mode *mode)
++                                  const ATIMach64Mode *mode,
++                                  int y0, int y1)
+ {
+     uint8_t *src = (uint8_t *)memory_region_get_ram_ptr(&s->vram) +
+-                   mode->fb_offset;
++                   mode->fb_offset + y0 * mode->pitch;
+     uint32_t *dst;
+     int y;
+ 
+-    for (y = 0; y < mode->height; y++) {
++    for (y = y0; y < y1; y++) {
+         int x;
+ 
+         dst = (uint32_t *)((uint8_t *)surface_data(ds) +
+@@ -502,6 +506,107 @@ static void ati_mach64_overlay_composite(ATIMach64State *s, DisplaySurface *ds,
+     }
+ }
+ 
++static void ati_mach64_draw_rows(ATIMach64State *s, DisplaySurface *ds,
++                                 const ATIMach64Mode *mode, uint32_t pix_fmt,
++                                 int y0, int y1)
++{
++    switch (pix_fmt) {
++    case ATI_PIX_FMT_8BPP:
++        ati_mach64_draw_8bpp(s, ds, mode, y0, y1);
++        break;
++    case ATI_PIX_FMT_RGB555:
++        ati_mach64_draw_16bpp(s, ds, mode, false, y0, y1);
++        break;
++    case ATI_PIX_FMT_RGB565:
++        ati_mach64_draw_16bpp(s, ds, mode, true, y0, y1);
++        break;
++    case ATI_PIX_FMT_RGB888:
++        ati_mach64_draw_24bpp(s, ds, mode, y0, y1);
++        break;
++    case ATI_PIX_FMT_ARGB8888:
++        /* only reached with the overlay up -- see `shadow` below */
++        ati_mach64_draw_32bpp(s, ds, mode, y0, y1);
++        break;
++    default:
++        break;
++    }
++}
++
++/*
++ * Convert and report only what the guest has written since the last call.
++ * Converting the whole screen on every refresh costs a millisecond with the
++ * BQL held, and reporting it as changed makes a remote display encode a
++ * full frame each time although nothing moved.
++ */
++static void ati_mach64_update_dirty(ATIMach64State *s, DisplaySurface *ds,
++                                    const ATIMach64Mode *mode,
++                                    uint32_t pix_fmt, bool shadow)
++{
++    static const uint8_t bits[] = {
++        [ATI_PIX_FMT_8BPP] = 8, [ATI_PIX_FMT_RGB555] = 16,
++        [ATI_PIX_FMT_RGB565] = 16, [ATI_PIX_FMT_RGB888] = 24,
++        [ATI_PIX_FMT_ARGB8888] = 32,
++    };
++    hwaddr line = (hwaddr)mode->width * bits[pix_fmt] / 8;
++    g_autofree DirtyBitmapSnapshot *snap = NULL;
++    g_autofree uint32_t *old = NULL;
++    int n = mode->width, y, top = -1, left = n, right = 0;
++
++    snap = memory_region_snapshot_and_clear_dirty(&s->vram, mode->fb_offset,
++                                                  (hwaddr)mode->pitch *
++                                                  mode->height,
++                                                  DIRTY_MEMORY_VGA);
++    if (shadow) {
++        old = g_malloc(n * 4);
++    }
++    /*
++     * One row past the end closes the last rectangle. A dirty page spans
++     * several rows, and the drawing engine marks far more than it touches,
++     * so compare the pixels and report only what differs.
++     */
++    for (y = 0; y <= mode->height; y++) {
++        int l = n, r = 0;
++
++        if (y < mode->height &&
++            memory_region_snapshot_get_dirty(&s->vram, snap, mode->fb_offset +
++                                             (hwaddr)y * mode->pitch, line)) {
++            if (shadow) {
++                uint32_t *row = (uint32_t *)((uint8_t *)surface_data(ds) +
++                                             y * surface_stride(ds));
++
++                memcpy(old, row, n * 4);
++                ati_mach64_draw_rows(s, ds, mode, pix_fmt, y, y + 1);
++                if (memcmp(old, row, n * 4)) {
++                    for (l = 0; old[l] == row[l]; l++) {
++                    }
++                    for (r = n; old[r - 1] == row[r - 1]; r--) {
++                    }
++                }
++            } else {
++                l = 0;
++                r = n;
++            }
++        }
++        if (l < r) {
++            top = top < 0 ? y : top;
++            left = MIN(left, l);
++            right = MAX(right, r);
++        } else if (top >= 0) {
++            qemu_console_update(s->con, left, top, right - left, y - top);
++            top = -1;
++            left = n;
++            right = 0;
++        }
++    }
++}
++
++static void ati_mach64_invalidate_display(void *opaque)
++{
++    ATIMach64State *s = opaque;
++
++    s->full_redraw = true;
++}
++
+ static bool ati_mach64_update_display(void *opaque)
+ {
+     ATIMach64State *s = opaque;
+@@ -509,7 +614,7 @@ static bool ati_mach64_update_display(void *opaque)
+     DisplaySurface *ds;
+     uint8_t *ptr;
+     uint32_t pix_fmt;
+-    bool shadow, overlay;
++    bool shadow, overlay, full;
+ 
+     ati_mach64_get_mode(s, &mode);
+     trace_ati_mach64_update(mode.width, mode.height, mode.bpp,
+@@ -545,7 +650,11 @@ static bool ati_mach64_update_display(void *opaque)
+         s->mode_dirty = true;
+     }
+ 
++    /* The overlay changes without a write to the graphics under it. */
++    full = s->full_redraw || overlay;
++    s->full_redraw = false;
+     if (memcmp(&s->mode, &mode, sizeof(mode)) != 0 || s->mode_dirty) {
++        full = true;
+         s->mode = mode;
+         s->mode_dirty = false;
+         if (shadow) {
+@@ -560,28 +669,16 @@ static bool ati_mach64_update_display(void *opaque)
+         }
+         qemu_console_set_surface(s->con, ds);
+     }
++    ds = qemu_console_surface(s->con);
++    if (!full) {
++        ati_mach64_update_dirty(s, ds, &mode, pix_fmt, shadow);
++        return true;
++    }
++    memory_region_reset_dirty(&s->vram, mode.fb_offset,
++                              (hwaddr)mode.pitch * mode.height,
++                              DIRTY_MEMORY_VGA);
+     if (shadow) {
+-        ds = qemu_console_surface(s->con);
+-        switch (pix_fmt) {
+-        case ATI_PIX_FMT_8BPP:
+-            ati_mach64_draw_8bpp(s, ds, &mode);
+-            break;
+-        case ATI_PIX_FMT_RGB555:
+-            ati_mach64_draw_16bpp(s, ds, &mode, false);
+-            break;
+-        case ATI_PIX_FMT_RGB565:
+-            ati_mach64_draw_16bpp(s, ds, &mode, true);
+-            break;
+-        case ATI_PIX_FMT_RGB888:
+-            ati_mach64_draw_24bpp(s, ds, &mode);
+-            break;
+-        case ATI_PIX_FMT_ARGB8888:
+-            /* only reached with the overlay up -- see `shadow` above */
+-            ati_mach64_draw_32bpp(s, ds, &mode);
+-            break;
+-        default:
+-            break;
+-        }
++        ati_mach64_draw_rows(s, ds, &mode, pix_fmt, 0, mode.height);
+         if (overlay) {
+             ati_mach64_overlay_composite(s, ds, &mode);
+         }
+@@ -592,6 +689,7 @@ static bool ati_mach64_update_display(void *opaque)
+ }
+ 
+ static const GraphicHwOps ati_mach64_gfx_ops = {
++    .invalidate = ati_mach64_invalidate_display,
+     .gfx_update = ati_mach64_update_display,
+ };
+ 
+@@ -1302,6 +1400,7 @@ static void ati_mach64_set_palette_color(ATIMach64State *s, uint8_t index,
+     s->palette[index][0] = r;
+     s->palette[index][1] = g;
+     s->palette[index][2] = b;
++    s->full_redraw = true;
+ }
+ 
+ /*
+@@ -1781,8 +1880,10 @@ static void ati_mach64_mmio_write(void *opaque, hwaddr addr, uint64_t data,
+     case ATI_CRTC_V_TOTAL_DISP:
+     case ATI_CRTC_OFF_PITCH:
+     case ATI_CRTC_GEN_CNTL:
+-        s->regs[reg_num] = word;
+-        s->mode_dirty = true;
++        if (s->regs[reg_num] != word) {
++            s->regs[reg_num] = word;
++            s->mode_dirty = true;
++        }
+         return;
+     case ATI_CRTC_INT_CNTL:
+     {
+diff --git a/hw/display/ati_mach64_2d.c b/hw/display/ati_mach64_2d.c
+index dae8854..cada5b9 100644
+--- a/hw/display/ati_mach64_2d.c
++++ b/hw/display/ati_mach64_2d.c
+@@ -717,7 +717,7 @@ void ati_mach64_2d_op(ATIMach64State *s)
+     if (ati_mach64_2d_scale(s, frgd_src, dst_x, dst_y, w, h, dst_base,
+                             dst_pitch, bpp, sc_left, sc_right, sc_top,
+                             sc_bottom)) {
+-        return;
++        goto done;
+     }
+ 
+     if (bpp == 0 || dst_pitch == 0 ||
+@@ -1004,9 +1004,16 @@ void ati_mach64_2d_op(ATIMach64State *s)
+     g_free(rowbuf);
+ 
+ done:
+-    memory_region_set_dirty(&s->vram,
+-                            dst_base + (uint64_t)dst_y * dst_pitch * bpp,
+-                            (uint64_t)h * dst_pitch * bpp);
++    {
++        int64_t from = (int64_t)dst_base + (int64_t)dst_y * dst_pitch * bpp;
++        int64_t to = from + (int64_t)h * dst_pitch * bpp;
++
++        from = MAX(from, 0);
++        to = MIN(to, ATI_MACH64_VRAM_SIZE);
++        if (from < to) {
++            memory_region_set_dirty(&s->vram, from, to - from);
++        }
++    }
+ }
+ 
+ /*
+diff --git a/hw/display/ati_mach64_int.h b/hw/display/ati_mach64_int.h
+index 2e3e7ce..5f98e6d 100644
+--- a/hw/display/ati_mach64_int.h
++++ b/hw/display/ati_mach64_int.h
+@@ -130,6 +130,7 @@ struct ATIMach64State {
+ 
+     ATIMach64Mode mode;
+     bool mode_dirty;
++    bool full_redraw;     /* palette or console asks for every row again */
+     bool overlay_shown;   /* the video overlay was composited last frame */
+ 
+     /*
+-- 
+2.56.1
+

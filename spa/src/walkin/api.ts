@@ -112,12 +112,27 @@ export function claimWalkin(os?: string): Promise<WalkinClaim | WalkinQueued> {
   );
 }
 
-export function resetWalkin(clone: string): Promise<WalkinClaim | WalkinQueued> {
+function resetWalkin(clone: string): Promise<WalkinClaim | WalkinQueued> {
   return withFixture(
     '/walkin/reset',
     () => call<WalkinClaim | WalkinQueued>('/walkin/reset', { clone }),
     () => walkinFixture.reset(clone),
   );
+}
+
+/**
+ * A fresh machine in place of `clone`. `/walkin/reset` is for accounts
+ * (scripts/serve/auth/gate.py ANON_PATHS); a visitor without one gives the
+ * machine back and takes the next, which keeps their time running as it was.
+ */
+export async function freshCopy(os: string, clone: string): Promise<WalkinClaim | WalkinQueued> {
+  try {
+    return await resetWalkin(clone);
+  } catch (error) {
+    if (!(error instanceof WalkinApiError) || error.status !== 401) throw error;
+    await releaseWalkin(clone);
+    return claimWalkin(os);
+  }
 }
 
 /**

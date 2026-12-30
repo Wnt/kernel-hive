@@ -179,9 +179,14 @@ const TYPES: Type[] = [
     hd: { kit: 'wd102aa', rpm: 5400, seek: [2, 9.5], head: 1.18, body: 2090, level: 0.7 },
     cd: { kit: 'cdrom', turn: 1.32, head: 1.1, body: 330, level: 1.2 } },
   // Compaq Deskpro EN
-  { stations: 'chokanji reactos win2000', box: { lid: 6000, ring: 510, level: 0.65 },
+  { stations: 'chokanji reactos', box: { lid: 6000, ring: 510, level: 0.65 },
     fd0: { kit: 'necfd1231b', step: 3, head: 1, body: 1270, level: 3.1 },
     hd: { kit: 'deskstar', rpm: 7200, seek: [1.2, 8.9], head: 0.94, body: 490, level: 0.97 },
+    cd: { kit: 'cdrom', turn: 1.35, head: 1.11, body: 750, level: 0.78 } },
+  // Silicon Graphics 540
+  { stations: 'win2000', box: { lid: 6000, ring: 260, level: 0.6 },
+    fd0: { kit: 'necfd1231b', step: 3, head: 1, body: 1270, level: 3.1 },
+    hd: { kit: 'deskstar', rpm: 7200, seek: [1.2, 8.9], head: 0.9, body: 620, level: 0.95 },
     cd: { kit: 'cdrom', turn: 1.35, head: 1.11, body: 750, level: 0.78 } },
   // Dell Dimension 8100
   { stations: 'aros freebsd411 helenos kolibrios ubuntu winxp', box: { lid: 5000, ring: 285, level: 0.55 },
@@ -209,6 +214,10 @@ const TYPES: Type[] = [
   { stations: 'aux macos753', box: { lid: 5000, ring: 405, level: 0.55 },
     hd: { kit: 'hdddosbox', rpm: 4500, seek: [3, 12], head: 1.04, body: 1370, level: 0.86 },
     cd: { kit: 'cdrom', turn: 0.85, trayless: true, head: 0.86, body: 380, level: 1.1 } },
+  // Power Macintosh 9500
+  { stations: 'copland', box: { lid: 5000, ring: 330, level: 0.55 },
+    hd: { kit: 'wd102aa', rpm: 5400, seek: [2, 10], head: 1.1, body: 1200, level: 0.8 },
+    cd: { kit: 'cdrom', turn: 0.9, head: 0.88, body: 520, level: 1 } },
   // Power Macintosh G3 All-in-One
   { stations: 'g3aio', box: { lid: 5000, ring: 270, level: 0.6 },
     hd: { kit: 'wd102aa', rpm: 5400, seek: [2, 9.5], head: 1.4, body: 1550, level: 0.7 },
@@ -292,8 +301,12 @@ const TYPES: Type[] = [
   { stations: 'win2008', box: { lid: 6000, ring: 200, level: 0.6 },
     hd: { kit: 'toshibahdwr', rpm: 15000, seek: [0.4, 3.8], head: 1.35, body: 2350, level: 1.6 },
     cd: { kit: 'cdrom', turn: 1.12, head: 0.95, body: 760, level: 0.9 } },
+  // AlphaServer GS320
+  { stations: 'tru64', box: { lid: 6500, ring: 110, level: 0.6 },
+    hd: { kit: 'hdddosbox', rpm: 7200, seek: [1, 8], head: 1.4, body: 1920, level: 0.9 },
+    cd: { kit: 'cdrom', turn: 1.2, head: 1, body: 1870, level: 0.77 } },
   // AlphaServer ES40
-  { stations: 'tru64 w2kalpha', box: { lid: 6500, ring: 140, level: 0.6 },
+  { stations: 'w2kalpha', box: { lid: 6500, ring: 140, level: 0.6 },
     hd: { kit: 'hdddosbox', rpm: 7200, seek: [1, 8], head: 1.4, body: 1920, level: 0.9 },
     cd: { kit: 'cdrom', turn: 1.2, head: 1, body: 1870, level: 0.77 } },
   // IBM System p5 550Q

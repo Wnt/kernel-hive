@@ -15,6 +15,7 @@ import socket
 import subprocess
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 
@@ -24,12 +25,13 @@ ENSURE = REPO / "streamhost/scripts/ensure-station-qemu.sh"
 
 
 class FakeQmp(threading.Thread):
-    """Answers every command, records it, and can fail the first `cont`."""
+    """Answers every command and records it. A guest that is `off` refuses `cont` until
+    it has been reset, as QEMU does after a power-off under -no-shutdown."""
 
-    def __init__(self, path: Path, first_cont_fails: bool = False):
+    def __init__(self, path: Path, off: bool = False):
         super().__init__(daemon=True)
         self.seen: list[str] = []
-        self.fail_cont = first_cont_fails
+        self.off = off
         self.server = socket.socket(socket.AF_UNIX)
         self.server.bind(str(path))
         self.server.listen(4)
@@ -54,11 +56,14 @@ class FakeQmp(threading.Thread):
             name = m.get("arguments", {}).get("command-line", m["execute"])
             self.seen.append(name)
             if name == "cont":
-                if self.fail_cont:
-                    self.fail_cont = False
-                    send({"error": {"class": "GenericError", "desc": "reset required"}})
+                if self.off:
+                    send({"error": {"class": "GenericError", "desc": "Resetting the Virtual Machine is required"}})
                     continue
                 send({"event": "RESUME"})
+            if name == "system_reset":
+                self.off = False
+                send({"event": "RESET"})  # QEMU sends it before or after its answer
+                time.sleep(0.1)
             send({"return": "" if m["execute"] == "human-monitor-command" else {}})
 
 
@@ -100,10 +105,10 @@ class ResetOfAPausedGuest(Station):
         self.assertEqual(q.seen, ["qmp_capabilities", "cont", "loadvm golden", "cont"])
 
     def test_a_guest_that_cannot_run_on_is_still_restored(self):
-        q = self.qmp(first_cont_fails=True)
+        q = self.qmp(off=True)
         r = self.reset()
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(q.seen[2:], ["loadvm golden", "cont"])
+        self.assertEqual(q.seen[2:], ["system_reset", "loadvm golden", "cont"])
 
     def test_what_the_last_visitor_printed_is_emptied(self):
         (self.dir / "station.env").write_text("SH_RESET_EMPTY=printer.png\n")

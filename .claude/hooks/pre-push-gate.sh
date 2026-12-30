@@ -328,13 +328,20 @@ else
     bash -c 'cd streamhost && cargo fmt --all --check && cargo clippy --all-targets -- -D warnings'
 fi
 
-if ! touches '\.py$'; then
+# A missing ruff is a failure, not a skip: a lint error reached main that way
+# (2026-12-30). Found beside this file, like the box state below.
+# shellcheck disable=SC2317 # stage calls it
+python_lint() { "$RUFF" check . scripts/labctl && "$RUFF" format --check scripts; }
+if ! touches '\.py$|^scripts/labctl$|^ruff\.toml$'; then
   echo "== Python lint == not owed (no Python in the pushed range)"
-elif ! have ruff; then
-  echo "== Python lint == SKIPPED: ruff not found (CI covers this)"
+elif ! RUFF="$("$gate_dir/../../scripts/lint/ruff-pinned.sh")"; then
+  echo "== Python lint == FAIL: CI's version of ruff is not here and could not be fetched (see above)"
+  FAILED_STAGES+=("Python lint (no ruff)")
+  fail=1
 else
-  stage "Python lint (ruff)" "ruff check --fix scripts && ruff format scripts" \
-    bash -c 'ruff check scripts && ruff format --check scripts'
+  # what CI runs in lint.yml and quality.yml
+  stage "Python lint (ruff)" "$RUFF check --fix . scripts/labctl && $RUFF format scripts" \
+    python_lint
 fi
 
 # Shell: the eligible list is committed-only (no sibling's untracked file), and

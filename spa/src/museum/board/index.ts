@@ -17,14 +17,15 @@ import { CBM610, CBM8032, PET2001 } from './petBoards';
 import { QL, SPECTRUM, ZX81 } from './sinclairBoards';
 import { SYMBOLICS } from './symbolicsBoard';
 import { IBM3278, VIP7801, VT100, VT100_PACKS, VT52 } from './terminalBoards';
-import { FM_TOWNS, HP_ENHANCED, NEWS, NEXT, SGI_AT101, SGI_GRANITE, SGI_INDY, SGI_SLATE, SUN_COMPACT_1, SUN_TYPE_5, SUN_TYPE_7 } from './workstationBoards';
+import { FM_TOWNS, HP_ENHANCED, NEWS, NEXT, SGI_540, SGI_AT101, SGI_GRANITE, SGI_INDY, SGI_SLATE, SUN_COMPACT_1, SUN_TYPE_5, SUN_TYPE_7 } from './workstationBoards';
 import { ALTO, PERQ, STAR, XEROX_1186, XEROX_6085 } from './xeroxBoards';
 
 /** The machines whose model stands behind one of these keyboards. The others have the page's own (OnScreenKeyboard). */
 const STATIONS: [Board, string[]][] = [
   [MODEL_M, ['win311', 'freedos', 'os2warp', 'aix432', 'p5550q', 'pcgeos', 'minix2', 'ps2m80']],
   [GATEWAY, ['win95', 'slackware', 'magiccap', 'tinycore']],
-  [COMPAQ, ['win2000', 'reactos', 'chokanji', 'tru64', 'w2kalpha', 'proliant380']],
+  [SGI_540, ['win2000']],
+  [COMPAQ, ['reactos', 'chokanji', 'tru64', 'w2kalpha', 'proliant380']],
   [QUIETKEY, ['winxp', 'ubuntu', 'freebsd411', 'helenos', 'kolibrios', 'aros']],
   [HP_KU0316, ['pcbsd', 'redstar2', 'redstar3', 'templeos', 'toaruos', 'alpine', 'qnx', 'openvms', 'win2008']],
   [QUIETKEY_LIGHT, ['rhapsody', 'debian22', 'suse64', 'redhat62']],
@@ -75,10 +76,10 @@ const STATIONS: [Board, string[]][] = [
   [MPF2, ['mpf2']],
   [M0110, ['macsys1']],
   [LISA, ['lisa']],
-  [EXTENDED_II, ['aux', 'macos753', 'g3aio']],
+  [EXTENDED_II, ['aux', 'macos753', 'copland', 'g3aio']],
   [APPLE_PRO, ['macos9', 'macosx', 'g4cube']],
-  [APPLE_WHITE, ['g5']],
-  [APPLE_ALUMINIUM, ['xserve', 'xserve2008']],
+  [APPLE_WHITE, ['g5', 'xserve']],
+  [APPLE_ALUMINIUM, ['xserve2008']],
   [HP_ENHANCED, ['hpuxvue', 'c3700']],
   [HP_ITF, ['hp370']],
   [SGI_AT101, ['irix', 'indigo2']],

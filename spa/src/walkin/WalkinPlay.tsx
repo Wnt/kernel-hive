@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import StreamView from '../ui/grid/StreamView';
 import type { OSBinding } from '../three/archetypeRegistry';
 import type { WalkinClaim, WalkinState } from '../data/walkinTypes';
-import { claimWalkin, engageWalkin, fetchWalkinState, releaseWalkin, resetWalkin } from './api';
+import { claimWalkin, engageWalkin, fetchWalkinState, freshCopy, releaseWalkin } from './api';
 import {
   phaseAfterClaim,
   phaseAfterClaimError,
@@ -81,7 +81,7 @@ export default function WalkinPlay() {
       telRef.current?.claiming({ reset: again });
       try {
         const held = claimRef.current;
-        const result = again && held ? await resetWalkin(held.clone) : await claimWalkin(os);
+        const result = again && held ? await freshCopy(os, held.clone) : await claimWalkin(os);
         const next = phaseAfterClaim(result);
         if (next.kind === 'queued') {
           telRef.current?.queued();

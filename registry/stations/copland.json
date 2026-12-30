@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 1,
+  "id": "copland",
+  "era_year": 1996,
+  "stationDir": "copland",
+  "lifecycle": "production",
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 163,
+        "prelude": "",
+        "value": {
+          "key": "copland",
+          "script": "tiles/copland.sh",
+          "outputDir": "streamhost/assets/copland",
+          "class": "licensed",
+          "estimated": "~1m",
+          "automation": "supplied",
+          "produces": "copland-base.qcow2 (Copland D11E4 with its checkpoint), the ROMs and the NVRAM, hash verified; made on the development Mac (docs/guests/copland.md)",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "actionMap": {
+      "key": "copland",
+      "value": {
+        "os": "Copland D11E4 (Power Macintosh 9500)",
+        "win": "qemu",
+        "mouse": "finder-desktop",
+        "kbd": "cmd:n",
+        "kbd_reset": "Escape",
+        "kbd_note": "a program or the Finder must be in front",
+        "audio_trigger": null,
+        "validated": false,
+        "note": "1152x870, absolute pointer: kh-ramabs writes the 16.16 coordinate that Copland draws from. No sound in this release. TCG station on /opt/qemu-museum-17."
+      }
+    },
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/copland",
+      "qmp": "/data/vms/streamhost/stations/copland/qmp.sock",
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_kind": "none",
+      "exec_user": null,
+      "exec_key": null,
+      "console": "fb",
+      "udp_port": 54161,
+      "notes": "No commands: Copland has no command interpreter. The pointer is ABSOLUTE through kh-ramabs on ptr.sock (ramabs/1): while the daemon is connected no other tool may move the mouse. Reset = loadvm golden."
+    }
+  },
+  "render": {
+    "stationsManifestOrder": 163,
+    "bindingOrder": 170,
+    "goldenOrder": 163,
+    "bringUpGroup": 7,
+    "signalOrder": 163,
+    "actionMapOrder": 86,
+    "stationsManifestPrelude": "\n# copland (slot 161): Copland D11E4 on a Power Macintosh 9500, TCG.\n",
+    "bindingPrelude": ""
+  },
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54161,
+    "fps": 30,
+    "audio": false,
+    "touch": false,
+    "pointer": {
+      "transport": "abs",
+      "backend": "ramabs",
+      "method": "qemu-guestram-abswrite",
+      "absolute": true,
+      "present": true,
+      "device": "adb-mouse",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 161
+  },
+  "guestDoc": "docs/guests/copland.md",
+  "credentialsRef": "guest/copland",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "copland",
+      "SH_QMP": "/data/vms/streamhost/stations/copland/qmp.sock",
+      "SH_PORT": "54161",
+      "SH_FPS": "30",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_CURSOR_OFF_X": "0",
+      "SH_CURSOR_OFF_Y": "0",
+      "SH_AUDIO": "off",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/copland/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/copland/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10"
+    },
+    "bringUpOrder": 170,
+    "vmidLabel": 161,
+    "qemu": {
+      "mode": "verbatim",
+      "emitArgs": [
+        "--tile",
+        "copland",
+        "--vmid",
+        "161",
+        "--udp",
+        "54161",
+        "--pointer",
+        "abs",
+        "--input-backend",
+        "ramabs",
+        "--cursor-scale",
+        "1.0",
+        "--cursor-off-x",
+        "0",
+        "--cursor-off-y",
+        "0",
+        "--audio",
+        "off",
+        "--fps",
+        "30",
+        "--launcher-file",
+        "$T/copland/qemu-streamhost.sh",
+        "--env-append-file",
+        "$T/copland/station.env.fixture"
+      ],
+      "deviceSetId": "copland-pm9500",
+      "launcher": "streamhost/stations/copland/qemu-streamhost.sh",
+      "envFixture": "streamhost/stations/copland/station.env.fixture",
+      "binary": "/opt/qemu-museum-17/bin/qemu-system-ppc",
+      "machine": "pm9500",
+      "accel": "tcg",
+      "cpu": "604e",
+      "memoryMB": 64,
+      "smp": 1,
+      "vga": "ATI Mach64 GT",
+      "deviceSetSummary": [
+        "/opt/qemu-museum-17/bin/qemu-system-ppc",
+        "-M pm9500,nvram=$D/nvram.bin,copland-nvram=$A/nvram.bin -m 64 -bios $A/pm9500.rom",
+        "-device ati-mach64-gt,bus=bandit@f2000000,addr=0xd,device-id=0x4758,romfile=$A/ati_mach_gt.rom",
+        "-device scsi-hd,drive=hd,bus=scsi.0,scsi-id=0",
+        "-rtc base=1996-10-05T12:00:00",
+        "-chardev socket,id=ptr0,path=$D/ptr.sock,server=on,wait=off",
+        "-device kh-ramabs,chardev=ptr0,addr=0x12e3038,watch=0x744930,layout=fixed32be,publish=watch,width=1152,height=870,settle-ms=8",
+        "-nic user,restrict=on -display dbus,p2p=on -audio none",
+        "-loadvm golden -S (when the checkpoint exists)",
+        "-qmp unix:$D/qmp.sock,server=on,wait=off -pidfile $D/qemu.pid"
+      ],
+      "launcherParity": {
+        "status": "byte-identical",
+        "reason": "the tracked verbatim launcher is the deployed launcher; the checkpoint was taken on the development Mac with the same device set"
+      },
+      "pointerRamAddress": {
+        "addr": "0x012e3038",
+        "layout": "fixed32be",
+        "publish": "watch",
+        "durability": "per-golden",
+        "derivedAgainstGolden": "copland-base.qcow2, golden of 2026-12-30",
+        "note": "Guest-physical address of the pair of 16.16 numbers that Copland draws the pointer from on every frame. The copy at 0x00744930 (watch) proves that a move was taken. Both change with every cold boot: scripts/build-guests/copland/findptr.py finds them again. With a wrong address the device refuses to write."
+      },
+      "qemuBuild": {
+        "prefix": "/opt/qemu-museum-17",
+        "forkUrl": "github.com/cat7/qemu-oldworld-rom",
+        "forkBranch": "copland",
+        "forkCommit": "970be806c3594b2bca36448237cee388eaab1655",
+        "patches": [
+          "streamhost/qemu-patches/copland-cat7/0001-pm9500-make-savevm-loadvm-restore-a-running-guest.patch",
+          "streamhost/qemu-patches/copland-cat7/0002-Museum-build-absolute-pointer-fast-display-poll-clea.patch",
+          "streamhost/qemu-patches/copland-cat7/0003-ati_mach64-update-the-display-from-the-dirty-bitmap.patch",
+          "streamhost/qemu-patches/copland-cat7/0004-accel-tcg-keep-the-translations-that-a-loadvm-does-n.patch",
+          "streamhost/qemu-patches/copland-cat7/0005-system-a-guest-that-shuts-down-or-restarts-can-go-ba.patch"
+        ],
+        "configure": "docs/guests/copland.md",
+        "binarySha256": "73c66cfa493975ef0b9be4067d3a0b670d58318065c5646573bdf08405b5a922",
+        "note": "The only branch of QEMU in which Copland reaches the Finder. ppc only. A checkpoint of this station needs this build."
+      }
+    }
+  },
+  "reset": {
+    "stationDir": "copland",
+    "pointer": "abs",
+    "touch": false,
+    "resetMode": "loadvm",
+    "snapshot": "golden",
+    "mouse": "Restored clone 2026-12-30: 6 of 6 points exact. Not yet tried from a browser.",
+    "keyboard": "Not yet tried from a browser.",
+    "fixture": "Copland Finder at 1152x870 with the window of programs open; every program had been used once before the checkpoint, so that the first menu is quick"
+  },
+  "spa": {
+    "archetypeId": "beige-tower-crt",
+    "transport": "streamhost",
+    "accentColor": "#6b4fa3",
+    "eraLabel": "1996 · Copland D11E4",
+    "pointerRel": false
+  },
+  "museum": {
+    "id": "copland",
+    "displayName": "Copland",
+    "year": 1996,
+    "lineage": "Mac OS (never released)",
+    "arch": "PowerPC 604, 32-bit",
+    "ramMB": 64,
+    "era": "1990s",
+    "accent": "#6b4fa3",
+    "eraSoftware": [
+      "Copland D11E4",
+      "Finder",
+      "SimpleText",
+      "GXSlidemaster",
+      "Gerbils!",
+      "Eric's Solitaire"
+    ],
+    "periodBrowser": "None",
+    "iconicApps": [
+      "Finder",
+      "SimpleText",
+      "Gerbils!",
+      "GXSlidemaster"
+    ],
+    "blurb": "The Macintosh system Apple worked on for years and never sold. Ride a roller coaster in Gerbils! or play a hand of solitaire.",
+    "notes": "An unfinished test release for programmers. It has no sound, and little beyond the programs in the open window works in it. If something stops, a reset brings the desktop back."
+  },
+  "emulator": {
+    "family": "QEMU",
+    "version": "11.1.50",
+    "source": "github.com/cat7/qemu-oldworld-rom branch copland with streamhost/qemu-patches/copland-cat7, in /opt/qemu-museum-17",
+    "driver": "pm9500"
+  },
+  "ui": "desktop",
+  "network": {
+    "status": "none",
+    "note": "The machine has no network card."
+  },
+  "notes": [
+    "The disk and the ROMs are carried in by hand; docs/guests/copland.md has their origin and the hashes."
+  ]
+}

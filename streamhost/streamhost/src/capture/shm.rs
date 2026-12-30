@@ -78,6 +78,8 @@ const MAGIC: u32 = 0x3142_4649; // 'IFB1'
 const WAIT_FIRST_FRAME: std::time::Duration = std::time::Duration::from_secs(120);
 /// Bound on seqlock retries for one frame before we simply wait for the next.
 const MAX_TEARS: u32 = 16;
+/// How often the path is checked for a file other than the mapped one.
+const LOOK_AGAIN: std::time::Duration = std::time::Duration::from_millis(500);
 
 /// Map a producer-published framebuffer file and stream it into a `Capture`.
 /// Returns once the first frame has been read so `main.rs` can log real
@@ -122,6 +124,8 @@ struct Mapping {
     w: u32,
     h: u32,
     stride: u32,
+    /// Device and inode: which file this is a mapping of.
+    file: (u64, u64),
 }
 
 impl Drop for Mapping {
@@ -156,7 +160,9 @@ fn try_map(path: &str) -> anyhow::Result<Option<Mapping>> {
         Err(e) => return Err(e).context("open shm framebuffer file"),
     };
     use std::os::fd::AsRawFd;
-    let size = f.metadata().context("stat shm framebuffer file")?.len() as usize;
+    use std::os::unix::fs::MetadataExt;
+    let meta = f.metadata().context("stat shm framebuffer file")?;
+    let size = meta.len() as usize;
     if size <= HEADER {
         return Ok(None);
     }
@@ -185,6 +191,7 @@ fn try_map(path: &str) -> anyhow::Result<Option<Mapping>> {
         w: 0,
         h: 0,
         stride: 0,
+        file: (meta.dev(), meta.ino()),
     };
     let (magic, ver, w, h, stride, bpp) =
         (m.hdr(0), m.hdr(1), m.hdr(2), m.hdr(3), m.hdr(4), m.hdr(5));
@@ -207,6 +214,14 @@ fn try_map(path: &str) -> anyhow::Result<Option<Mapping>> {
     m.h = h;
     m.stride = stride;
     Ok(Some(m))
+}
+
+/// True when `path` is no longer the file `map` maps. Iris makes a NEW file when the
+/// screen changes size (a restore into 1600x1024 past the PROM's 1280x1024), and the
+/// old one, which nothing writes to any more, keeps its header for ever.
+fn replaced(path: &str, map: &Mapping) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    std::fs::symlink_metadata(path).is_ok_and(|m| (m.dev(), m.ino()) != map.file)
 }
 
 fn capture_loop(
@@ -243,8 +258,26 @@ fn capture_loop(
     let mut last_seq = u64::MAX;
     let mut first_tx = Some(first_tx);
     let mut tears: u32 = 0;
+    // The first frame of a mapping is taken whether or not its header calls it dirty.
+    let mut fresh = true;
+    let mut looked = std::time::Instant::now();
 
     loop {
+        if looked.elapsed() >= LOOK_AGAIN {
+            looked = std::time::Instant::now();
+            if replaced(path, &map) {
+                // Not ready yet: the old mapping stays, and the next look tries again.
+                if let Ok(Some(m)) = try_map(path) {
+                    eprintln!(
+                        "[shmcap] the producer made a new file: {}x{} -> {}x{}",
+                        map.w, map.h, m.w, m.h
+                    );
+                    map = m;
+                    last_seq = u64::MAX;
+                    fresh = true;
+                }
+            }
+        }
         let seq = map.seq();
         if seq == last_seq || seq & 1 == 1 {
             std::thread::sleep(poll);
@@ -266,6 +299,7 @@ fn capture_loop(
                     );
                     map = m;
                     last_seq = u64::MAX;
+                    fresh = true;
                 }
                 Ok(None) => std::thread::sleep(poll),
                 Err(e) => return Err(e),
@@ -275,12 +309,12 @@ fn capture_loop(
 
         // An unchanged frame costs nothing: the producer already told us via the
         // dirty rect it carried out of its whole-frame render cache. The FIRST
-        // frame is exempt — a daemon started against an already-idle guest (the
+        // frame of a mapping is exempt — a daemon started against an already-idle guest (the
         // IRIX login chooser is perfectly static, and a station relaunch lands
         // exactly there) would otherwise never see a dirty frame, never report
         // geometry, and never come up at all.
         let (dx0, dy0, dx1, dy1) = (map.hdr(8), map.hdr(9), map.hdr(10), map.hdr(11));
-        if (dx1 <= dx0 || dy1 <= dy0) && first_tx.is_none() {
+        if (dx1 <= dx0 || dy1 <= dy0) && !fresh {
             last_seq = seq;
             std::thread::sleep(poll);
             continue;
@@ -328,6 +362,7 @@ fn capture_loop(
         }
         tears = 0;
         last_seq = seq;
+        fresh = false;
 
         let notify = {
             let mut s = state.lock().unwrap();
@@ -481,5 +516,42 @@ mod tests {
         let a = frame(4, 4);
         let b = vec![9u8; 4 * 4 * 4];
         assert_eq!(changed_bbox(&a, &b, 4, 4), Some((0, 0, 4, 4)));
+    }
+
+    /// One published frame: a header that calls nothing dirty, then one colour.
+    fn publish(path: &std::path::Path, w: u32, h: u32, colour: u8) {
+        let mut b = Vec::new();
+        for v in [super::MAGIC, 1, w, h, w * 4, 32, 2, 0, 0, 0, 0, 0] {
+            b.extend_from_slice(&v.to_ne_bytes());
+        }
+        b.resize(super::HEADER, 0);
+        b.resize(super::HEADER + (w * h * 4) as usize, colour);
+        let new = path.with_extension("new");
+        std::fs::write(&new, b).unwrap();
+        std::fs::rename(&new, path).unwrap();
+    }
+
+    #[tokio::test]
+    async fn a_new_file_at_the_path_is_followed() {
+        // The O2: black at the PROM's size, then another file with the desktop, which rests.
+        let path = std::env::temp_dir().join(format!("kh-shm-replaced-{}", std::process::id()));
+        publish(&path, 16, 8, 0);
+        let cap = super::connect_shm(path.to_str().unwrap(), 1, true)
+            .await
+            .unwrap();
+        publish(&path, 20, 8, 7);
+        let end = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        let seen = loop {
+            let seen = {
+                let s = cap.state.lock().unwrap();
+                (s.fb_w, s.fb_h, s.fb.first().copied())
+            };
+            if seen == (20, 8, Some(7)) || std::time::Instant::now() > end {
+                break seen;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        };
+        std::fs::remove_file(&path).unwrap();
+        assert_eq!(seen, (20, 8, Some(7)));
     }
 }

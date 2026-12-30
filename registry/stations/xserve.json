@@ -188,7 +188,7 @@
       "Terminal"
     ],
     "blurb": "A flat Mac that looks after the files, web pages and chat of an office. Here you run it for an invented print studio.",
-    "notes": "See docs/guests/xserve.md. The machine in the hall is the Intel model of 2008; the emulated one is an Xserve G4. The print studio is invented."
+    "notes": "See docs/guests/xserve.md. The machine in the hall is an Xserve G4 with an Xserve RAID. The print studio is invented."
   },
   "emulator": {
     "family": "QEMU",

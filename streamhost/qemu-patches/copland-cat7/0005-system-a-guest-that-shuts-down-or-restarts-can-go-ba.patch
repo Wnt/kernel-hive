@@ -1,0 +1,78 @@
+From 7b7686b0befe02c9e68db688a104eedb66a071c1 Mon Sep 17 00:00:00 2001
+From: Jonni Madekivi <jonni@madekivi.fi>
+Date: Wed, 30 Dec 2026 03:52:05 +0200
+Subject: [PATCH 5/5] system: a guest that shuts down or restarts can go back
+ to its checkpoint
+
+With KH_GUEST_OFF_LOADVM=NAME a shutdown or a reset that the guest itself
+asked for loads the snapshot NAME and goes on. Copland's own restart would
+move the pointer's address in RAM, and its shutdown ended the emulator.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ system/runstate.c | 28 ++++++++++++++++++++++++++--
+ 1 file changed, 26 insertions(+), 2 deletions(-)
+
+diff --git a/system/runstate.c b/system/runstate.c
+index d3e64d2..aff938b 100644
+--- a/system/runstate.c
++++ b/system/runstate.c
+@@ -35,6 +35,7 @@
+ #include "hw/core/resettable.h"
+ #include "migration/misc.h"
+ #include "migration/postcopy-ram.h"
++#include "migration/snapshot.h"
+ #include "monitor/monitor.h"
+ #include "net/net.h"
+ #include "net/vhost_net.h"
+@@ -1037,6 +1038,29 @@ void qemu_system_debug_request(void)
+     qemu_notify_event();
+ }
+ 
++/*
++ * Museum: a visitor who chooses Shut Down or Restart in the guest gets the
++ * checkpoint named by KH_GUEST_OFF_LOADVM back, still running. Without the
++ * variable, or if the checkpoint does not load, all goes on as usual.
++ */
++static bool guest_off_loadvm(ShutdownCause cause)
++{
++    const char *name = getenv("KH_GUEST_OFF_LOADVM");
++    Error *err = NULL;
++
++    if (!name || (cause != SHUTDOWN_CAUSE_GUEST_SHUTDOWN &&
++                  cause != SHUTDOWN_CAUSE_GUEST_RESET)) {
++        return false;
++    }
++    vm_stop(RUN_STATE_RESTORE_VM);
++    if (!load_snapshot(name, NULL, false, NULL, &err)) {
++        error_report_err(err);
++        return false;
++    }
++    load_snapshot_resume(RUN_STATE_RUNNING);
++    return true;
++}
++
+ static bool main_loop_should_exit(int *status)
+ {
+     RunState r;
+@@ -1049,7 +1073,7 @@ static bool main_loop_should_exit(int *status)
+         qemu_system_suspend();
+     }
+     request = qemu_shutdown_requested();
+-    if (request) {
++    if (request && !guest_off_loadvm(request)) {
+         qemu_kill_report();
+         qemu_system_shutdown(request);
+         if (shutdown_action == SHUTDOWN_ACTION_PAUSE) {
+@@ -1065,7 +1089,7 @@ static bool main_loop_should_exit(int *status)
+         }
+     }
+     request = qemu_reset_requested();
+-    if (request) {
++    if (request && !guest_off_loadvm(request)) {
+         pause_all_vcpus();
+         qemu_system_reset(request);
+         resume_all_vcpus();
+-- 
+2.56.1
+

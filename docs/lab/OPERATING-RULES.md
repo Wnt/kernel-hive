@@ -202,7 +202,7 @@ caused — it is a bidirectional ledger and a stale entry fails too.
 
 - TS/JS — `cd spa && npx eslint . --max-warnings=0 && npx knip` (+ `npm run build`)
 - Rust — `cd streamhost && cargo fmt --all --check && cargo clippy --all-targets -- -D warnings`
-- Python — `ruff check scripts && ruff format --check scripts`
+- Python — `ruff check . scripts/labctl && ruff format --check scripts`
 - Bash — `mapfile -t files < <(bash scripts/lint/shell-sources.sh) && shfmt -d "${files[@]}" && shellcheck "${files[@]}"`
 - All — `node scripts/check-file-size.mjs --strict` and `make station-registry-check`
 

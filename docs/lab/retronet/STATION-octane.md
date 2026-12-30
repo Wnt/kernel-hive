@@ -47,7 +47,7 @@ then `retronet-finish.sh`, which clears left-over windows and halts. The emulato
 - **Printing from programs**: `scripts/sgi/print-apps.sh`, run in the guest as root, gives `hpm477` to the programs with
   settings of their own: xpdf (also as `acroread`) and GSview. Each had an empty or a wrong print command.
   jot, NEdit, ImageView and Mozilla use the queue as it is.
-- **Screen**: 24 bits for every program (`scripts/octane/guest/desktop-24.sh`). With 256 shared colours, Gaim, the desktop
+- **Screen**: 24 bits for every program (`scripts/sgi/desktop-24.sh`). With 256 shared colours, Gaim, the desktop
   and the background used them all, and xpdf's toolbar was white on white.
 - **OpenOffice** is not on this disk. Its icons in the Icon Catalog led nowhere and are gone.
 - **ICQ**: Gaim 0.64 as on the O2 ([`STATION-o2.md`](STATION-o2.md), "Gaim"), started at login and by the desktop's `Gaim`.

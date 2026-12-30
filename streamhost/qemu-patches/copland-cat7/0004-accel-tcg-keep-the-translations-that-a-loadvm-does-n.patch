@@ -1,0 +1,229 @@
+From f022ea8d1ecb9ab528a6aad03daf6f3a3b1225fc Mon Sep 17 00:00:00 2001
+From: Jonni Madekivi <jonni@madekivi.fi>
+Date: Wed, 30 Dec 2026 02:55:00 +0200
+Subject: [PATCH 4/5] accel/tcg: keep the translations that a loadvm does not
+ touch
+
+loadvm flushed every translation block, so the first menu after a reset
+took 1.5 s on the museum's server. Remember the pages with code on them,
+compare after the load, and drop only the blocks whose bytes changed:
+of 1118 pages 3 did. A load that fails half way still flushes everything
+before the machine runs again.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ accel/tcg/tb-maint.c      | 93 +++++++++++++++++++++++++++++++++++++++
+ accel/tcg/tcg-accel-ops.c | 17 ++++---
+ accel/tcg/tcg-all.c       | 17 +++----
+ accel/tcg/trace-events    |  1 +
+ include/exec/tb-flush.h   | 10 +++++
+ 5 files changed, 121 insertions(+), 17 deletions(-)
+
+diff --git a/accel/tcg/tb-maint.c b/accel/tcg/tb-maint.c
+index 4313864..7d2768b 100644
+--- a/accel/tcg/tb-maint.c
++++ b/accel/tcg/tb-maint.c
+@@ -40,6 +40,10 @@
+ #else
+ #include "system-page-protection.h"
+ #include "system/runstate.h"
++#ifndef CONFIG_USER_ONLY
++#include "system/ramblock.h"
++#include "system/ramlist.h"
++#endif
+ #endif
+ #include "trace.h"
+ 
+@@ -1222,4 +1226,93 @@ void tb_invalidate_phys_range_fast(CPUState *cpu, ram_addr_t start,
+     }
+ }
+ 
++/*
++ * loadvm writes RAM behind the back of the TB invalidation. Instead of
++ * dropping every TB, remember what the pages with code on them looked like
++ * and afterwards drop only the TBs whose bytes changed. A machine that is
++ * reset to the same snapshot again and again then keeps its translations.
++ *
++ * Both halves run with all vCPUs stopped.
++ */
++typedef struct LoadvmPage {
++    ram_addr_t addr;
++    uint8_t *host;
++    uint8_t data[];
++} LoadvmPage;
++
++static GPtrArray *loadvm_pages;
++
++void tb_loadvm_begin(void)
++{
++    RAMBlock *block;
++
++    if (loadvm_pages) {
++        /* The previous loadvm failed half way. */
++        tb_loadvm_abort();
++    }
++    loadvm_pages = g_ptr_array_new_with_free_func(g_free);
++
++    RCU_READ_LOCK_GUARD();
++    RAMBLOCK_FOREACH(block) {
++        for (ram_addr_t o = 0; o < block->used_length; o += TARGET_PAGE_SIZE) {
++            PageDesc *pd = page_find((block->offset + o) >> TARGET_PAGE_BITS);
++
++            if (pd && pd->first_tb) {
++                LoadvmPage *lp = g_malloc(sizeof(*lp) + TARGET_PAGE_SIZE);
++
++                lp->addr = block->offset + o;
++                lp->host = block->host + o;
++                memcpy(lp->data, lp->host, TARGET_PAGE_SIZE);
++                g_ptr_array_add(loadvm_pages, lp);
++            }
++        }
++    }
++}
++
++void tb_loadvm_end(void)
++{
++    const size_t step = 64;
++    unsigned changed = 0;
++    CPUState *cpu;
++
++    if (!loadvm_pages) {
++        return;
++    }
++    CPU_FOREACH(cpu) {
++        tcg_flush_jmp_cache(cpu);
++    }
++    for (guint i = 0; i < loadvm_pages->len; i++) {
++        LoadvmPage *lp = g_ptr_array_index(loadvm_pages, i);
++
++        /* The load may have marked the page dirty: trap writes to it again. */
++        tlb_protect_code(lp->addr);
++        if (!memcmp(lp->data, lp->host, TARGET_PAGE_SIZE)) {
++            continue;
++        }
++        changed++;
++        for (size_t o = 0; o < TARGET_PAGE_SIZE; o += step) {
++            if (memcmp(lp->data + o, lp->host + o, step)) {
++                tb_invalidate_phys_range(NULL, lp->addr + o,
++                                         lp->addr + o + step - 1);
++            }
++        }
++    }
++    trace_tb_loadvm(loadvm_pages->len, changed);
++    g_ptr_array_free(loadvm_pages, true);
++    loadvm_pages = NULL;
++}
++
++void tb_loadvm_abort(void)
++{
++    if (loadvm_pages) {
++        g_ptr_array_free(loadvm_pages, true);
++        loadvm_pages = NULL;
++        if (runstate_is_running()) {
++            queue_tb_flush(first_cpu);
++        } else {
++            tb_flush__exclusive_or_serial();
++        }
++    }
++}
++
+ #endif /* CONFIG_USER_ONLY */
+diff --git a/accel/tcg/tcg-accel-ops.c b/accel/tcg/tcg-accel-ops.c
+index 885f10e..9b5dd1f 100644
+--- a/accel/tcg/tcg-accel-ops.c
++++ b/accel/tcg/tcg-accel-ops.c
+@@ -196,16 +196,18 @@ static void tcg_remove_all_gdbstub_breakpoints(CPUState *cpu)
+     cpu_watchpoint_remove_all(cpu, BP_GDB);
+ }
+ 
++/* Called for every vCPU with all of them stopped; the work is global. */
+ static void tcg_synchronize_pre_loadvm(CPUState *cpu)
+ {
+-    /*
+-     * loadvm replaces RAM behind the back of the TB invalidation, so drop all
+-     * TBs. Not from a vm_change_state handler: vm_stop() does not notify when
+-     * the VM is already stopped (stop, loadvm, cont). All vCPUs are stopped
+-     * here, and the flush is global, so once is enough.
+-     */
+     if (cpu == first_cpu) {
+-        tb_flush__exclusive_or_serial();
++        tb_loadvm_begin();
++    }
++}
++
++static void tcg_synchronize_post_init(CPUState *cpu)
++{
++    if (cpu == first_cpu) {
++        tb_loadvm_end();
+     }
+ }
+ 
+@@ -231,6 +233,7 @@ static void tcg_accel_ops_init(AccelClass *ac)
+     }
+ 
+     ops->synchronize_pre_loadvm = tcg_synchronize_pre_loadvm;
++    ops->synchronize_post_init = tcg_synchronize_post_init;
+     ops->cpu_reset_hold = tcg_cpu_reset_hold;
+     ops->insert_gdbstub_breakpoint = tcg_insert_gdbstub_breakpoint;
+     ops->remove_gdbstub_breakpoint = tcg_remove_gdbstub_breakpoint;
+diff --git a/accel/tcg/tcg-all.c b/accel/tcg/tcg-all.c
+index 7186c10..4659674 100644
+--- a/accel/tcg/tcg-all.c
++++ b/accel/tcg/tcg-all.c
+@@ -87,16 +87,13 @@ bool one_insn_per_tb;
+ #ifndef CONFIG_USER_ONLY
+ static void tcg_vm_change_state(void *opaque, bool running, RunState state)
+ {
+-    if (state == RUN_STATE_RESTORE_VM) {
+-        /*
+-         * loadvm will update the content of RAM, bypassing the usual
+-         * mechanisms that ensure we flush TBs for writes to memory
+-         * we've translated code from, so we must flush all TBs.
+-         *
+-         * vm_stop() has just stopped all cpus, so we are exclusive.
+-         */
+-        assert(!running);
+-        tb_flush__exclusive_or_serial();
++    /*
++     * tb_loadvm_begin/end deal with the TBs around a loadvm. If one failed in
++     * between, RAM has changed and nobody has looked at the TBs. The vCPUs do
++     * not run yet, but the runstate already says so: leave it to the queue.
++     */
++    if (running) {
++        tb_loadvm_abort();
+     }
+ }
+ #endif
+diff --git a/accel/tcg/trace-events b/accel/tcg/trace-events
+index 0816caf..aa528be 100644
+--- a/accel/tcg/trace-events
++++ b/accel/tcg/trace-events
+@@ -28,3 +28,4 @@ store_atom16_fallback(uint32_t memop, uintptr_t ra) "mop:0x%"PRIx32", ra:0x%"PRI
+ 
+ # tb-maint.c
+ tb_flush(void) ""
++tb_loadvm(unsigned pages, unsigned changed) "%u pages with code, %u changed"
+diff --git a/include/exec/tb-flush.h b/include/exec/tb-flush.h
+index e971d4b..5dc1622 100644
+--- a/include/exec/tb-flush.h
++++ b/include/exec/tb-flush.h
+@@ -33,6 +33,16 @@ void tb_flush__exclusive_or_serial(void);
+  */
+ void queue_tb_flush(CPUState *cs);
+ 
++/**
++ * tb_loadvm_begin(), tb_loadvm_end(), tb_loadvm_abort()
++ *
++ * Around a loadvm, with all vCPUs stopped: keep the translation blocks whose
++ * code the snapshot leaves as it was. The abort flushes everything.
++ */
++void tb_loadvm_begin(void);
++void tb_loadvm_end(void);
++void tb_loadvm_abort(void);
++
+ void tcg_flush_jmp_cache(CPUState *cs);
+ 
+ #endif /* _TB_FLUSH_H_ */
+-- 
+2.56.1
+

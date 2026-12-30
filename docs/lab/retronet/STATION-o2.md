@@ -38,7 +38,12 @@ golden made with the port empty does not fit.
 - **Address**: `/etc/hosts`, a /24 mask, no `static-route.options`, `routed` and `timed` off, `nameserver 10.99.0.2`.
 - **Web**: Mozilla 1.7.12, on the disk already. Its home page is `http://www.sgi.com/`, set for every account in
   `defaults/pref/aa-museum.js`. `/usr/local/bin/web` opens a window in the running Mozilla or starts one; the
-  desktop's `Web_Browser` and the Toolchest use it.
+  desktop's `Web_Browser` and the Toolchest use it. `scripts/sgi/web-home.sh` repairs a disk where the home page opened
+  empty ([`STATION-octane.md`](STATION-octane.md), "Web").
+- **Screen**: 8 bits, unlike the Octane and the Fuel. xpdf complains about colours here too, but its buttons and fields can be read.
+  It is 1600x1024 and the PROM's is 1280x1024, so a restore changes the size, and Iris then makes a new `fb.shm`. A
+  daemon that had the first one open showed black (2026-12-30, 4 starts of 12). `x11-runtime.sh` now ends only when the
+  file has the station's size (7 starts of 7), and `streamhost` follows a new file by itself (`capture/shm.rs`).
 - **Printing**: the disk's `lp`, `lpr` and `lpstat` belong to ESP Print Pro (CUPS), whose own converters want a licence.
   The queue `hpm477` therefore has an interface script, `/etc/cups/interfaces/hpm477`: PostScript goes as it is, text
   through IRIX's `lptops`, to the printer's port 9100. `cupsd` listens on 127.0.0.1 only.

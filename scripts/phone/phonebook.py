@@ -15,7 +15,9 @@ that gets the file. The files:
 The printer's own book is written through its web page, once per launch: its seed and its
 checkpoint stay as they left the factory, and a new machine needs no new checkpoint. The
 same run marks its fax set-up as done, with a name and the number, so that Fax on the
-panel opens the number pad and not HP's set-up wizard.
+panel opens the number pad and not HP's set-up wizard. It also turns off the sheet the
+printer puts before a job from lpr ("User: demos, Host: ..."): it comes out last, on top of
+the pages the visitor printed.
 """
 
 from __future__ import annotations
@@ -25,6 +27,7 @@ import csv
 import http.client
 import json
 import os
+import socket
 import time
 import urllib.error
 import urllib.parse
@@ -85,8 +88,31 @@ def set_up_fax(web: urllib.request.OpenerDirector, url: str, number: str) -> boo
     return b"SystemSetupComplete>true<" in shown and f">{number}<".encode() in shown
 
 
-def fill_printer(book: list[tuple[str, str]], number: str, url: str, timeout: float) -> bool:
-    """The fax set-up, then Add/Edit on the Fax, Phone Book page, until the page shows every name.
+# npCfgBanner in HP's JETDIRECT3-MIB, 1.3.6.1.4.1.11.2.4.3.5.31.0: the LPD banner page, on no
+# page of the printer's web server. This firmware takes an INTEGER, 0 or 1, and shows four octets.
+BANNER = bytes.fromhex("060c 2b060104010b020403051f00")
+BANNER_OFF = BANNER + bytes.fromhex("0404 00000000")
+
+
+def tlv(tag: int, value: bytes) -> bytes:
+    return bytes([tag, len(value)]) + value
+
+
+def lpr_banner_off(host: str, port: int) -> bool:
+    """SNMP v1 SET, then GET: true when the printer itself says the banner page is off."""
+    head = tlv(2, b"\x01") + tlv(2, b"\x00") * 2  # request 1; error status and index 0
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.settimeout(5)
+        s.connect((host, port))
+        for pdu, binding in ((0xA3, BANNER + tlv(2, b"\x00")), (0xA0, BANNER + b"\x05\x00")):
+            body = tlv(pdu, head + tlv(0x30, tlv(0x30, binding)))
+            s.send(tlv(0x30, tlv(2, b"\x00") + tlv(4, b"public") + body))
+            answer = s.recv(2048)
+    return head in answer and BANNER_OFF in answer
+
+
+def fill_printer(book: list[tuple[str, str]], number: str, url: str, timeout: float, snmp_port: int = 161) -> bool:
+    """The fax set-up, Add/Edit on the Fax, Phone Book page until the page shows every name, the banner page off.
 
     The entry number is the place in the book, so doing it twice changes nothing. A
     printer that is still starting refuses, or takes the form and forgets it.
@@ -115,6 +141,8 @@ def fill_printer(book: list[tuple[str, str]], number: str, url: str, timeout: fl
                     shown = r.read()
                 except http.client.IncompleteRead as e:  # its web server often cuts this page short
                     shown = e.partial
+            host = urllib.parse.urlsplit(url).hostname or ""
+            ready = lpr_banner_off(host, snmp_port) and ready
             if ready and all(other.replace("-", "").encode() in shown for _, other in book):
                 return True
         except (OSError, http.client.HTTPException):
@@ -129,6 +157,7 @@ def main() -> int:
     ap.add_argument("--config", default=os.path.join(HERE, "exchange.json"))
     ap.add_argument("--station")
     ap.add_argument("--printer", metavar="URL")
+    ap.add_argument("--snmp-port", type=int, default=161, help="a rig's printer has another")
     ap.add_argument("--timeout", type=float, default=300.0)
     ap.add_argument("out", nargs="?")
     args = ap.parse_args()
@@ -137,7 +166,7 @@ def main() -> int:
     if args.printer:
         book = entries(cfg, cfg["printer"]["station"])
         number = "".join(cfg["printer"]["number"].split())
-        ok = fill_printer(book, number, args.printer, args.timeout)
+        ok = fill_printer(book, number, args.printer, args.timeout, args.snmp_port)
         print(f"fax set up, {len(book)} names in the printer's phone book" if ok else "gave up", flush=True)
         return 0 if ok else 1
     if not (args.station and args.out):

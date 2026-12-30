@@ -102,6 +102,9 @@ const POSTER_INDEX = {
   "chokanji": {
     "hero": "/posters/chokanji/desktop.webp"
   },
+  "copland": {
+    "hero": "/posters/copland/desktop.webp"
+  },
   "cpm22": {
     "hero": "/posters/cpm22/desktop.webp"
   },

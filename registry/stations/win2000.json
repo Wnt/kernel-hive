@@ -46,7 +46,7 @@
         "kbd_note": "Super opens Start menu",
         "audio_trigger": "tone",
         "validated": true,
-        "note": "1600x1200 std VGA (VBEMP-NT / framebuf packed-linear, True Color 32-bit); AC97"
+        "note": "1600x1024 std VGA (VBEMP-NT / framebuf packed-linear, True Color 32-bit); AC97"
       }
     },
     "labctl": {
@@ -69,7 +69,7 @@
   "render": {
     "signalOrder": 6,
     "stationsManifestOrder": 11,
-    "stationsManifestPrelude": "\n# ---------------------------------------------------------------------------\n# GROUP D — Windows NT family (usb-tablet + AC97), abs pointer.\n# ---------------------------------------------------------------------------\n\n# win2000 (VMID 93) — std VGA (VBEMP-NT/framebuf, 1600x1200x32), AC97,\n#   usb-tablet, rtl8139 NIC. VERBATIM LAUNCHER (retronet bridge): n0 is a tap on\n#   vmbr-rn (rn-tapnet.sh up), guest 10.99.0.11/24 no default route, sharing L2\n#   with the OSCAR gateway CT 10.99.0.2 for ICQ 2000b. -device rtl8139 UNCHANGED\n#   (only the netdev backend went user->tap), so loadvm golden stays valid.\n#   Golden fixture: the disk runs WITHOUT -snapshot so the savevm 'golden'\n#   snapshot persists inside win2k-pro.qcow2 (resetMode=loadvm).\n",
+    "stationsManifestPrelude": "\n# ---------------------------------------------------------------------------\n# GROUP D — Windows NT family (usb-tablet + AC97), abs pointer.\n# ---------------------------------------------------------------------------\n\n# win2000 (VMID 93) — std VGA (VBEMP-NT/framebuf, 1600x1024x32), AC97,\n#   usb-tablet, rtl8139 NIC. VERBATIM LAUNCHER (retronet bridge): n0 is a tap on\n#   vmbr-rn (rn-tapnet.sh up), guest 10.99.0.11/24 no default route, sharing L2\n#   with the OSCAR gateway CT 10.99.0.2 for ICQ 2000b. -device rtl8139 UNCHANGED\n#   (only the netdev backend went user->tap), so loadvm golden stays valid.\n#   Golden fixture: the disk runs WITHOUT -snapshot so the savevm 'golden'\n#   snapshot persists inside win2k-pro.qcow2 (resetMode=loadvm).\n",
     "bringUpGroup": 3,
     "bindingOrder": 6,
     "bindingPrelude": "",
@@ -246,7 +246,7 @@
     "snapshot": "golden",
     "mouse": "SKIP",
     "keyboard": "PASS",
-    "fixture": "Windows 2000 desktop at 1600x1200 True Color (VBEMP-NT/framebuf std VGA; software cursor now captured). The HiveBot chat window is open, clear of the desktop icons; WordPad and Paint are on the desktop."
+    "fixture": "Windows 2000 desktop at 1600x1024 True Color (VBEMP-NT/framebuf std VGA; software cursor now captured). The HiveBot chat window is open, clear of the desktop icons; WordPad and Paint are on the desktop."
   },
   "migrationExceptions": []
 }

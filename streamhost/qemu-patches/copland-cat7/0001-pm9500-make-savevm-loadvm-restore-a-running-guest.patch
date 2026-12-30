@@ -1,0 +1,545 @@
+From 7ef2aec08daa7e17478052afdec8ed8c665b47ee Mon Sep 17 00:00:00 2001
+From: Jonni Madekivi <jonni@madekivi.fi>
+Date: Wed, 30 Dec 2026 01:41:26 +0200
+Subject: [PATCH 1/5] pm9500: make savevm/loadvm restore a running guest
+
+Save the timebase, decrementer and latched CPU interrupts, the Cuda
+handshake, ADB bus, SWIM3, MESH, DBDMA, AWACS, ESCC and Mach64 state.
+Also restart the RAMDAC component sequence when the write index is
+loaded; a stray data access rotated the whole palette.
+---
+ hw/audio/awacs.c           | 21 ++++++++++++++--
+ hw/block/swim3.c           | 50 +++++++++++++++++++++++++++++++++++++-
+ hw/char/escc.c             | 10 +++++---
+ hw/display/ati_mach64.c    | 45 ++++++++++++++++++++++++++++++++++
+ hw/input/adb.c             |  5 +++-
+ hw/misc/macio/cuda.c       | 13 ++++++++--
+ hw/misc/macio/mac_dbdma.c  | 39 +++++++++++++++++++++++++++++
+ hw/misc/macio/macio.c      |  5 ++--
+ hw/misc/mos6522.c          | 25 +++++++++++++++++++
+ hw/ppc/pm9500.c            |  1 +
+ hw/ppc/ppc.c               | 49 +++++++++++++++++++++++++++++++++++++
+ hw/scsi/mesh.c             |  5 +++-
+ include/hw/ppc/mac_dbdma.h |  1 +
+ include/hw/ppc/ppc.h       |  1 +
+ 14 files changed, 257 insertions(+), 13 deletions(-)
+
+diff --git a/hw/audio/awacs.c b/hw/audio/awacs.c
+index 09366eb..b704083 100644
+--- a/hw/audio/awacs.c
++++ b/hw/audio/awacs.c
+@@ -882,10 +882,24 @@ static void awacs_unrealize(DeviceState *dev)
+     }
+ }
+ 
++static int awacs_post_load(void *opaque, int version_id)
++{
++    AWACSState *s = opaque;
++
++    /* the voice reopens at the saved rate when sound next arrives */
++    if (!s->pending_rate) {
++        s->pending_rate = s->cur_sample_rate;
++    }
++    s->cur_sample_rate = 0;
++    awacs_update_volume(s);
++    return 0;
++}
++
+ static const VMStateDescription vmstate_awacs = {
+     .name = "awacs",
+-    .version_id = 2,
+-    .minimum_version_id = 2,
++    .version_id = 3,
++    .minimum_version_id = 3,
++    .post_load = awacs_post_load,
+     .fields = (const VMStateField[]) {
+         VMSTATE_UINT32(sound_ctrl, AWACSState),
+         VMSTATE_UINT32(codec_ctrl, AWACSState),
+@@ -894,6 +908,9 @@ static const VMStateDescription vmstate_awacs = {
+         VMSTATE_UINT32(frame_count_base_val, AWACSState),
+         VMSTATE_INT64(frame_count_base_ns, AWACSState),
+         VMSTATE_INT32(pending_rate, AWACSState),
++        VMSTATE_INT32(cur_sample_rate, AWACSState),
++        VMSTATE_UINT32_ARRAY(codec_regs, AWACSState, 8),
++        VMSTATE_UINT8(dma_in_status, AWACSState),
+         VMSTATE_END_OF_LIST()
+     }
+ };
+diff --git a/hw/block/swim3.c b/hw/block/swim3.c
+index 27afb8a..b45fddd 100644
+--- a/hw/block/swim3.c
++++ b/hw/block/swim3.c
+@@ -27,6 +27,7 @@
+ #include "hw/block/swim3.h"
+ #include "hw/ppc/mac_dbdma.h"
+ #include "migration/vmstate.h"
++#include "qemu/error-report.h"
+ #include "qapi/error.h"
+ #include "system/address-spaces.h"
+ #include "system/dma.h"
+@@ -831,9 +832,56 @@ static const Property swim3_properties[] = {
+     DEFINE_PROP_DRIVE("drive", Swim3State, blk),
+ };
+ 
++static int swim3_pre_save(void *opaque)
++{
++    Swim3State *s = opaque;
++
++    if (s->pending_io) {
++        error_report("swim3: cannot save state during a disk transfer");
++        return -EBUSY;
++    }
++    return 0;
++}
++
+ static const VMStateDescription vmstate_swim3 = {
+     .name = "swim3",
+-    .unmigratable = 1,
++    .version_id = 1,
++    .minimum_version_id = 1,
++    .pre_save = swim3_pre_save,
++    .fields = (const VMStateField[]) {
++        VMSTATE_UINT8(setup_reg, Swim3State),
++        VMSTATE_UINT8(mode_reg, Swim3State),
++        VMSTATE_UINT8(error, Swim3State),
++        VMSTATE_UINT8(phase_lines, Swim3State),
++        VMSTATE_UINT8(int_flags, Swim3State),
++        VMSTATE_UINT8(int_mask, Swim3State),
++        VMSTATE_UINT8(pram, Swim3State),
++        VMSTATE_UINT8(step_count, Swim3State),
++        VMSTATE_UINT8(cur_track_reg, Swim3State),
++        VMSTATE_UINT8(cur_sector_reg, Swim3State),
++        VMSTATE_UINT8(format, Swim3State),
++        VMSTATE_UINT8(first_sec, Swim3State),
++        VMSTATE_UINT8(xfer_cnt, Swim3State),
++        VMSTATE_UINT8(gap_size, Swim3State),
++        VMSTATE_BOOL(irq_level, Swim3State),
++        VMSTATE_UINT8(timer_val, Swim3State),
++        VMSTATE_INT64(timer_start_ns, Swim3State),
++        VMSTATE_TIMER_PTR(usec_timer, Swim3State),
++        VMSTATE_BOOL(disk_in, Swim3State),
++        VMSTATE_BOOL(motor_on, Swim3State),
++        VMSTATE_BOOL(is_ready, Swim3State),
++        VMSTATE_BOOL(eject_latch, Swim3State),
++        VMSTATE_INT32(step_dir, Swim3State),
++        VMSTATE_INT32(cur_track, Swim3State),
++        VMSTATE_INT32(cur_head, Swim3State),
++        VMSTATE_INT32(cur_sector, Swim3State),
++        VMSTATE_INT32(drive_mode, Swim3State),
++        VMSTATE_INT32(access_state, Swim3State),
++        VMSTATE_UINT8(target_sect, Swim3State),
++        VMSTATE_TIMER_PTR(step_timer, Swim3State),
++        VMSTATE_TIMER_PTR(access_timer, Swim3State),
++        VMSTATE_END_OF_LIST()
++    }
+ };
+ 
+ static void swim3_class_init(ObjectClass *klass, const void *data)
+diff --git a/hw/char/escc.c b/hw/char/escc.c
+index fee6335..0e54590 100644
+--- a/hw/char/escc.c
++++ b/hw/char/escc.c
+@@ -1108,8 +1108,8 @@ void escc_register_dma(ESCCState *s, void *dbdma)
+ 
+ static const VMStateDescription vmstate_escc_chn = {
+     .name = "escc_chn",
+-    .version_id = 3,
+-    .minimum_version_id = 1,
++    .version_id = 4,
++    .minimum_version_id = 4,
+     .fields = (const VMStateField[]) {
+         VMSTATE_UINT32(vmstate_dummy, ESCCChannelState),
+         VMSTATE_UINT32(reg, ESCCChannelState),
+@@ -1122,14 +1122,16 @@ static const VMStateDescription vmstate_escc_chn = {
+         VMSTATE_BUFFER(wregs, ESCCChannelState),
+         VMSTATE_BUFFER(rregs, ESCCChannelState),
+         VMSTATE_UINT32_V(extint, ESCCChannelState, 3),
++        VMSTATE_UINT8_V(wr7p, ESCCChannelState, 4),
++        VMSTATE_BOOL_V(rx_dma_used, ESCCChannelState, 4),
+         VMSTATE_END_OF_LIST()
+     }
+ };
+ 
+ static const VMStateDescription vmstate_escc = {
+     .name = "escc",
+-    .version_id = 3,
+-    .minimum_version_id = 1,
++    .version_id = 4,
++    .minimum_version_id = 4,
+     .fields = (const VMStateField[]) {
+         VMSTATE_STRUCT_ARRAY(chn, ESCCState, 2, 3, vmstate_escc_chn,
+                              ESCCChannelState),
+diff --git a/hw/display/ati_mach64.c b/hw/display/ati_mach64.c
+index 0a38154..7721e26 100644
+--- a/hw/display/ati_mach64.c
++++ b/hw/display/ati_mach64.c
+@@ -1747,6 +1747,12 @@ static void ati_mach64_mmio_write(void *opaque, hwaddr addr, uint64_t data,
+         switch (addr) {
+         case ATI_DAC_W_INDEX:
+             s->dac_wr_index = (uint8_t)data;
++            /*
++             * Loading the write index restarts the R,G,B component
++             * sequence, as on any VGA-style RAMDAC. Without this a single
++             * stray DAC_DATA access rotates every later palette entry.
++             */
++            s->dac_comp_index = 0;
+             break;
+         case ATI_DAC_MASK:
+             s->dac_mask = (uint8_t)data;
+@@ -2285,8 +2291,19 @@ static void ati_mach64_exit(PCIDevice *dev)
+     qemu_graphic_console_close(s->con);
+ }
+ 
++static int ati_mach64_post_load(void *opaque, int version_id)
++{
++    ATIMach64State *s = opaque;
++
++    s->mode_dirty = true;
++    return 0;
++}
++
+ static const VMStateDescription vmstate_ati_mach64 = {
+     .name = "ati-mach64",
++    .version_id = 1,
++    .minimum_version_id = 1,
++    .post_load = ati_mach64_post_load,
+     .fields = (const VMStateField[]) {
+         VMSTATE_PCI_DEVICE(parent_obj, ATIMach64State),
+         VMSTATE_UINT32_ARRAY(regs, ATIMach64State, ATI_MACH64_NUM_REGS),
+@@ -2297,6 +2314,34 @@ static const VMStateDescription vmstate_ati_mach64 = {
+         VMSTATE_UINT8(dac_mask, ATIMach64State),
+         VMSTATE_UINT8(dac_comp_index, ATIMach64State),
+         VMSTATE_UINT8_ARRAY(dac_comp_buf, ATIMach64State, 3),
++        VMSTATE_BOOL(bm_data_mode, ATIMach64State),
++        VMSTATE_UINT8(bm_reg, ATIMach64State),
++        VMSTATE_INT32(bm_reg_count, ATIMach64State),
++        VMSTATE_TIMER_PTR(vblank_timer, ATIMach64State),
++        VMSTATE_TIMER_PTR(vblank_end_timer, ATIMach64State),
++        VMSTATE_BOOL(hb_active, ATIMach64State),
++        VMSTATE_BOOL(hb_mono, ATIMach64State),
++        VMSTATE_BOOL(hb_byte_align, ATIMach64State),
++        VMSTATE_BOOL(hb_lsb_first, ATIMach64State),
++        VMSTATE_BOOL(hb_bigendian, ATIMach64State),
++        VMSTATE_BOOL(hb_triple, ATIMach64State),
++        VMSTATE_BOOL(hb_rot24, ATIMach64State),
++        VMSTATE_INT32(hb_host_bpp, ATIMach64State),
++        VMSTATE_INT32(hb_dst_bpp, ATIMach64State),
++        VMSTATE_INT32(hb_x, ATIMach64State),
++        VMSTATE_INT32(hb_y, ATIMach64State),
++        VMSTATE_INT32(hb_x0, ATIMach64State),
++        VMSTATE_INT32(hb_w, ATIMach64State),
++        VMSTATE_INT32(hb_h, ATIMach64State),
++        VMSTATE_INT32(hb_h0, ATIMach64State),
++        VMSTATE_INT32(hb_bit, ATIMach64State),
++        VMSTATE_INT32(hb_words, ATIMach64State),
++        VMSTATE_UINT32(hb_dst_base, ATIMach64State),
++        VMSTATE_INT32(hb_dst_pitch, ATIMach64State),
++        VMSTATE_UINT32(hb_frgd_clr, ATIMach64State),
++        VMSTATE_UINT32(hb_bkgd_clr, ATIMach64State),
++        VMSTATE_UINT8(hb_frgd_mix, ATIMach64State),
++        VMSTATE_UINT8(hb_bkgd_mix, ATIMach64State),
+         VMSTATE_END_OF_LIST()
+     }
+ };
+diff --git a/hw/input/adb.c b/hw/input/adb.c
+index 1609a0c..b51f506 100644
+--- a/hw/input/adb.c
++++ b/hw/input/adb.c
+@@ -219,7 +219,7 @@ void adb_register_autopoll_callback(ADBBusState *s, void (*cb)(void *opaque),
+ 
+ static const VMStateDescription vmstate_adb_bus = {
+     .name = "adb_bus",
+-    .version_id = 0,
++    .version_id = 1,
+     .minimum_version_id = 0,
+     .fields = (const VMStateField[]) {
+         VMSTATE_TIMER_PTR(autopoll_timer, ADBBusState),
+@@ -227,6 +227,9 @@ static const VMStateDescription vmstate_adb_bus = {
+         VMSTATE_UINT8(autopoll_rate_ms, ADBBusState),
+         VMSTATE_UINT16(autopoll_mask, ADBBusState),
+         VMSTATE_BOOL(autopoll_blocked, ADBBusState),
++        VMSTATE_UINT16_V(pending, ADBBusState, 1),
++        VMSTATE_INT32_V(poll_index, ADBBusState, 1),
++        VMSTATE_UINT8_V(status, ADBBusState, 1),
+         VMSTATE_END_OF_LIST()
+     }
+ };
+diff --git a/hw/misc/macio/cuda.c b/hw/misc/macio/cuda.c
+index 1c96d25..f0174a3 100644
+--- a/hw/misc/macio/cuda.c
++++ b/hw/misc/macio/cuda.c
+@@ -1187,8 +1187,8 @@ static const MemoryRegionOps mos6522_cuda_ops = {
+ 
+ static const VMStateDescription vmstate_cuda = {
+     .name = "cuda",
+-    .version_id = 8,
+-    .minimum_version_id = 8,
++    .version_id = 9,
++    .minimum_version_id = 9,
+     .fields = (const VMStateField[]) {
+         VMSTATE_STRUCT(mos6522_cuda.parent_obj, CUDAState, 0, vmstate_mos6522,
+                        MOS6522State),
+@@ -1204,6 +1204,15 @@ static const VMStateDescription vmstate_cuda = {
+         VMSTATE_BUFFER(pram, CUDAState),
+         VMSTATE_TIMER_PTR(one_sec_timer, CUDAState),
+         VMSTATE_UINT8(one_sec_mode, CUDAState),
++        VMSTATE_TIMER_PTR(treq_timer, CUDAState),
++        VMSTATE_BOOL(sync_treq_owed, CUDAState),
++        VMSTATE_INT64(sr_int_due_ns, CUDAState),
++        VMSTATE_BOOL(sr_attn_unread, CUDAState),
++        VMSTATE_BOOL(sr_attn_taken, CUDAState),
++        VMSTATE_UINT8(sync_hold, CUDAState),
++        VMSTATE_BOOL(sync_portb_read, CUDAState),
++        VMSTATE_BOOL(sync_pulse_held, CUDAState),
++        VMSTATE_INT64(sync_hold_limit_ns, CUDAState),
+         VMSTATE_END_OF_LIST()
+     }
+ };
+diff --git a/hw/misc/macio/mac_dbdma.c b/hw/misc/macio/mac_dbdma.c
+index 6c8bdaa..d1d38a7 100644
+--- a/hw/misc/macio/mac_dbdma.c
++++ b/hw/misc/macio/mac_dbdma.c
+@@ -45,6 +45,7 @@
+ #include "qemu/module.h"
+ #include "qemu/log.h"
+ #include "system/dma.h"
++#include "system/runstate.h"
+ #include "trace.h"
+ 
+ /* debug DBDMA */
+@@ -1301,10 +1302,47 @@ static const VMStateDescription vmstate_dbdma_channel = {
+     }
+ };
+ 
++/*
++ * A command a device was still holding when the state was saved (an armed
++ * receive descriptor, sound being played) is known to that device only by
++ * a host pointer. Hand such commands to their devices again, once every
++ * device has its own state back and the machine starts.
++ */
++static void dbdma_vm_state_change(void *opaque, bool running, RunState state)
++{
++    DBDMAState *s = opaque;
++    int i;
++
++    if (!running || !s->resume_io) {
++        return;
++    }
++    s->resume_io = false;
++    for (i = 0; i < DBDMA_CHANNELS; i++) {
++        DBDMA_channel *ch = &s->channels[i];
++
++        if (ch->io.processing && ch->rw) {
++            ch->io.dma_end = dbdma_end;
++            ch->io.device_busy = false;
++            ch->io.start_ns = g_get_monotonic_time() * 1000;
++            ch->rw(&ch->io);
++        }
++    }
++    DBDMA_kick(s);
++}
++
++static int dbdma_post_load(void *opaque, int version_id)
++{
++    DBDMAState *s = opaque;
++
++    s->resume_io = true;
++    return 0;
++}
++
+ static const VMStateDescription vmstate_dbdma = {
+     .name = "dbdma",
+     .version_id = 3,
+     .minimum_version_id = 3,
++    .post_load = dbdma_post_load,
+     .fields = (const VMStateField[]) {
+         VMSTATE_STRUCT_ARRAY(channels, DBDMAState, DBDMA_CHANNELS, 1,
+                              vmstate_dbdma_channel, DBDMA_channel),
+@@ -1478,6 +1516,7 @@ static void mac_dbdma_realize(DeviceState *dev, Error **errp)
+     DBDMAState *s = MAC_DBDMA(dev);
+ 
+     s->bh = qemu_bh_new_guarded(DBDMA_run_bh, s, &dev->mem_reentrancy_guard);
++    qemu_add_vm_change_state_handler(dbdma_vm_state_change, s);
+ }
+ 
+ static void mac_dbdma_class_init(ObjectClass *oc, const void *data)
+diff --git a/hw/misc/macio/macio.c b/hw/misc/macio/macio.c
+index 5f7759b..055bf3a 100644
+--- a/hw/misc/macio/macio.c
++++ b/hw/misc/macio/macio.c
+@@ -832,10 +832,11 @@ static void macio_grandcentral_init(Object *obj)
+ 
+ static const VMStateDescription vmstate_macio_grandcentral = {
+     .name = "macio-grandcentral",
+-    .version_id = 0,
+-    .minimum_version_id = 0,
++    .version_id = 1,
++    .minimum_version_id = 1,
+     .fields = (const VMStateField[]) {
+         VMSTATE_PCI_DEVICE(parent_obj.parent, GrandCentralMacIOState),
++        VMSTATE_TIMER_PTR(esp_irq_timer, GrandCentralMacIOState),
+         VMSTATE_END_OF_LIST()
+     }
+ };
+diff --git a/hw/misc/mos6522.c b/hw/misc/mos6522.c
+index c3fa0f5..084894d 100644
+--- a/hw/misc/mos6522.c
++++ b/hw/misc/mos6522.c
+@@ -1094,10 +1094,35 @@ static const VMStateDescription vmstate_mos6522_timer = {
+     }
+ };
+ 
++static int mos6522_post_load(void *opaque, int version_id)
++{
++    MOS6522State *s = opaque;
++    int i;
++
++    /*
++     * Read-side bookkeeping belongs to the timeline that was left behind:
++     * its timestamps may lie in the future of the restored virtual clock.
++     */
++    for (i = 0; i < ARRAY_SIZE(s->timers); i++) {
++        s->timers[i].last_read_d = -1;
++        s->timers[i].last_read_real_ns = -1;
++    }
++    s->t1_probe_pending = false;
++    s->t2_counter_run = 0;
++
++    /* A T2 expiry that was held back when the state was saved */
++    timer_del(s->t2_retry);
++    if (!s->timers[1].fired && (s->ier & T2_INT)) {
++        timer_mod(s->t2_retry, s->timers[1].next_irq_time);
++    }
++    return 0;
++}
++
+ const VMStateDescription vmstate_mos6522 = {
+     .name = "mos6522",
+     .version_id = 1,
+     .minimum_version_id = 1,
++    .post_load = mos6522_post_load,
+     .fields = (const VMStateField[]) {
+         VMSTATE_UINT8(a, MOS6522State),
+         VMSTATE_UINT8(b, MOS6522State),
+diff --git a/hw/ppc/pm9500.c b/hw/ppc/pm9500.c
+index b1b97b0..ea42555 100644
+--- a/hw/ppc/pm9500.c
++++ b/hw/ppc/pm9500.c
+@@ -162,6 +162,7 @@ static void pm9500_init(MachineState *machine)
+                              !pms->debug_nub, &error_abort);
+     qdev_realize_and_unref(DEVICE(pms->cpu), NULL, &error_fatal);
+     cpu_ppc_tb_init(&pms->cpu->env, PM9500_TBFREQ);
++    cpu_ppc_tb_vmstate_register(&pms->cpu->env);
+     qemu_register_reset(pm9500_cpu_reset, pms);
+ 
+     /* Hammerhead: registers and the DRAM bank decode */
+diff --git a/hw/ppc/ppc.c b/hw/ppc/ppc.c
+index 29e555d..cc6074c 100644
+--- a/hw/ppc/ppc.c
++++ b/hw/ppc/ppc.c
+@@ -1214,6 +1214,55 @@ void cpu_ppc_tb_init(CPUPPCState *env, uint32_t freq)
+     tb_env->last_tb_real_ns = -1;
+ }
+ 
++static int cpu_ppc_tb_post_load(void *opaque, int version_id)
++{
++    CPUPPCState *env = opaque;
++
++    /* The monotonic-read bookkeeping refers to the abandoned timeline */
++    env->tb_env->last_tb = -1;
++    env->tb_env->last_tb_real_ns = -1;
++    ppc_maybe_interrupt(env);
++    return 0;
++}
++
++static const VMStateDescription vmstate_ppc_tb_env = {
++    .name = "ppc-tb-env",
++    .version_id = 1,
++    .minimum_version_id = 1,
++    .fields = (const VMStateField[]) {
++        VMSTATE_INT64(tb_offset, ppc_tb_t),
++        VMSTATE_UINT64(decr_next, ppc_tb_t),
++        VMSTATE_TIMER_PTR(decr_timer, ppc_tb_t),
++        VMSTATE_END_OF_LIST()
++    }
++};
++
++static const VMStateDescription vmstate_ppc_tb = {
++    .name = "ppc-tb",
++    .version_id = 1,
++    .minimum_version_id = 1,
++    .post_load = cpu_ppc_tb_post_load,
++    .fields = (const VMStateField[]) {
++        VMSTATE_STRUCT_POINTER(tb_env, CPUPPCState, vmstate_ppc_tb_env,
++                               ppc_tb_t),
++        VMSTATE_UINT32(pending_interrupts, CPUPPCState),
++        VMSTATE_UINT32(irq_input_state, CPUPPCState),
++        VMSTATE_END_OF_LIST()
++    }
++};
++
++/*
++ * The CPU's own vmstate carries neither the timebase offset, the armed
++ * decrementer nor the interrupts latched for delivery. For a snapshot
++ * restored into the same machine model all of them are plain state on
++ * QEMU_CLOCK_VIRTUAL, which is itself restored, so save them as they are.
++ * Without them a restored guest never gets another decrementer interrupt.
++ */
++void cpu_ppc_tb_vmstate_register(CPUPPCState *env)
++{
++    vmstate_register(NULL, 0, &vmstate_ppc_tb, env);
++}
++
+ void cpu_ppc_tb_reset(CPUPPCState *env)
+ {
+     PowerPCCPU *cpu = env_archcpu(env);
+diff --git a/hw/scsi/mesh.c b/hw/scsi/mesh.c
+index 6312463..5c6dfa3 100644
+--- a/hw/scsi/mesh.c
++++ b/hw/scsi/mesh.c
+@@ -1265,7 +1265,7 @@ static void mesh_realize(DeviceState *dev, Error **errp)
+ 
+ static const VMStateDescription vmstate_mesh = {
+     .name = "mesh",
+-    .version_id = 4,
++    .version_id = 5,
+     .minimum_version_id = 1,
+     .fields = (const VMStateField[]) {
+         VMSTATE_UINT8_ARRAY(fifo, MESHState, MESH_FIFO_SIZE),
+@@ -1291,6 +1291,9 @@ static const VMStateDescription vmstate_mesh = {
+         VMSTATE_BOOL_V(step_done_pending, MESHState, 3),
+         VMSTATE_BOOL_V(dma_fifo, MESHState, 4),
+         VMSTATE_BOOL_V(seq_running, MESHState, 4),
++        VMSTATE_INT32_V(sel_pending_target, MESHState, 5),
++        VMSTATE_TIMER_PTR_V(sel_timer, MESHState, 5),
++        VMSTATE_TIMER_PTR_V(int_timer, MESHState, 5),
+         VMSTATE_END_OF_LIST()
+     }
+ };
+diff --git a/include/hw/ppc/mac_dbdma.h b/include/hw/ppc/mac_dbdma.h
+index 3533c64..2bd4714 100644
+--- a/include/hw/ppc/mac_dbdma.h
++++ b/include/hw/ppc/mac_dbdma.h
+@@ -276,6 +276,7 @@ struct DBDMAState {
+ 
+     MemoryRegion mem;
+     DBDMA_channel channels[DBDMA_CHANNELS];
++    bool resume_io;   /* state loaded: re-issue commands in progress */
+     QEMUBH *bh;
+ };
+ 
+diff --git a/include/hw/ppc/ppc.h b/include/hw/ppc/ppc.h
+index dcbb8d1..8526111 100644
+--- a/include/hw/ppc/ppc.h
++++ b/include/hw/ppc/ppc.h
+@@ -69,6 +69,7 @@ struct ppc_tb_t {
+ 
+ uint64_t cpu_ppc_get_tb(ppc_tb_t *tb_env, uint64_t vmclk, int64_t tb_offset);
+ void cpu_ppc_tb_init(CPUPPCState *env, uint32_t freq);
++void cpu_ppc_tb_vmstate_register(CPUPPCState *env);
+ void cpu_ppc_tb_reset(CPUPPCState *env);
+ void cpu_ppc_tb_free(CPUPPCState *env);
+ void cpu_ppc_hdecr_init(CPUPPCState *env);
+-- 
+2.56.1
+

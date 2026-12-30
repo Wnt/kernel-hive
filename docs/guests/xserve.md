@@ -11,7 +11,8 @@ An Apple Xserve G4 with Mac OS X Server 10.5 Leopard (9A581) on QEMU `mac99` und
 - Binary: `/opt/qemu-g4cube`, the package of [g4cube](g4cube.md)
 - Account: `guest/xserve`; visitors need no password
 
-The machine in the 3D hall is the Intel model of early 2008. The emulated one is a G4. The poster says so.
+In the 3D hall it is an Xserve G4 with an Xserve RAID on it, model `xserveg4`. The lamps of the RAID show the machine's own load:
+[`HQ-LIVE-PARTS.md`](../lab/HQ-LIVE-PARTS.md). The Intel Xserve beside it is [xserve2008](xserve2008.md).
 
 ## Why the machine is renamed
 
