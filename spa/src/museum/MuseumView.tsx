@@ -11,6 +11,7 @@ import ExhibitPoster from '../ui/ExhibitPoster';
 import { mayDrive } from '../ui/grid/exhibitAccess';
 import { PRINTER_STATION } from '../ui/grid/printPlane';
 import { WALKIN_OS_IDS } from '../walkin/fixture';
+import { forgetSpot, keepOnLeaving, keepSpot, keptSpot, searchAt } from './address';
 import { brochureOf, exhibitRows, yearOn } from './exhibits';
 import Finder from './Finder';
 import JobDesk from './ibm7094/JobDesk';
@@ -38,6 +39,7 @@ import { renewPage, reportGone } from './staleHall';
 import TakeApart from './TakeApart';
 import ThumbStick from './ThumbStick';
 import { useMachinePrints } from './useMachinePrints';
+import { useSeatAddress, type Sits } from './useSeatAddress';
 import { FULL, usePrinters } from './usePrinters';
 import { useDriveSound } from './useDriveSound';
 import { usePrinterSound } from './usePrinterSound';
@@ -207,8 +209,11 @@ function Visit({ tour, onError }: {
     let made: Hall;
     /** Where the visitor is, which the address does not tell of one who walks. */
     let room: string | undefined;
+    let part = -1; // nowhere yet
+    const keep = () => { if (part >= 0) keepSpot(made.visitor, part); };
     const drawn = canvas.current!;
     const anew = () => {
+      keep();
       setApart(null);
       setJobs(false);
       setSeat(null);
@@ -220,6 +225,7 @@ function Visit({ tour, onError }: {
       made = new Hall(drawn, tour, labels, {
         onMove: (now) => {
           setState(now);
+          part = now.part;
           room = now.part ? `room:${now.part}` : undefined;
         },
         onThing: setThing,
@@ -242,7 +248,8 @@ function Visit({ tour, onError }: {
     // The same handle check.mjs takes the tour with.
     if (import.meta.env.DEV || import.meta.env.VITE_HALL_BASE) Object.assign(window, { __museumHall: made });
     showIntro(); // again, if the graphics card lost the hall
-    made.open(first.current).then(() => { setOpen(true); openIntro(); hallOpened(); }, onError);
+    made.open(keptSpot(made.ground) ?? first.current).then(() => { setOpen(true); openIntro(); hallOpened(); }, onError);
+    const endKeeping = keepOnLeaving(keep); // before the hall goes
     const release = keptWithout(() => {
       hall.current = null;
       made.dispose();
@@ -250,6 +257,7 @@ function Visit({ tour, onError }: {
     }, anew);
     return () => {
       hall.current = null;
+      endKeeping();
       setOpen(false);
       setThing(null); // a new hall tells only of what one looks at there
       if (release()) made.dispose();
@@ -280,9 +288,8 @@ function Visit({ tour, onError }: {
     // After a walk about the address may not change at all.
     if (walked.current === next) hall.current?.go(next);
     setParams((current) => {
-      const updated = new URLSearchParams(current);
+      const updated = new URLSearchParams(searchAt(current.toString(), next.key));
       if (next.key === ENTRANCE) updated.delete('at');
-      else updated.set('at', next.key);
       return updated;
     }, { replace: true });
   }, [setParams]);
@@ -304,6 +311,7 @@ function Visit({ tour, onError }: {
     // Coming back, one stands at the machine one used.
     const at = stops.find((one) => one.station === station && one.part) ?? stops.find((one) => one.station === station);
     if (at && at.station !== stop.station) navigate(`?at=${at.key}`, { replace: true });
+    forgetSpot();
     const page = !stranger ? `/os/${station}` : role === 'anon' ? stationPath(station) : `/walkin/play/${station}`;
     navigate(page, { state: { fromMuseum: true } });
   }, [navigate, role, stop, stops, stranger]);
@@ -315,9 +323,11 @@ function Visit({ tour, onError }: {
     window.location.assign(`${window.location.pathname}?${query}`);
   };
 
+  const up = useRef(() => {});
   /** Gets up from a machine or puts a guide down, back to where one stood. */
   const rise = useCallback((byKey: boolean) => {
     setSeat(null);
+    up.current();
     setManual(null);
     if (!resume.current) return;
     resume.current = false;
@@ -330,17 +340,20 @@ function Visit({ tour, onError }: {
   const seen = open && thing && thing.kind !== 'board' ? thing : null;
   const station = seen?.station ?? null;
   const part = seen?.part ?? 0;
-  /** Uses a machine where it stands, or on its own page if its screen and keys are not enough for that. */
-  const sitAt = (id: string, press?: string) => {
-    if (id === BATCH_MACHINE) { did('sit', id); showJobs(); return; }
-    const at = state.part;
+  /** Whether a machine's screen and keys are enough to use it where it stands. */
+  const sits = (id: string, at: number): Sits => {
     const wantedVm = lineup.find((one) => one.id === id);
-    const borrowed = borrows(id);
-    if (!borrowed && !drives(wantedVm)) { read(id); return; }
+    if (id === BATCH_MACHINE || (!borrows(id) && (!drives(wantedVm) || wantedVm?.transport !== 'streamhost'))) return 'never';
     // A machine with a drawing is used by the keys on its model, if it has them; the printer by its parts.
     const drawing = deviceDrawingFor(id);
     const keyed = drawing !== null && !drawing.parts;
-    if ((!borrowed && wantedVm?.transport !== 'streamhost') || !hall.current?.usable(at, id, keyed)) { enter(id); return; }
+    return hall.current?.usable(at, id, keyed) ? 'now' : keyed ? 'soon' : 'never';
+  };
+  /** Uses a machine where it stands, or on its own page. */
+  const sitAt = (id: string, press?: string, at = state.part) => {
+    if (id === BATCH_MACHINE) { did('sit', id); showJobs(); return; }
+    if (!borrows(id) && !drives(lineup.find((one) => one.id === id))) { read(id); return; }
+    if (sits(id, at) !== 'now') { enter(id); return; }
     noteHallOpen(id);
     did('sit', id);
     letGo();
@@ -348,7 +361,15 @@ function Visit({ tour, onError }: {
     setListed(null);
     (document.activeElement as HTMLElement | null)?.blur();
     setSeat({ part: at, station: id, press });
+    satDown(at, id);
   };
+  const { satDown, gotUp } = useSeatAddress({
+    hall, open, stop, stops, walked, seat, sits,
+    sit: (id, at) => sitAt(id, undefined, at),
+    // Back is no click, which the mouse is only captured after.
+    stand: () => { resume.current = false; setSeat(null); },
+  });
+  useEffect(() => { up.current = gotUp; });
   const takeApart = (one: { part: number; station: string }, unit: Unit) => {
     did('apart', one.station);
     letGo();
@@ -487,7 +508,7 @@ function Visit({ tour, onError }: {
             if (window.innerWidth < 760) setListed(null);
             go(next);
           }}
-          onElsewhere={sitAt}
+          onElsewhere={(id) => sitAt(id)}
           onClose={close}
         />
       )}

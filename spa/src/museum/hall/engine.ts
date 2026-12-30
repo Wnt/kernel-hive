@@ -75,7 +75,7 @@ export class Hall {
   /** The lamps and drives of the machines. */
   readonly touch: Touch;
   private wasAway = false;
-  private ground: Ground;
+  readonly ground: Ground;
   private coming: (Promise<void> | null)[];
   private veils: (Veil | null)[];
   private ray = new Raycaster();
