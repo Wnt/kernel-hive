@@ -3,7 +3,7 @@
 #
 #   install      put pay/ into a copy of the clean disks in src/ and halt it; the copy becomes src/
 #   boot         cold boot of src/ with the station's own launcher, and the pointer's address
-#   view         the login's folder window shut, ProjectBuilder with timeline.m on the left, HiveCut on the right
+#   view         the login's folder window shut: only the desktop
 #   save         golden, the walk-in seed, the printer, golden again; result in fin/ and seed/
 #   try          run fin/ as a copy in try/ (stopped: `hmp try cont`), for the checks
 #   swap <name>  fin/ to the station, when nobody is there; the old files keep the ending .pre-<name>
@@ -12,7 +12,7 @@
 #
 # $W/src holds the four disks after a clean halt (golden, media, projects, jaz) and $W/pay what
 # goes in: hivecut-src.tar.gz, hivecut-films.tar.gz, hiveoffice-src.tar.gz, moviekeys/, ps2fix.pl, clockfix.pl,
-# ../desktop/Default.WSShelf. All are optional.
+# ../desktop/Default.WSShelf, ../desktop/applemenu.pl. All are optional.
 # docs/guests/rhapsody.md, "A new golden", has the whole round with its checks.
 set -euo pipefail
 W=${W:-/data/vms/sandbox/rhapsody-golden}
@@ -124,13 +124,7 @@ case "${1:-}" in
   view)
     # The login opens the guest folder as icons, and there a double click in the second row opens the icon
     # after it (HiveWrite.app opened Library). Close it: the guest icon opens a list, which is right.
-    python3 "$HERE/click.py" "$W/fin" 100,678 s2
-    guest fin 'gkill HiveCut; gkill ProjectBuilder; gopen /Local/Users/guest/HiveCut/PB.project'
-    sleep 9
-    python3 "$HERE/click.py" "$W/fin" 40,120 s1 163,120 s2
-    guest fin 'gopen /Local/Users/guest/HiveCut.app'
-    sleep 9
-    python3 "$HERE/click.py" "$W/fin" m1250,1118
+    python3 "$HERE/click.py" "$W/fin" 100,678 s2 m1250,900
     shot fin "$W/view.png"
     ;;
   save)

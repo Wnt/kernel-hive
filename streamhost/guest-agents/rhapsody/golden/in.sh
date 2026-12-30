@@ -33,4 +33,8 @@ if [ -f Default.WSShelf ]; then
   R=/System/Library/CoreServices/Viewer.app/Resources
   rm -f $R/Default.WSShelf && cp Default.WSShelf $R/ && chmod 444 $R/Default.WSShelf || exit 1
 fi
+if [ -f applemenu.pl ]; then
+  echo "== the Apple menu"
+  perl applemenu.pl || exit 1
+fi
 echo "== all in"

@@ -241,6 +241,10 @@ The login opens the guest folder as icons. A double click in the second row of t
 clicked: HiveWrite.app turned into a second Library, every time. The start state therefore has that window shut (`bake.sh view`);
 the guest icon on the desktop opens a list, which is right.
 
+Rhapsody has two places for programs: `/Local/Applications`, which is Programs on the desktop, and the Apple menu, a property list of
+AppKit's (`English.lproj/NSAppleMenu-i386.plist`). `desktop/applemenu.pl` adds HiveCut, HivePaint and HiveWrite to the menu, and
+keeps the first list as `.orig`.
+
 ## Commands in the guest
 
 `labctl exec rhapsody '<cmd>'` (`exec_kind serial_sh`): init keeps `kh-serial`, a root shell, on COM1. Only root on labhost
@@ -545,12 +549,13 @@ su guest -c "defaults write NSGlobalDomain NSPrinterHost hpm477"
 
 ## Golden, input, and rollback
 
-- `golden` is from a cold boot on 2026-12-30 at 13:57 with the launcher's own device set: ProjectBuilder with HiveCut's
-  `timeline.m` on the left, HiveCut on the right, HiveWrite and HivePaint beside HiveCut's icon. The station's and the walk-in seed are of the same boot, seconds apart: the
+- `golden` is from a cold boot on 2026-12-30 at 16:15 with the launcher's own device set: only the desktop, no window
+  open, with the icons of HiveWrite, HivePaint and HiveCut at the bottom right. The station's and the walk-in seed are of the same boot, seconds apart: the
   seed was saved before the printer was added. Seeds: `/data/vms/walkin/seeds/rhapsody/`.
 - Pointer: absolute, see above. `SH_INPUT_BACKEND=ramabs`.
 - Credentials reference only (never values): `guest/rhapsody`
-- **Rollback**: `.pre-20261230e` (station directory and seeds) is the state of 13:36, without those two icons and with the
+- **Rollback**: `.pre-20261230f` is the state of 13:57, with ProjectBuilder and HiveCut open and without the three in the Apple menu.
+  `.pre-20261230e` (station directory and seeds) is the state of 13:36, without those two icons and with the
   folder window open. `.pre-20261230d` (station directory and seeds) is the state of 05:11, without HivePaint and HiveWrite.
   The files with the ending `.pre-20261230b` in the station directory (four disks, launcher, `station.env`) and
   `/data/vms/walkin/seeds/rhapsody.pre-20261230b/` are the first 1600x1200 machine
@@ -566,7 +571,7 @@ six minutes without the checks. `src/` there holds the four disks after a clean 
    `hiveoffice-src.tar.gz`, `moviekeys/`, `ps2fix.pl`, `clockfix.pl`. A part that is not there stays as it is on the disk.
 2. `bake.sh install`: cold boot of a copy of `src/`, `in.sh` as root in the guest, tidy up, halt. The copy becomes `src/`.
 3. `bake.sh boot`: cold boot with the launcher's device set. It prints the pointer's address; the lowest must be the launcher's.
-4. `bake.sh view`: opens ProjectBuilder and HiveCut and writes `view.png`. Look at it.
+4. `bake.sh view`: shuts the folder window and writes `view.png`: only the desktop. Look at it.
 5. `bake.sh save`: golden, seed, printer, golden again.
 6. `bake.sh try`, then `bake.sh hmp try cont`: a copy to check. What was checked on 2026-12-30: HiveCut plays with sound through
    a daemon of its own, full screen in QuickTimePlayer with Esc, a changed colour built and launched from ProjectBuilder, a
