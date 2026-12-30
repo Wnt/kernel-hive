@@ -255,7 +255,7 @@
     "snapshot": "golden",
     "mouse": "UNVERIFIED",
     "keyboard": "UNVERIFIED",
-    "fixture": "Rhapsody 5.1 DR2 after login at 1600x1200x32: the guest home window with HiveCut and OmniWeb, four disks and the programs down the right side, the museum's own background picture. loadvm golden -S over four images, the daemon resumes."
+    "fixture": "Rhapsody 5.1 DR2 after login at 1600x1200x32: ProjectBuilder with the source of HiveCut, HiveCut itself, the guest home window, four disks and the programs down the right side, the museum's own background picture. loadvm golden -S over four images, the daemon resumes."
   },
   "migrationExceptions": [],
   "network": {
