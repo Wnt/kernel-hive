@@ -30,7 +30,7 @@ fi
 export KH_GUEST_OFF_LOADVM=golden
 export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
 # shellcheck disable=SC2086 # $LOADVM must word-split into flags
-nohup kh-emu-run copland -- "$Q/bin/qemu-system-ppc" -L "$Q/share/qemu" \
+nohup kh-emu-run --rw "$D/nvram.bin" copland -- "$Q/bin/qemu-system-ppc" -L "$Q/share/qemu" \
   -name streamhost-copland \
   -M pm9500,nvram=$D/nvram.bin,copland-nvram=$A/nvram.bin -m 64 \
   -bios $A/pm9500.rom \
