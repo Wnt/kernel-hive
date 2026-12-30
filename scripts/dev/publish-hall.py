@@ -11,7 +11,8 @@ sha256 of every file. The version is a digest of those sums, so a published
 folder never changes and browsers may keep it for good. Older versions stay on
 the server so that an open page keeps working: leave them there for at least three
 days (1.1 GB each); scripts/dev/hall-models.py removes the older ones. pack also
-draws floor.json, where a visitor can walk (blender/halls/floor.mjs): commit both.
+draws floor.json, where a visitor can walk (blender/halls/floor.mjs), and writes
+units.json, what of each machine comes apart: commit all three.
 
 push is safe to repeat. Run it BEFORE the SPA deploy that carries the new
 release.json: serve-https-spa.sh runs check and refuses to deploy without.
@@ -23,6 +24,7 @@ import hashlib
 import json
 import shlex
 import shutil
+import struct
 import subprocess
 import sys
 import tarfile
@@ -30,6 +32,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 RELEASE = REPO / "spa/src/museum/hall/release.json"
+UNITS = RELEASE.with_name("units.json")
 BUILD = REPO / "build/hall"
 WEBROOT = "/data/vms/streamhost/serve/webroot/hall"
 SQUEEZE = (".bin", ".glb")  # half the size; the page unpacks them itself
@@ -37,6 +40,25 @@ SQUEEZE = (".bin", ".glb")  # half the size; the page unpacks them itself
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def replaced(glb):
+    """The groups of the closed model that a unit stands in for (HQ-MODELS.md, "The shared form")."""
+    (size,) = struct.unpack_from("<I", glb, 12)
+    for node in json.loads(glb[20 : 20 + size])["nodes"]:
+        about = node.get("extras", {}).get("hq", "{}")
+        about = json.loads(about) if isinstance(about, str) else about
+        if "steps" in about:
+            return about["replaces"]
+    return []
+
+
+def write_units(folder):
+    """What a click on a machine takes apart: spa/src/museum/hall/component.ts."""
+    ending = ".open.glb"
+    units = {one.name.removesuffix(ending): replaced(one.read_bytes()) for one in sorted(folder.glob(f"hq/*{ending}"))}
+    lines = ",\n".join(f"  {json.dumps(unit)}: {json.dumps(groups)}" for unit, groups in units.items())
+    UNITS.write_text(f"{{\n{lines}\n}}\n")
 
 
 def pack(folder):
@@ -59,6 +81,7 @@ def pack(folder):
     shutil.rmtree(BUILD / version, ignore_errors=True)
     ready.rename(BUILD / version)
     RELEASE.write_text(json.dumps({"version": version, "files": files}, indent=2) + "\n")
+    write_units(folder)
     print(version, len(files), "files,", round(sum(f["size"] for f in files.values()) / 1e6, 1), "MB")
     # Where one can walk between what stands there now: spa/src/museum/hall/floor.json.
     if subprocess.run(["node", str(REPO / "blender/halls/floor.mjs")], check=False).returncode:

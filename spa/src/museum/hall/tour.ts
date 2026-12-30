@@ -22,10 +22,13 @@ export interface Tour {
   /** Where one can walk in each part. */
   floors: (Floor | null)[];
 }
-/** What one can open: a machine, the card and the paper guide beside it, what its own printer printed, a "Take it apart" button on that card, the board at a
+/** What one can open: a machine, the card and the paper guide beside it, what its own printer printed, a "Take it apart" button on that card or what of the machine it stands for, the board at a
  *  room's entrance, or the sign on the printer that came beside a machine, which takes it away again. */
-export type Thing = { kind: 'machine' | 'card' | 'manual' | 'paper' | 'away'; part: number; station: string }
-  | { kind: 'apart'; part: number; station: string; unit: Unit }
+export type Thing = { kind: 'card' | 'manual' | 'paper' | 'away'; part: number; station: string }
+  /** `beside`: only near it, in the roomy box one aims at. */
+  | { kind: 'machine'; part: number; station: string; beside?: true }
+  /** `body`: not the button, but the machine's own part that comes apart. */
+  | { kind: 'apart'; part: number; station: string; unit: Unit; body?: true; beside?: true }
   /** A drive or a door on a machine, or its button; `name` says what a click does. */
   | { kind: 'part'; part: number; station: string; id: string; name: string }
   | { kind: 'board'; part: number };

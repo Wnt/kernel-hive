@@ -12,6 +12,7 @@ import { mayDrive } from '../ui/grid/exhibitAccess';
 import { PRINTER_STATION } from '../ui/grid/printPlane';
 import { WALKIN_OS_IDS } from '../walkin/fixture';
 import { forgetSpot, keepOnLeaving, keepSpot, keptSpot, searchAt } from './address';
+import { deedOf } from './deed';
 import { brochureOf, exhibitRows, yearOn } from './exhibits';
 import Finder from './Finder';
 import JobDesk from './ibm7094/JobDesk';
@@ -61,10 +62,10 @@ import './museum.css';
 //
 //  One always walks, as in a first-person game: with the mouse captured, or with
 //  a thumb on the knob (input.ts). What is in the middle of the picture gets a
-//  line round it, and a click or a tap opens it: a machine is sat down at
-//  (Seat.tsx) and takes the mouse and the keys until one steps back, its card
-//  opens to read, and the button on the card takes the machine apart
-//  (TakeApart.tsx). Something to read lets go of the mouse, and closing it takes
+//  line round it, and a click or a tap opens it: at its screen one sits down at a
+//  machine (Seat.tsx), which takes the mouse and the keys until one steps back;
+//  its case or another part that opens comes apart (TakeApart.tsx, hall/component.ts),
+//  as by the button on its card; and the card opens to read. Something to read lets go of the mouse, and closing it takes
 //  hold again. So that the hall is seen, nothing is explained over the picture.
 // ============================================================================
 
@@ -141,6 +142,7 @@ function Visit({ tour, onError }: {
   const stranger = role === 'walkin' || role === 'anon';
   const copies = useWalkinPlaneAvailable(role === 'anon') && stranger;
   const borrows = (id: string) => copies && !closed?.[id] && WALKIN_OS_IDS.some((one) => one === id);
+  const uses = (id: string) => id === BATCH_MACHINE || borrows(id) || drives(lineup.find((one) => one.id === id));
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const { stops } = tour;
@@ -469,12 +471,9 @@ function Visit({ tour, onError }: {
   const where = useCallback(() => hall.current?.visitor ?? null, []);
   useWalked(where, open, tour.parts[state.part].label);
   const seenName = lineup.find(({ id }) => id === station)?.displayName ?? '';
-  const units = thing?.kind === 'apart' ? machineOf(tour, thing.station)?.open?.length ?? 0 : 0;
-  const button = thing?.kind !== 'apart' ? null : units > 1 ? `Take apart: ${thing.unit.name}` : 'Take it apart';
-  const words = !open || !thing ? '' : thing.kind === 'board' ? `Machines in ${tour.parts[thing.part].label}`
-    : thing.kind === 'card' ? `Read about ${seenName}` : thing.kind === 'manual' ? `How to use ${seenName}` : thing.kind === 'paper' ? 'Read the printout'
-      : thing.kind === 'part' ? thing.name : thing.kind === 'apart' ? `Take ${seenName} apart` : thing.kind === 'away' ? 'Take this printer away'
-        : station === BATCH_MACHINE ? `Give ${seenName} a job` : seenName;
+  const deed = deedOf(open ? thing : null, {
+    name: seenName, uses, units: machineOf(tour, station)?.open?.length ?? 0, room: thing ? tour.parts[thing.part].label : '',
+  });
   return (
     <div className={`museum${open ? '' : ' is-opening'}${held ? ' is-held' : ''}${apart ? ' is-apart' : ''}${seated ? ' is-seated' : ''}`}>
       <canvas ref={canvas} aria-label="3D view of the museum" style={{ cursor: thing && !seated ? 'pointer' : undefined }} />
@@ -484,8 +483,7 @@ function Visit({ tour, onError }: {
         walking={open && !state.arrived}
         held={held}
         aimed={thing !== null}
-        button={button}
-        words={words}
+        deed={deed}
         door={role === 'anon' ? 'Sign in' : role === 'walkin' ? 'Your account' : null}
         where={where}
         onFind={page.list}
@@ -589,7 +587,7 @@ function Visit({ tour, onError }: {
           vm={readVm}
           machine={hardwareOf(tour, readVm.id)}
           brochure={brochureOf(readVm)}
-          onUse={drives(readVm) || borrows(readVm.id) || readVm.id === BATCH_MACHINE ? () => sitAt(readVm.id) : undefined}
+          onUse={uses(readVm.id) ? () => sitAt(readVm.id) : undefined}
           onClose={close}
         />
       )}
