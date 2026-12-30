@@ -10,6 +10,7 @@ What the museum added to Rhapsody DR2 for Intel. The station is described in
 | `sndplay.m` | `/usr/local/bin/sndplay` | plays sound files through the SoundKit |
 | `2650_Disks` | `/etc/startup/2650_Disks` | checks and mounts the two SCSI disks |
 | `bochsfb/` | `/private/Drivers/i386/BochsFB.config` | display driver for QEMU's standard VGA card, up to 1600x1200 in 32 bits; `mk.sh` builds and installs it |
+| `ps2fix.pl` | run once as root | repairs Apple's PS/2 mouse and keyboard drivers, which made a held mouse button let go |
 | `desktop/` | `/Local/Library/Backgrounds/Rhapsody.tiff`, `Default.WSShelf` of `Viewer.app` | the background picture (`backdrop.py` in Blender, `glow.py`, `to_tiff.py`) and where the icons stand |
 | `hivecut/` | `/Local/Applications/HiveCut.app` | the video editor |
 

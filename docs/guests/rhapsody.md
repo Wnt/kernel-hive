@@ -315,17 +315,27 @@ fractional accumulator, so a 2-unit nudge is 1 px on 38 of 40 measured trials an
 **0 px on the other 2**. The read-back catches those. It is a re-issued absolute
 write, not a loop step: no gain, and each attempt is complete in itself.
 
-**`ps2-resync=on` keeps the driver in step.** DR2's PS/2 driver can miss a byte of
-a 3-byte mouse packet when the guest is busy (typing, or a host stall is enough).
-It then reads the flag byte as motion: every nudge lands 10 to 28 px off and
-clicks miss. Only 200 to 400 ms without a single byte bring it back, and a moving
-hand never leaves that silence: on `/opt/qemu-museum-12`, which publishes while
-the hand moves, 51 of 64 button edges landed under load, and no `settle-ms` cured
-it. A nudge that is lost or lands on one axis only leaves the pointer within 1 px
-of the written or the wanted place, so a landing further off means that the driver
-is out of step. `kh-ramabs` then sends one filler byte `0x00` and repeats the
-write. One or two fillers bring the driver back: 104 of 104 edges landed in 75 s
-under load, with about one filler in 80 landings.
+**The two PS/2 drivers are repaired** (`streamhost/guest-agents/rhapsody/ps2fix.pl`, run as root in the
+guest). Apple's drivers have two faults that put the mouse driver out of step with its 3-byte packets. It then
+reads the wrong byte as the flags: **a held button looks released**, nudges land 10 to 28 px off, clicks miss.
+
+- `PS2Mouse` begins a new packet when more than 250 ms went by since the last byte. DR2's clock can step back by
+  one 10 ms tick between two bytes, and the unsigned compare takes that for a very long time. One jump is now signed.
+- `PS2Keyboard` asks "is there a byte from the keyboard?" by bit 0 of port 0x64 alone, which a byte of the mouse
+  sets too. When a key and a mouse byte came together, its thread waited for a byte with interrupts held off and took
+  the next one of the mouse. The check and the interrupt handler now want bit 5 (the mouse's) clear.
+
+Before: 0 to 4 lost holds in 45 s of dragging, with or without typing (about ten with QEMU tracing on). After: none in 5 minutes at 60 and 120 Hz
+with typing and with host stalls up to 60 ms, none while HiveCut played, and 250 of 250 quick clicks landed.
+The script checks Apple's bytes and refuses any other file. The drivers load at a **cold boot**. A golden made from a
+restored one keeps the old code in memory: write the same bytes there too, with the guest stopped, before `savevm`
+(keyboard driver at `0x272297` and `0x2725bd`; mouse driver at `0x42ecc9d` in the golden of 2026-12-30, or search
+for the script's bytes).
+
+**`ps2-resync=on` stays as a safety net.** A nudge that is lost or lands on one axis only leaves the pointer within
+1 px of the written or the wanted place, so a landing further off means that the driver is out of step. `kh-ramabs`
+then sends one filler byte `0x00` and repeats the write. With the repaired drivers `STAT` shows `fillers=0`; any
+other number means that something new makes the driver lose its place.
 
 **The address is bound to the golden, and the device fails closed.**
 `0x0081f1ac` is not architectural — it is fixed only because `loadvm golden`
