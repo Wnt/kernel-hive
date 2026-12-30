@@ -5,7 +5,7 @@ set -e
 LIB=/usr/local/lib/MovieKeys.dylib
 APP=/System/Demos/QuickTimePlayer.app/QuickTimePlayer
 mkdir -p /usr/local/lib
-cc -O -Wall $CFLAGS -c MovieKeys.m
+cc -O -Wall -c MovieKeys.m
 libtool -dynamic -undefined suppress -install_name $LIB -o $LIB MovieKeys.o \
   -framework AppKit -framework Foundation -framework System
 [ -f $APP.apple ] || cp -p $APP $APP.apple
