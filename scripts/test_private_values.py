@@ -60,12 +60,12 @@ class TestPrivateValues(unittest.TestCase):
         text = log("198.51.100.70", "1198.51.100.7", "198.51.100.7.5", "public.example.com", "10.99.0.10", "12345")
         self.assertEqual(lint.scan([*text, "-198.51.100.7\n"], self.values), [])
 
-    def test_the_exempt_key_is_left_out_and_every_other_value_is_still_caught(self):
-        self.assertEqual(lint.EXEMPT_KEYS, {"DEBIAN22_GALLERY_PASS"})
-        local = LOCAL + "DEBIAN22_GALLERY_PASS=lighthouse\nDEBIAN22_ROOT_PASS=windmills\nOTHER_GALLERY_PASS=riverbank\n"
+    def test_the_exempt_keys_are_left_out_and_every_other_value_is_still_caught(self):
+        self.assertEqual(lint.EXEMPT_KEYS, {"DEBIAN22_GALLERY_PASS", "DEBIAN22_ROOT_PASS"})
+        local = LOCAL + "DEBIAN22_GALLERY_PASS=lighthouse\nDEBIAN22_ROOT_PASS=windmills\nOTHER_ROOT_PASS=riverbank\n"
         values = lint.private_values(local, EXAMPLE)
-        self.assertEqual(set(values), set(self.values) | {"windmills", "riverbank"})
-        self.assertEqual(lint.scan(log("lighthouse"), values), [])
+        self.assertEqual(set(values), set(self.values) | {"riverbank"})
+        self.assertEqual(lint.scan(log("lighthouse windmills"), values), [])
         for value, key in values.items():
             self.assertEqual(lint.scan(log(f"lighthouse {value}"), values), [f"{'c' * 12} a.py: the value of {key}"])
 
