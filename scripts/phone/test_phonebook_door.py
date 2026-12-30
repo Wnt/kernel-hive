@@ -76,14 +76,31 @@ class PhoneBook(unittest.TestCase):
         self.addCleanup(srv.server_close)
         self.addCleanup(srv.shutdown)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
+        asked = []
+        udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.addCleanup(udp.close)
+        udp.bind(("127.0.0.1", 0))
+
+        def snmp():  # answers a SET and a GET as the printer does: the binding with the value it has now
+            for _ in range(4):
+                q, who = udp.recvfrom(2048)
+                asked.append(q)
+                udp.sendto(q[:13] + b"\xa2" + q[14:].replace(b"\x05\x00", b"\x04\x04\0\0\0\0"), who)
+
+        threading.Thread(target=snmp, daemon=True).start()
         with unittest.mock.patch.object(phonebook.time, "sleep"):
             ok = phonebook.fill_printer(
                 [("Magic Cap", "555-0197"), ("OS/2 Warp", "555-0140")],
                 "4085550150",
                 f"http://127.0.0.1:{srv.server_port}",
                 10,
+                udp.getsockname()[1],
             )
         self.assertTrue(ok)
+        self.assertEqual(
+            asked[0].hex(), "302b02010004067075626c6963a31e020101020100020100"
+            "3013" "3011" "060c2b060104010b020403051f00" "020100"
+        )  # fmt: skip
         self.assertEqual(book, {"1": "5550197", "2": "5550140"})
         self.assertIn("<fax:SystemSetupComplete>true<", setup[-1])
         self.assertIn("<dd:PhoneNumber>4085550150<", setup[-1])
