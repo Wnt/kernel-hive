@@ -551,12 +551,13 @@ su guest -c "defaults write NSGlobalDomain NSPrinterHost hpm477"
 
 ## Golden, input, and rollback
 
-- `golden` is from a cold boot on 2026-12-30 at 16:15 with the launcher's own device set: only the desktop, no window
+- `golden` is from a cold boot on 2026-12-30 at 16:21 with the launcher's own device set: only the desktop, no window
   open, with the icons of HiveWrite, HivePaint and HiveCut at the bottom right. The station's and the walk-in seed are of the same boot, seconds apart: the
   seed was saved before the printer was added. Seeds: `/data/vms/walkin/seeds/rhapsody/`.
 - Pointer: absolute, see above. `SH_INPUT_BACKEND=ramabs`.
 - Credentials reference only (never values): `guest/rhapsody`
-- **Rollback**: `.pre-20261230f` is the state of 13:57, with ProjectBuilder and HiveCut open and without the three in the Apple menu.
+- **Rollback**: `.pre-20261230g` is the state of 16:15, whose HiveWrite hangs when the text runs over to a new page.
+  `.pre-20261230f` is the state of 13:57, with ProjectBuilder and HiveCut open and without the three in the Apple menu.
   `.pre-20261230e` (station directory and seeds) is the state of 13:36, without those two icons and with the
   folder window open. `.pre-20261230d` (station directory and seeds) is the state of 05:11, without HivePaint and HiveWrite.
   The files with the ending `.pre-20261230b` in the station directory (four disks, launcher, `station.env`) and
