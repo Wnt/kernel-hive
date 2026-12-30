@@ -19,8 +19,10 @@ BRIDGE_PID="$D/bridge-qemu.pid"
 VMS_PID="$D/openvms-qemu.pid"
 BRIDGE_QMP="$D/qmp.sock"
 VMS_QMP="$D/openvms-qmp.sock"
+FOLLOW_QMP="$D/bridge-events.sock" # pause-follow.py's own monitor on the bridge
 SERIAL="$D/serial.sock"
 STACK_LOG="$D/qemu.log"
+FOLLOWER="" # global: the EXIT trap reads it after supervise has returned
 CLONE_GUARD_LOADED=0
 
 case "$(realpath -m -- "$D")" in
@@ -81,13 +83,14 @@ supervise() {
   # shellcheck disable=SC2317,SC2329 # invoked asynchronously by trap below
   cleanup() {
     trap - EXIT INT TERM
+    [ -z "$FOLLOWER" ] || kill -TERM "$FOLLOWER" 2>/dev/null || true
     kill_pidfile "$VMS_PID"
     kill_pidfile "$BRIDGE_PID"
-    rm -f -- "$BRIDGE_QMP" "$VMS_QMP" "$SERIAL"
+    rm -f -- "$BRIDGE_QMP" "$VMS_QMP" "$FOLLOW_QMP" "$SERIAL"
   }
   trap cleanup EXIT INT TERM
 
-  rm -f -- "$BRIDGE_QMP" "$VMS_QMP" "$SERIAL" "$BRIDGE_PID" "$VMS_PID"
+  rm -f -- "$BRIDGE_QMP" "$VMS_QMP" "$FOLLOW_QMP" "$SERIAL" "$BRIDGE_PID" "$VMS_PID"
   export SH_DBUS_UPDATE_MS="${SH_DBUS_UPDATE_MS:-4}"
   kh-emu-run openvms -- /opt/qemu-museum-5/bin/qemu-system-x86_64 \
     -L /opt/qemu-station/share/kvm \
@@ -100,6 +103,7 @@ supervise() {
     -netdev user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:"$BRIDGE_SSH_PORT"-:22,hostfwd=tcp:127.0.0.1:"$X11_PORT"-:6000 \
     -device e1000,netdev=n0 \
     -qmp unix:"$BRIDGE_QMP",server=on,wait=off \
+    -qmp unix:"$FOLLOW_QMP",server=on,wait=off \
     -pidfile "$BRIDGE_PID" &
   wait_socket "$BRIDGE_QMP" "bridge QMP"
   wait_pidfile "$BRIDGE_PID" "bridge QEMU"
@@ -150,6 +154,12 @@ supervise() {
   # Exit the whole stack if either QEMU exits. The EXIT trap reaps its peer.
   while kill -0 "$(cat "$BRIDGE_PID")" 2>/dev/null &&
     kill -0 "$(cat "$VMS_PID")" 2>/dev/null; do
+    # streamhost pauses an unwatched station through $BRIDGE_QMP, which stops the
+    # display alone. The follower stops and continues OpenVMS with it.
+    if [ -z "$FOLLOWER" ] || ! kill -0 "$FOLLOWER" 2>/dev/null; then
+      "$D/pause-follow.py" "$FOLLOW_QMP" "$VMS_QMP" &
+      FOLLOWER=$!
+    fi
     sleep 1
   done
   echo "openvms DECwindows: one QEMU exited; stopping the stack" >&2
@@ -176,7 +186,7 @@ qemu-img snapshot -l "$VMS_VARS" 2>/dev/null |
 kill_pidfile "$SUPERVISOR_PID"
 kill_pidfile "$VMS_PID"
 kill_pidfile "$BRIDGE_PID"
-rm -f -- "$BRIDGE_QMP" "$VMS_QMP" "$SERIAL"
+rm -f -- "$BRIDGE_QMP" "$VMS_QMP" "$FOLLOW_QMP" "$SERIAL"
 
 nohup "$0" --supervise >"$STACK_LOG" 2>&1 &
 printf '%s\n' "$!" >"$SUPERVISOR_PID"

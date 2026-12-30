@@ -135,6 +135,20 @@ restart. The restart creates a fresh bridge Xorg process, a fresh OpenVMS
 SLIRP process, restores the pre-connect snapshot, and replays every fixture
 connection.
 
+## Idle pause
+
+streamhost stops an unwatched station through `qmp.sock`, and that is the bridge alone. Until 2026-12-30
+the OpenVMS QEMU therefore ran day and night, at about 16 % of a core. Now
+[`pause-follow.py`](../../streamhost/stations/openvms/pause-follow.py), started by the supervisor, has its own
+monitor on the bridge (`bridge-events.sock`) and stops and continues OpenVMS with it, 2-3 ms later. It
+follows `labctl` too. Every 5 s it compares the two machines and repairs a difference; when it ends, it leaves
+OpenVMS running, and the supervisor starts it again.
+
+Both machines must stop together: the X connections run between them, and with both clocks standing neither
+side sees a timeout. The guest's clock stands for the length of the pause and goes on from there. It is wrong
+anyway: every start restores 28 July 2026. Do not set it to today's date. The community licences end on
+31 January 2027 by the guest's clock.
+
 ## Exec
 
 `labctl exec openvms '<DCL command>'` (`exec_kind` `ssh_vms`) runs one DCL command as SYSTEM over the guest's own

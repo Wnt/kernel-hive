@@ -611,8 +611,8 @@ emit openvms \
   --cursor-off-x 0 --cursor-off-y 0 --audio off --fps 30 --launcher-file \
   "$T/openvms/qemu-streamhost.sh" --aux-file "$T/openvms/bridge-launch.sh" \
   --aux-file "$T/openvms/bridge-xserverrc" --aux-file \
-  "$T/openvms/DECW_FIXTURE.COM" --env-append-file \
-  "$T/openvms/station.env.fixture"
+  "$T/openvms/pause-follow.py" --aux-file "$T/openvms/DECW_FIXTURE.COM" \
+  --env-append-file "$T/openvms/station.env.fixture"
 
 # irix — x11 RUNTIME tile (issue #20), NOT QEMU. MAME(indy_4610) booting
 #   SGI IRIX 6.5 with NO window and NO X server (-video none), captured from

@@ -138,6 +138,8 @@
         "--aux-file",
         "$T/openvms/bridge-xserverrc",
         "--aux-file",
+        "$T/openvms/pause-follow.py",
+        "--aux-file",
         "$T/openvms/DECW_FIXTURE.COM",
         "--env-append-file",
         "$T/openvms/station.env.fixture"
@@ -159,7 +161,8 @@
         "OpenVMS: pc-q35-11.0, 8192 MiB, OVMF, AHCI DKA0, e1000, display none",
         "OpenVMS: own SLIRP in an empty network namespace; its loopback port 6610 (the guest's 10.0.2.2:6610) reaches the bridge Xorg, nothing else",
         "OpenVMS: unconditional -loadvm leanx-preconnect",
-        "captured bridge QMP: $D/qmp.sock; OpenVMS control QMP: $D/openvms-qmp.sock"
+        "captured bridge QMP: $D/qmp.sock; OpenVMS control QMP: $D/openvms-qmp.sock",
+        "idle pause: pause-follow.py hears the bridge stop and run on $D/bridge-events.sock and does the same to OpenVMS"
       ],
       "sourceDeviceSet": {
         "binary": "/opt/qemu-museum-5/bin/qemu-system-x86_64",
@@ -176,7 +179,8 @@
           "OpenVMS: pc-q35-11.0, 8192 MiB, OVMF, AHCI DKA0, e1000, display none",
           "OpenVMS: own SLIRP in an empty network namespace; its loopback port 6610 (the guest's 10.0.2.2:6610) reaches the bridge Xorg, nothing else",
           "OpenVMS: unconditional -loadvm leanx-preconnect",
-          "captured bridge QMP: $D/qmp.sock; OpenVMS control QMP: $D/openvms-qmp.sock"
+          "captured bridge QMP: $D/qmp.sock; OpenVMS control QMP: $D/openvms-qmp.sock",
+        "idle pause: pause-follow.py hears the bridge stop and run on $D/bridge-events.sock and does the same to OpenVMS"
         ]
       },
       "launcherParity": {
