@@ -1,3 +1,4 @@
+import { existsSync, readdirSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { addressOf, fetchPacked, fetchTexture, HallGone, HallMissing, haveSmaller, modelFile, patiently, pictureOf, secondOf, TextureShelf } from './files';
 
@@ -91,6 +92,12 @@ describe('the picture on a machine\'s glass', () => {
     expect(pictureOf({ id: 'indyr4400' })).toMatch(/\/posters\/indyr4400\/desktop\.webp$/);
     expect(pictureOf({ id: 'hpm477' })).toMatch(/\/posters\/hpm477\/panel\.webp$/);
     expect(pictureOf({ id: 'cm5', station: false })).toBeNull();
+  });
+
+  it('are there for every station', () => {
+    const stations = readdirSync('../registry/stations').filter((name) => name.endsWith('.json')).map((name) => name.slice(0, -5));
+    const missing = stations.filter((id) => !existsSync(`public${pictureOf({ id })?.replace(/^.*(?=\/posters\/)/, '')}`));
+    expect(missing).toEqual([]);
   });
 });
 
