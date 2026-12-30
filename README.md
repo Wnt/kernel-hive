@@ -116,7 +116,7 @@ straight into the running system.
 <td align="center"><a href="https://kernelhive.fi/os/zx81"><img src="spa/public/posters/zx81/desktop.webp" width="150" alt="Sinclair ZX81"></a><br><sub>Sinclair ZX81 · 1981</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/c64"><img src="spa/public/posters/c64/desktop.webp" width="150" alt="Commodore 64"></a><br><sub>Commodore 64 · 1982</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/c64basic"><img src="spa/public/posters/c64basic/desktop.webp" width="150" alt="Commodore 64 BASIC"></a><br><sub>Commodore 64 BASIC · 1982</sub></td>
-<td align="center"><a href="https://kernelhive.fi/os/cbm2"><img src="spa/public/posters/cbm2/desktop.webp" width="150" alt="Commodore CBM 610"></a><br><sub>Commodore CBM 610 · 1982</sub></td>
+<td align="center"><a href="https://kernelhive.fi/os/cbm2"><img src="spa/public/posters/cbm2/desktop.webp" width="150" alt="Commodore CBM 720"></a><br><sub>Commodore CBM 720 · 1982</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/cpm22"><img src="spa/public/posters/cpm22/desktop.webp" width="150" alt="CP/M 2.2 -- Kaypro II"></a><br><sub>CP/M 2.2 -- Kaypro II · 1982</sub></td>
 <td align="center"><a href="https://kernelhive.fi/os/dragon32"><img src="spa/public/posters/dragon32/desktop.webp" width="150" alt="Dragon 32"></a><br><sub>Dragon 32 · 1982</sub></td>
 </tr>
@@ -314,6 +314,7 @@ straight into the running system.
 </tr>
 </table>
 <!-- lineup:end -->
+
 
 
 
