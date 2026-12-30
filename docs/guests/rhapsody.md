@@ -542,7 +542,7 @@ six minutes without the checks. `src/` there holds the four disks after a clean 
 6. `bake.sh try`, then `bake.sh hmp try cont`: a copy to check. What was checked on 2026-12-30: HiveCut plays with sound through
    a daemon of its own, full screen in QuickTimePlayer with Esc, a changed colour built and launched from ProjectBuilder, a
    window held for 45 s while keys are typed, 250 clicks, HiveCut from its icon, and the seed in a walk-in cell of its own.
-7. `bake.sh swap <name>`: only when `kh-viewers rhapsody` says `free`. Then restart the walk-in clones
+7. `bake.sh swap <name>`, only when `kh-viewers rhapsody` says `free`, and `bake.sh seed <name>`. Then restart the walk-in clones
    (`systemctl restart kh-gallery-ops`, when none of them has a visitor).
 
 The network of a clone is `-netdev hubport`: `-netdev user` puts a `slirp` section into the saved state, and the station then

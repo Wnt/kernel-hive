@@ -6,8 +6,8 @@
 #   view         ProjectBuilder with timeline.m on the left, HiveCut on the right
 #   save         golden, the walk-in seed, the printer, golden again; result in fin/ and seed/
 #   try          run fin/ as a copy in try/ (stopped: `hmp try cont`), for the checks
-#   swap <name>  fin/ to the station and seed/ to the walk-ins, when nobody is there; the old
-#                files keep the ending .pre-<name>
+#   swap <name>  fin/ to the station, when nobody is there; the old files keep the ending .pre-<name>
+#   seed <name>  seed/ to the walk-ins, whose old seed keeps the same ending
 #   hmp <clone> <command>..., sh <clone> <command>, shot <clone> <png>, kill <clone>
 #
 # $W/src holds the four disks after a clean halt (golden, media, projects, jaz) and $W/pay what
@@ -178,6 +178,13 @@ case "${1:-}" in
     done
     for f in qemu-streamhost.sh station.env; do cp -p "$S/$f" "$S/$f.$N"; done
     systemctl start streamhost@rhapsody
+    sleep 4
+    systemctl is-active streamhost@rhapsody
+    tail -5 "$S/daemon.log"
+    ;;
+  seed)
+    N=pre-${2:?seed needs a name, such as 20261230b}
+    [ ! -e "$SEEDS.$N" ]
     mkdir -p "$SEEDS.$N"
     for x in $DISKS; do
       cp --reflink=auto "$W/seed/rhapsody-$x.qcow2" "$SEEDS/new-$x.qcow2"
@@ -186,10 +193,7 @@ case "${1:-}" in
       mv "$SEEDS/rhapsody-$x.qcow2" "$SEEDS.$N/"
       mv "$SEEDS/new-$x.qcow2" "$SEEDS/rhapsody-$x.qcow2"
     done
-    sleep 4
-    systemctl is-active streamhost@rhapsody
-    tail -5 "$S/daemon.log"
-    echo "walk-in clones that run now still have the old seed"
+    echo "clones that run now still have the old seed: systemctl restart kh-gallery-ops when all are free"
     ;;
   hmp) hmp "${@:2}" ;;
   sh) guest "$2" "$3" ;;
