@@ -270,7 +270,6 @@ load command (`addlib.pl`; Apple's program is beside it as `.apple`). Its Mach-O
 program dies in `_start`. In a clone the first 5 s of HallTour drew 32-35 new pictures a second on the full screen and 24-31 at
 double size, for 1.2-1.3 server cores against 0.9. DR2 does not load bundles from `InputManagers`; two programs were tried.
 
-
 ## Networking
 
 On the retronet web plane since 2026-08-23: bridged `tulip` NIC on `vmbr-rn`
@@ -520,15 +519,31 @@ su guest -c "defaults write NSGlobalDomain NSPrinterHost hpm477"
 
 ## Golden, input, and rollback
 
-- `golden` is from a cold boot on 2026-12-30 with the launcher's own device set. The station's and the walk-in seed are of
-  the same boot, half a second apart: the seed was saved before the printer was added. Seeds:
-  `/data/vms/walkin/seeds/rhapsody/`.
-- **A new golden.** Copy the four images out of the station with `qemu-img convert`, after a clean `halt`. Cold boot them in a
-  sandbox with the launcher, its tap replaced by `-netdev hubport,id=n0,hubid=0`: `-netdev user` puts a `slirp` section
-  into the saved state, and the station then refuses it ("Unknown section or instance 'slirp'"). The MAC must be the real
-  one of `registry/local.env`. Wait for the 1600x1200 desktop (about 75 s), find the pointer address, `savevm golden`, copy the
-  four images for the seed, add the printer, `savevm golden` again.
+- `golden` is from a cold boot on 2026-12-30 at 03:25 with the launcher's own device set: ProjectBuilder with HiveCut's
+  `timeline.m` on the left, HiveCut on the right. The station's and the walk-in seed are of the same boot, seconds apart: the
+  seed was saved before the printer was added. Seeds: `/data/vms/walkin/seeds/rhapsody/`.
 - Pointer: absolute, see above. `SH_INPUT_BACKEND=ramabs`.
 - Credentials reference only (never values): `guest/rhapsody`
-- **Rollback** to the 64 MB machine: `rhapsody-golden.qcow2`, `qemu-streamhost.sh` and `station.env`, each with the ending
-  `.pre-tdz-20261230` in the station directory. All three together.
+- **Rollback**: the files with the ending `.pre-20261230b` in the station directory (four disks, launcher, `station.env`) and
+  `/data/vms/walkin/seeds/rhapsody.pre-20261230b/` are the first 1600x1200 machine. `.pre-tdz-20261230` is the 64 MB machine:
+  one disk, launcher and `station.env`. Files of one ending go together.
+
+### A new golden
+
+`streamhost/guest-agents/rhapsody/golden/bake.sh` does the work on labhost, as root, in `/data/vms/sandbox/rhapsody-golden`: about
+six minutes without the checks. `src/` there holds the four disks after a clean halt, `pay/` what goes in.
+
+1. Put the new parts in `pay/`: `hivecut-src.tar.gz` (`tar` of the `hivecut` directory), `hivecut-films.tar.gz` if films changed,
+   `moviekeys/`, `ps2fix.pl`. A part that is not there stays as it is on the disk.
+2. `bake.sh install`: cold boot of a copy of `src/`, `in.sh` as root in the guest, tidy up, halt. The copy becomes `src/`.
+3. `bake.sh boot`: cold boot with the launcher's device set. It prints the pointer's address; the lowest must be the launcher's.
+4. `bake.sh view`: opens ProjectBuilder and HiveCut and writes `view.png`. Look at it.
+5. `bake.sh save`: golden, seed, printer, golden again.
+6. `bake.sh try`, then `bake.sh hmp try cont`: a copy to check. What was checked on 2026-12-30: HiveCut plays with sound through
+   a daemon of its own, full screen in QuickTimePlayer with Esc, a changed colour built and launched from ProjectBuilder, a
+   window held for 45 s while keys are typed, 250 clicks, HiveCut from its icon, and the seed in a walk-in cell of its own.
+7. `bake.sh swap <name>`: only when `kh-viewers rhapsody` says `free`. Then restart the walk-in clones
+   (`systemctl restart kh-gallery-ops`, when none of them has a visitor).
+
+The network of a clone is `-netdev hubport`: `-netdev user` puts a `slirp` section into the saved state, and the station then
+refuses it ("Unknown section or instance 'slirp'"). The MAC must be the real one of `registry/local.env`; the launcher reads it.

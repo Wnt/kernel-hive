@@ -15,5 +15,8 @@ What the museum added to Rhapsody DR2 for Intel. The station is described in
 | `moviekeys/` | `/usr/local/lib/MovieKeys.dylib`, loaded by `QuickTimePlayer.app` | a full screen that keeps the film's shape and that Esc leaves; `mk.sh` builds it in the guest and adds it to the player |
 | `hivecut/` | `/Local/Applications/HiveCut.app` | the video editor |
 
+`golden/bake.sh` runs on the server and makes the station's start state again from the clean disks and the parts above;
+`docs/guests/rhapsody.md`, "A new golden", has the steps.
+
 `ptraddr.py <station dir>` runs on the server: it finds the address of the guest's pointer for
 `kh-ramabs` after a new golden, in about half a minute.
