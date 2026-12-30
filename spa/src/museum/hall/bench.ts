@@ -6,7 +6,7 @@ import { around, roomRound, type Room } from './around';
 import type { BareTable } from './bare';
 import type { ExactModels } from './exact';
 import type { Kit, KitPart } from './kit';
-import { PAST_LAMPS, seeLamps, type HallMachine, type Place, type Unit } from './place';
+import { PAST_LAMPS, seeLamps, type Aside, type HallMachine, type Place, type Unit } from './place';
 import { hasRoom, turnBoth, wayOut } from './spin';
 
 const FOV = 38;
@@ -28,6 +28,8 @@ const TOGETHER_S = 1.2;
 const STEERED_S = 0.7;
 /** Steps in which a machine moves to where its parts have room. */
 const ASIDE_STEPS = 3;
+/** One that goes off its carpet is over the rim after this much of the way, and goes down to the floor. */
+const OVER = 0.9;
 /** Seconds in which one that is seen from its back turns round, before anything comes off it. */
 const TURN_S = 2.2;
 /** As high as the rug before a machine: boards laid on the floor lie on it, not under. */
@@ -253,10 +255,10 @@ export class Bench {
     const { joined } = this.unit;
     if (!joined || JOINED_APART[joined]) {
       const gone = smooth(Math.min(1, t / (this.lead || ASIDE_STEPS)));
-      const [right, forward, turn] = joined ? [...JOINED_APART[joined], 0] : this.machine.aside;
+      const [right, forward, turn, down = 0]: Aside = joined ? [...JOINED_APART[joined], 0] : this.machine.aside;
       const [x, y, z] = this.unit.pos ?? [0, 0, 0];
       this.kit.scene.rotation.y = (this.unit.rotY ?? 0) + turn * gone;
-      this.kit.scene.position.set(x + right * gone, y + (this.machine.floor && !joined ? RUG * gone : 0), z + forward * gone);
+      this.kit.scene.position.set(x + right * gone, y + (this.machine.floor && !joined && !down ? RUG * gone : 0) - down * MathUtils.smoothstep(gone, OVER, 1), z + forward * gone);
     }
     this.kit.set(Math.max(0, t - this.lead));
     this.spin(this.kit.scene);

@@ -165,6 +165,37 @@ def mushroom(kit, material, x, z, y, height=0.72):
     turned(kit, material, [(r, y + h) for r, h in [*stem, *rim]], x, z, sz=0.72, sides=56)
 
 
+# In the entrance hall every machine stands on the same white table. For one with a tower as high as that,
+# what is on the table comes without its leads (cut_leads.py) and the tower stands on the carpet beside it.
+# In the frame of the tower: the middle of the table, where the card stands, where the leads go into the top,
+# and where in the floor those of the tower end.
+BY_TABLE = {
+    "rhapsody": {
+        "table": (-1.03, -0.03), "card": (-1.53, 0.1),
+        "holes": [(-0.915, -0.463), (-1.078, -0.465), (-1.148, -0.36), (-0.683, -0.358), (-0.544, -0.362), (-0.65, -0.359)],
+        "outlet": (-0.352, -0.47),
+    },
+}
+
+
+def by_table(kit, helper, stops, key):
+    """The table and the tower beside it, together in the middle of their land."""
+    station = helper.by_key[key]["id"]
+    own = BY_TABLE[station]
+    (tx, tz), (cx, cz) = own["table"], own["card"]
+    x, z = -((tx - 0.765) + helper.floor[station][1][0]) / 2, -tz
+    helper.machine(kit, key, x, 0.0, z)
+    helper.cards[key] = ((cx, 1.44, cz), 0.2)
+    with kit.at(x, 0, z):
+        mushroom(kit, "white", tx, tz, 0)
+        for a, b in own["holes"]:
+            turned(kit, "dark", [(0.015, 0.72), (0.015, 0.723), (0.01, 0.7255), (0, 0.7255)], a, b, sides=20)
+        turned(kit, "copper", [(0.045, 0), (0.045, 0.014), (0.036, 0.024), (0.014, 0.028), (0, 0.028)], *own["outlet"], sides=28)
+        stand, look = kit.place([(-x - 0.06, 0, 1.95), (-x - 0.06, 0.62, 0)])  # before the middle of the two
+        facing = kit.turn((0, 0, 1))
+    stops.append({"key": key, "stand": [stand[0], stand[2]], "yaw": math.atan2(facing[0], facing[2]), "look": look.tolist()})
+
+
 def arc_lamp(kit, x, z, y, side, watts):
     """A bowed stalk from behind the machine to a shade over its front. It leaves
     1.2 m free around and above the machine, which can open up into its parts."""
@@ -869,11 +900,8 @@ def aula(kit, helper):
         turned(kit, "carpet", [(1.335, 0.107), (0, 0.107)], x, z)
         turn = math.atan2(0 - x, 15.0 - z) * 0.8
         with kit.at(x, 0.11, z, turn):
-            if helper.by_key[key]["id"] in helper.floor:  # a cabinet with its own table, in the middle of the land
-                box = floor_box(helper, key)
-                bay = Bay(box)
-                bay.deep, bay.wide = 0.08 + (box[1][2] - box[0][2]) / 2, box[1][0] - box[0][0] - 0.1
-                standing(kit, helper, stops, bay, key)
+            if helper.by_key[key]["id"] in BY_TABLE:
+                by_table(kit, helper, stops, key)
             else:
                 mushroom(kit, "white", 0, 0, 0)
                 exhibit(kit, helper, stops, key, 0, 0)

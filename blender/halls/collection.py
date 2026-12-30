@@ -43,9 +43,10 @@ def show():
 def joined(station, model, alone=False):
     """The models that stand with a station's machine. One can be for some of the stations only:
     "stations" beside its place names them. alone: in the entrance hall, where an "extra", such
-    as a printer, has no place; it stands in the machine's own room."""
+    as a printer, has no place; it stands in the machine's own room. What is itself marked "alone"
+    is for the entrance hall only."""
     return [other for other in model.get("with", ()) if station in other.get("stations", [station])
-            and not (alone and other.get("extra"))]
+            and not other.get("extra" if alone else "alone")]
 
 
 def exact_pieces(folder, alone=False):

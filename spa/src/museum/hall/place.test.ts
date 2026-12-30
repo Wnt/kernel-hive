@@ -20,6 +20,13 @@ describe('a machine that needs room to come apart', () => {
     expect(forward).toBeGreaterThan(0.2);
   });
 
+  it('goes over the rim of its carpet, down to the floor, from beside a white table', () => {
+    const [right, forward, turn, down] = asideOf({ key: 'rhapsody', with: [{ ...table, model: 'mon_interview21_foot' }] }, matrix, stops);
+    expect(right).toBeLessThan(0);
+    expect(forward).toBeGreaterThan(1.42 + 0.28);
+    expect([turn, down]).toEqual([0, 0.107]);
+  });
+
   it('stays where it is without one', () => {
     expect(asideOf({ key: 'tower', with: [{ ...table, model: 'vt100' }] }, matrix, stops)).toEqual([0, 0, 0]);
     expect(asideOf({ key: 'tower' }, matrix, stops)).toEqual([0, 0, 0]);
