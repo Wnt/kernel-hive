@@ -100,7 +100,7 @@ set -euo pipefail
 # o2, octane, fuel); IRIS_FORK_PIN is the commit to build.
 IRIS_FORK_URL="${IRIS_FORK_URL:-https://github.com/Wnt/iris}"
 IRIS_FORK_BRANCH="${IRIS_FORK_BRANCH:-kernel-hive}"
-IRIS_FORK_PIN="${IRIS_FORK_PIN:-246433c8810a2c936d1967932edadf6adeac1511}"
+IRIS_FORK_PIN="${IRIS_FORK_PIN:-6740fa5251a95fcd04c427c4d4be18e061ace7c9}"
 IRIS_REPO="$IRIS_FORK_URL"
 # Bump deliberately, never by drift: the binary is one third of every checkpoint.
 IRIS_COMMIT="${IRIS_COMMIT:-$IRIS_FORK_PIN}"

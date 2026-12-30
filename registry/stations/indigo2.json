@@ -178,7 +178,7 @@
   },
   "emulator": {
     "family": "Iris",
-    "version": "fork Wnt/iris, branch kernel-hive @ 246433c8",
+    "version": "fork Wnt/iris, branch kernel-hive @ 6740fa52",
     "source": "scripts/build-guests/emulators/build-iris-cross.sh (features lightning,jitv2,gpujit,idle-pause), staged by scripts/build-guests/tiles/indigo2.sh",
     "driver": "SGI Indigo2 (indigo2_ip22)"
   },
