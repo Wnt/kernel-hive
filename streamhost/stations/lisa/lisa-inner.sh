@@ -51,11 +51,17 @@ cat >"$HOMEDIR/.config/gtk-3.0/gtk.css" <<'CSS'
    the captured root (docs/lab/LISA-WAVE.md). */
 menubar, menubar > menuitem, menubar > menuitem > label { min-height: 0px; min-width: 0px; padding: 0px; margin: 0px; border: 0px; font-size: 1px; }
 menubar { opacity: 0; }
+/* GTK lays a scrollbar over the Lisa's right edge once the pointer has been there. */
+scrollbar, scrollbar * { opacity: 0; min-width: 0px; min-height: 0px; padding: 0px; margin: 0px; border: 0px; }
 CSS
 sed -e "s|^ROMFILE=.*|ROMFILE=$ROM|" \
   -e "s|^path=.*|path=/work/profile.dc42|" \
   -e "s|^dirpath=.*|dirpath=$HOMEDIR|" \
   "$ASSETS/lisaem.conf.template" >"$HOMEDIR/lisaem.conf"
+
+# LisaEm's own defaults run the 68000 in 100 ms slices, 75 ms apart: the mouse is read and the picture drawn
+# only between them. Short slices keep the arrow with the pointer.
+printf 'emutime=20\nemutick=10\n' >"$HOMEDIR/.lisaem"
 
 export DISPLAY="$DISP" HOME="$HOMEDIR" XDG_CONFIG_HOME="$HOMEDIR/.config"
 export LD_LIBRARY_PATH="$ASSETS/lib" GCONV_PATH="$ASSETS/lib/gconv:/usr/lib/x86_64-linux-gnu/gconv"

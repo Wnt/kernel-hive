@@ -12,7 +12,7 @@ index 035635b..7690e80 100644
 +      // Host time the 68K never got (a SIGSTOP/SIGCONT pause, a suspended host, a starved core) is
 +      // dropped, not replayed: catching up runs the CPU flat out in back-to-back timer slices, and
 +      // GTK delivers no motion and paints no frame until the whole gap has been emulated.
-+      if (clockfactor > 0 && now - cpuexecms > 4 * emulation_time)
++      if (clockfactor > 0 && now - cpuexecms > 400)
 +      {
 +        cpu68k_reference -= (XTIMER)((double)(now - cpuexecms) / clockfactor);
 +        cpuexecms = now;

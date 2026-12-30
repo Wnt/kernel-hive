@@ -108,6 +108,8 @@ exe `/data/vms/streamhost/assets/lisa/lisaem/usr/local/bin/lisaem`.
   720x498, so the captured root is exactly the Lisa screen. **Only a negative
   Y move is safe** — a negative X offset made GDK drop every button event while
   motion still worked.
+- The same `gtk.css` hides GTK's overlay scrollbar, which otherwise stays over the
+  right edge of the Lisa's screen once the pointer has been there.
 - LisaEm's own menus are the collapsed strip above the root: unreachable by
   pointer, reachable by keyboard accelerators only — which is why the sandbox
   exists.
@@ -151,6 +153,29 @@ The same patch drops the motion-hint mask wxGTK sets on its windows. With hints,
 moves that arrive bunched (a stalled mobile link delivers them that way) are lost
 behind the first one, and the arrow stopped there until the next move.
 
+## Pointer speed
+
+Until 2026-12-30 the arrow trailed the pointer by up to a second, although the
+X pointer moved at once. Three causes, all in LisaEm, fixed by
+`0002-office-system-pointer-speed.patch` and `lisa-inner.sh`:
+
+- The mouse code sent the Lisa only a small part of the distance left (a
+  60-pixel move started with a report of 1 to 3) and skipped most turns near the
+  target. It now reports what is left every time. Office System 3.1 asks for a
+  report every 16 ms (5 MHz) and scales it: more than 8 counts (across + down)
+  move the pointer 3/2 across and 1/1 down, 8 or fewer 1/1 across and 2/3 down.
+- The Office System draws its arrow through a mapping that does not mark LisaEm's
+  video RAM as dirty, so the arrow was painted only by the forced refresh, about 7
+  times a second. The refresh now compares the video RAM with what was last painted.
+- The 68000 ran in 100 ms slices. `lisa-inner.sh` writes `emutime=20`, `emutick=10`
+  to `~/.lisaem`.
+
+Measured on a clone (Xvfb, framebuffer): a 60-pixel move reached its target after
+about 900 ms before and 50 ms after; a 400,-200 jump after about 1000 and 80 ms.
+
+A button now waits until the arrow has arrived (at most 8 reports without progress),
+so a click right after a fast move lands where it was made.
+
 ## Input
 
 - Pointer: **absolute**. `SH_X11TEST_ABS=1` moves the host X pointer to root
@@ -163,7 +188,7 @@ behind the first one, and the arrow stopped there until the next move.
   double-click only selected the icon (gaps of 100 and 200 ms failed, 250 ms
   and more opened it), so the floor is now 250 ms, the daemon's maximum. Proven
   2026-12-23: 11 of 11 double-clicks of 90 ms presses opened or closed their
-  window (after a dwell on the icon; the Lisa's arrow trails a fast move).
+  window.
 - Keyboard: XTEST keys into LisaEm (the display's US layout), pacing 40/40.
   Proven in a LisaWrite document (2026-12-23): capitals, digits and
   punctuation land.

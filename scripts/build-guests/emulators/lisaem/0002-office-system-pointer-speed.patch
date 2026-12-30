@@ -1,0 +1,139 @@
+diff --git a/src/host/wxui/lisaem_wx.cpp b/src/host/wxui/lisaem_wx.cpp
+index 7690e80..39ed830 100644
+--- a/src/host/wxui/lisaem_wx.cpp
++++ b/src/host/wxui/lisaem_wx.cpp
+@@ -1684,6 +1684,11 @@ void LisaEmFrame::VidRefresh(long now)
+     if (force_display_refresh || (!x))
+       videoramdirty = 32768;
+ 
++    // The Office System moves its arrow through a mapping that does not mark the video RAM as dirty. Left
++    // to the forced refresh above, the arrow was drawn about 7 times a second.
++    if (!videoramdirty && memcmp(lisaram + videolatchaddress, dirtyvidram, 32760))
++      videoramdirty = 32768;
++
+     if (videoramdirty)
+     {
+       my_lisawin->dirtyscreen = 2;
+diff --git a/src/lisa/io_board/cops.c b/src/lisa/io_board/cops.c
+index 6ab4e16..6b52cc3 100644
+--- a/src/lisa/io_board/cops.c
++++ b/src/lisa/io_board/cops.c
+@@ -1286,6 +1286,9 @@ void via1_ora(uint8 data, uint8 regnum)
+ 
+ /* read data from cops queue  */
+ 
++static int office_reports = 0; // moves the Lisa has read since its pointer last moved
++static void seek_office_mouse(int reading);
++
+ uint8 via1_ira(uint8 regnum)
+ {
+   uint8 data;
+@@ -1315,6 +1318,8 @@ uint8 via1_ira(uint8 regnum)
+ 
+     DEBUG_LOG(0, "IRA1: since COPS queue<=0 (%d), will send mouse delta X,Y:[0x00],%d,%d", copsqueuelen, mouse_pending_x, mouse_pending_y);
+ 
++    if (running_lisa_os == LISA_OFFICE_RUNNING && !mouse_keys_enabled)
++      seek_office_mouse(1); // from where the last report left the pointer
+     i = (uint8)(mouse_pending_x); /* if (!i) {flipflopdx^=0xff;  i=flipflopdx;} */
+     SEND_COPS_CODE(i);
+ 
+@@ -1322,6 +1327,8 @@ uint8 via1_ira(uint8 regnum)
+     SEND_COPS_CODE(i);
+     DEBUG_LOG(0, "IRA1: added mouse dx,dy above %02x, %02x", mouse_pending_x, mouse_pending_y);
+ 
++    if (mouse_pending_x | mouse_pending_y)
++      office_reports++;
+     mouse_pending_x = 0;
+     mouse_pending_y = 0;
+ 
+@@ -1388,6 +1395,77 @@ void add_mouse_event(int16 x, int16 y, int8 button)
+   //    }
+ }
+ 
++// The Office System adds what the mouse reports to its own pointer, so the host position is reached by
++// reporting the distance that is left, as large as a report can hold. Upstream's path below sends the
++// last remainder of a long move and a small part of a short one, and drops most turns near the target.
++
++// Measured on Office System 3.1: a report of more than 8 counts moves the pointer 3/2 of them across and
++// all of them down, a smaller one all of them across and 2/3 down. What is left goes in the next report.
++static void office_report(int dx, int dy)
++{
++  int sx = dx * 2 / 3, sy = dy;
++  if (abs(sx) + abs(sy) <= 8)
++  {
++    sx = MAX(-8, MIN(8, dx));
++    sy = (dy * 3 + sgn(dy)) / 2;
++    if (abs(sx) + abs(sy) > 8)
++      sy = sgn(dy) * (8 - abs(sx));
++  }
++  mouse_pending_x = MAX(-127, MIN(127, sx));
++  mouse_pending_y = MAX(-127, MIN(127, sy));
++  mouse_pending = -1;
++}
++
++static void seek_office_mouse(int reading)
++{
++  int x, y, dx, dy, i;
++  static int px = -1, py = -1;
++
++  mouse_pending = 0;
++  mouse_pending_x = 0;
++  mouse_pending_y = 0;
++  if (!cops_mouse || contrast == 0xff || !mousequeuelen || !is_lisa_mouse_on())
++    return;
++  // A move with something behind it has been overtaken; buttons keep their place.
++  while (mousequeuelen > 1 && !mousequeue[1].button)
++  {
++    for (i = 1; i < mousequeuelen; i++)
++      mousequeue[i] = mousequeue[i + 1];
++    mousequeuelen--;
++  }
++
++  x = lisa_ram_safe_getword(1, lisa_os_mouse_x_ptr);
++  y = lisa_ram_safe_getword(1, lisa_os_mouse_y_ptr);
++  if (x > lisa_vid_size_x || y > lisa_vid_size_y)
++    return;
++  if (x != px || y != py)
++    office_reports = 0;
++  px = x;
++  py = y;
++
++  dx = MIN(mousequeue[1].x, lisa_vid_size_x - 1) - x;
++  dy = MIN(mousequeue[1].y, lisa_vid_size_y - 1) - y;
++  // A button waits 8 reports for a pointer that the Lisa holds back, and is then sent from where it stands.
++  if ((dx || dy) && !(mousequeue[1].button && office_reports >= 8))
++  {
++    office_report(dx, dy);
++    return;
++  }
++  if (reading) // the Lisa is reading a move: nothing else may enter the queue now
++    return;
++
++  // Arrived. Only now does a button go down or up, so a click lands where it was made.
++  if (mousequeue[1].button && last_mouse_button_state != (mousequeue[1].button > 0))
++  {
++    last_mouse_button_state = (mousequeue[1].button > 0);
++    set_mouse_button(last_mouse_button_state);
++  }
++  for (i = 1; i < mousequeuelen; i++)
++    mousequeue[i] = mousequeue[i + 1];
++  mousequeuelen--;
++  office_reports = 0;
++}
++
+ void seek_mouse_event(void)
+ {
+   uint16 ratx, raty;
+@@ -1397,6 +1475,12 @@ void seek_mouse_event(void)
+   if (floppy_6504_wait > 0 && floppy_6504_wait < 128)
+     floppy_6504_wait--;
+ 
++  if (running_lisa_os == LISA_OFFICE_RUNNING && !mouse_keys_enabled)
++  {
++    seek_office_mouse(0);
++    return;
++  }
++
+   if (mouse_seek_count)
+   {
+     mouse_seek_count--;
