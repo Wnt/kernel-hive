@@ -282,47 +282,41 @@ qmp_loadvm() {
 import socket,json,sys
 sock,snap=sys.argv[1],sys.argv[2]
 s=socket.socket(socket.AF_UNIX); s.settimeout(120); s.connect(sock) # android: 20 s, more on a busy host
-buf=b""; stage=0; out=None; done=False
-def send(o): s.sendall((json.dumps(o)+"\r\n").encode())
-while True:
-    d=s.recv(65536)
-    if not d: break
-    buf+=d
-    while b"\r\n" in buf:
-        line,buf=buf.split(b"\r\n",1)
-        if not line.strip(): continue
-        try: m=json.loads(line)
-        except: continue
-        if stage==0 and "QMP" in m: send({"execute":"qmp_capabilities"}); stage=1
-        elif stage==1 and "return" in m:
-            # Resume BEFORE the loadvm, not only after it. QEMU (TCG) drops its
-            # translated code for a loadvm only when it stops a RUNNING guest
-            # (vm_stop() notifies nobody if the guest is already stopped), so a
-            # loadvm into an idle-paused one ran the last visitor's translated
-            # code against the restored RAM: bombs, frozen desktops and QEMU
-            # aborts on macos753 (24 of 25 on a clone, 0 of 25 this way,
-            # 2026-12-23). qemu-patches/0013 fixes QEMU; this also covers the
-            # TCG stations whose binary does not have it yet.
-            send({"execute":"cont"}); stage=1.5
-        elif stage==1.5 and ("return" in m or "error" in m):
-            # An error here is a guest that cannot run on (it shut down, or
-            # crashed); the loadvm is what cures that.
-            send({"execute":"human-monitor-command","arguments":{"command-line":"loadvm %s"%snap}}); stage=2
-        elif stage==2 and "return" in m:
-            out=m["return"]
-            txt=(out or "").strip()
-            if txt and ("error" in txt.lower() or "no such" in txt.lower() or "does not" in txt.lower()):
-                print("LOADVMERR:"+txt); sys.exit(1)
-            # The instant-restore golden is saved with the vCPUs STOPPED
-            # (-loadvm golden -S at daemon start), so a runtime `loadvm` restores
-            # them stopped too — a mid-session Restore would otherwise freeze the
-            # whole guest (query-status: prelaunch/running:false), which reads as
-            # "the cursor won't move". `cont` resumes it; it is a no-op on an
-            # already-running guest, so every loadvm station is safe.
-            send({"execute":"cont"}); stage=3
-        elif stage==3 and "return" in m: done=True; s.close()
-        elif "error" in m: print("QMPERR:"+json.dumps(m["error"])); sys.exit(1)
-    if done: break
+lines=s.makefile("rb"); events=set()
+def read():
+    line=lines.readline()
+    if not line: print("QMPERR:QEMU closed its monitor"); sys.exit(1)
+    m=json.loads(line); events.add(m.get("event")); return m
+def ask(cmd,may_fail=False,**args):
+    s.sendall((json.dumps({"execute":cmd,"arguments":args})+"\r\n").encode())
+    while True:
+        m=read()
+        if "error" in m and not may_fail: print("QMPERR:"+json.dumps(m["error"])); sys.exit(1)
+        if "error" in m or "return" in m: return m
+read(); ask("qmp_capabilities") # the first line is QEMU's greeting
+# Resume BEFORE the loadvm, not only after it. QEMU (TCG) drops its
+# translated code for a loadvm only when it stops a RUNNING guest
+# (vm_stop() notifies nobody if the guest is already stopped), so a
+# loadvm into an idle-paused one ran the last visitor's translated
+# code against the restored RAM: bombs, frozen desktops and QEMU
+# aborts on macos753 (24 of 25 on a clone, 0 of 25 this way,
+# 2026-12-23). qemu-patches/0013 fixes QEMU; this also covers the
+# TCG stations whose binary does not have it yet.
+refused=ask("cont",may_fail=True).get("error",{}).get("desc","")
+# A guest that switched its power off under -no-shutdown, or that KVM gave up on:
+# QEMU refuses every `cont`, after a loadvm too, until the machine has been reset.
+if "reset" in refused.lower():
+    ask("system_reset")
+    while "RESET" not in events: read()
+txt=(ask("human-monitor-command",**{"command-line":"loadvm %s"%snap})["return"] or "").strip()
+if any(w in txt.lower() for w in ("error","no such","does not")): print("LOADVMERR:"+txt); sys.exit(1)
+# The instant-restore golden is saved with the vCPUs STOPPED
+# (-loadvm golden -S at daemon start), so a runtime `loadvm` restores
+# them stopped too — a mid-session Restore would otherwise freeze the
+# whole guest (query-status: prelaunch/running:false), which reads as
+# "the cursor won't move". `cont` resumes it; it is a no-op on an
+# already-running guest, so every loadvm station is safe.
+ask("cont")
 print("OK")
 PY
 }

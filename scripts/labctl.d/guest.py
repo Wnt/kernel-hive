@@ -287,6 +287,10 @@ def cmd_reset(argv):
         die("tile '%s' has NO 'golden' snapshot — it boots cold; 'reset' cannot restore it. (see tiles.json)" % name)
     # Resume first: loadvm works on a paused guest but would leave it paused;
     # cont-then-loadvm guarantees the restored golden state is RUNNING.
+    # QEMU refuses `cont` to a guest that is off or crashed until it is reset.
+    if re.search(r"\((shutdown|internal-error)\)", hmp(c["qmp"], "info status").stdout or ""):
+        hmp(c["qmp"], "system_reset")
+        time.sleep(0.5)
     ensure_running(c, name)
     r = hmp(c["qmp"], "loadvm golden")
     out = (r.stdout or "") + (r.stderr or "")
