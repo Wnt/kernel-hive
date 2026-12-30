@@ -14,6 +14,8 @@ if [ -f hiveoffice-src.tar.gz ]; then
   /usr/local/bin/gkill HiveWrite
   gzip -dc hiveoffice-src.tar.gz | gnutar xf -
   sh hiveoffice/install.sh || exit 1
+  # A double click on HiveWrite's own files opens HiveWrite; without this it is TextEdit.
+  su guest -c "defaults write Viewer DefaultApp.rtfd HiveWrite"
 fi
 if [ -d moviekeys ]; then
   echo "== QuickTimePlayer"

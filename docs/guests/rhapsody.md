@@ -280,6 +280,8 @@ guest's home, and leaves their ProjectBuilder projects in `/Local/Users/guest/Hi
   TrueType files itself. AppKit writes no BMP, and turns a new page into a new line in RTF; HiveWrite writes `\page` itself.
 - `addTextContainer:` fails in DR2 when a part of the text has no page yet ("index beyond array bounds"), and in the middle of
   a layout it leaves the program in an endless loop. HiveWrite therefore adds pages itself after a change (`paginate`).
+- The program that a double click opens for a kind of file is `DefaultApp.<ending>` in the domain `Viewer`, a program's name:
+  `defaults write Viewer DefaultApp.rtfd HiveWrite` as guest (`golden/in.sh`). It counts at once.
 - A view that is printed must be in a window, or printing ends with "Error while printing!".
 
 **QuickTimePlayer's full screen** (`streamhost/guest-agents/rhapsody/moviekeys`): Apple's own never changes the display's mode.
@@ -551,12 +553,13 @@ su guest -c "defaults write NSGlobalDomain NSPrinterHost hpm477"
 
 ## Golden, input, and rollback
 
-- `golden` is from a cold boot on 2026-12-30 at 16:21 with the launcher's own device set: only the desktop, no window
+- `golden` is from a cold boot on 2026-12-30 at 16:35 with the launcher's own device set: only the desktop, no window
   open, with the icons of HiveWrite, HivePaint and HiveCut at the bottom right. The station's and the walk-in seed are of the same boot, seconds apart: the
   seed was saved before the printer was added. Seeds: `/data/vms/walkin/seeds/rhapsody/`.
 - Pointer: absolute, see above. `SH_INPUT_BACKEND=ramabs`.
 - Credentials reference only (never values): `guest/rhapsody`
-- **Rollback**: `.pre-20261230g` is the state of 16:15, whose HiveWrite hangs when the text runs over to a new page.
+- **Rollback**: `.pre-20261230h` is the state of 16:21, whose HiveWrite has no lists and no Find and Replace.
+  `.pre-20261230g` is the state of 16:15, whose HiveWrite hangs when the text runs over to a new page.
   `.pre-20261230f` is the state of 13:57, with ProjectBuilder and HiveCut open and without the three in the Apple menu.
   `.pre-20261230e` (station directory and seeds) is the state of 13:36, without those two icons and with the
   folder window open. `.pre-20261230d` (station directory and seeds) is the state of 05:11, without HivePaint and HiveWrite.
