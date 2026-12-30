@@ -284,6 +284,9 @@ guest's home, and leaves their ProjectBuilder projects in `/Local/Users/guest/Hi
   `defaults write Viewer DefaultApp.rtfd HiveWrite` as guest (`golden/in.sh`). It counts at once.
 - A view that is printed must be in a window, or printing ends with "Error while printing!".
 
+HiveCut, HivePaint and HiveWrite are also in a repository of their own under MIT, https://github.com/Wnt/hive-apps, in its folder
+`rhapsody/`. The station is made from the copy here, so take a change to both.
+
 **QuickTimePlayer's full screen** (`streamhost/guest-agents/rhapsody/moviekeys`): Apple's own never changes the display's mode.
 It opens a window over the screen and paints past the window server, stretched to 4:3; the square that stayed was the menu under
 the pointer, which the window server put back. Esc and the space bar did nothing, and the last picture stayed, so the machine
