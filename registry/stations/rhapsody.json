@@ -128,7 +128,7 @@
       "OmniWeb",
       "TextEdit"
     ],
-    "blurb": "It looks like a Mac, but this is an ordinary PC. Apple gave the system to software developers to try out.",
+    "blurb": "It looks like a Mac, but this is a PC. Apple gave the system to developers to try out. You can cut a film on it.",
     "notes": "Intel build under KVM on /opt/qemu-museum-15 (docs/lab/MUSEUM-QEMU.md). Sits between the nextstep station and the macos poster."
   },
   "emulator": {
