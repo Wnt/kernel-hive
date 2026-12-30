@@ -373,6 +373,7 @@ export const OS_FAMILY: Record<string, Family> = {
   g5: 'classicmac',
   xserve: 'classicmac',
   xserve2008: 'classicmac',
+  copland: 'classicmac',
   g4cube: 'classicmac',
   // macsys1 gets its OWN family, not classicmac: the Macintosh 512K's M0110
   // keyboard has NO arrow keys (they arrive on the M0110A in 1986), no Esc, no

@@ -232,6 +232,7 @@ MANIFEST=(
   "win2008        |tiles/win2008.sh                                      |streamhost/assets/win2008      |licensed    |~1m                                    |supplied                     |win2008-base.qcow2 (Windows Server 2008 for Itanium-Based Systems) and the EFI variables, hash verified; carried in by hand, with the checkpoint taken on the development Mac (docs/guests/win2008.md)"
   "ultra40        |tiles/ultra40.sh                                      |streamhost/assets/ultra40      |licensed    |~40m                                   |supplied                     |ultra40-base.qcow2 (Solaris 10 6/06 x86, Java Desktop System), hash verified; made from Sun's DVD by scripts/build-guests/ultra40/install.sh and the steps in docs/guests/ultra40.md"
   "xserve2008     |tiles/xserve2008.sh                                   |streamhost/stations/xserve2008 |licensed    |~1m                                    |supplied                     |disk.qcow2 (Mac OS X Server 10.5) with its checkpoint; installed by hand, private to the box"
+  "copland        |tiles/copland.sh                                      |streamhost/assets/copland      |licensed    |~1m                                    |supplied                     |copland-base.qcow2 (Copland D11E4 with its checkpoint), the ROMs and the NVRAM, hash verified; made on the development Mac (docs/guests/copland.md)"
 )
 
 # Full build order (cheap wins first, heavy last). The default selection filters

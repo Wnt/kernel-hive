@@ -75,7 +75,7 @@ const STATIONS: [Board, string[]][] = [
   [MPF2, ['mpf2']],
   [M0110, ['macsys1']],
   [LISA, ['lisa']],
-  [EXTENDED_II, ['aux', 'macos753', 'g3aio']],
+  [EXTENDED_II, ['aux', 'macos753', 'copland', 'g3aio']],
   [APPLE_PRO, ['macos9', 'macosx', 'g4cube']],
   [APPLE_WHITE, ['g5']],
   [APPLE_ALUMINIUM, ['xserve', 'xserve2008']],

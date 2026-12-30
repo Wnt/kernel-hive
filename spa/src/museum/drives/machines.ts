@@ -209,6 +209,10 @@ const TYPES: Type[] = [
   { stations: 'aux macos753', box: { lid: 5000, ring: 405, level: 0.55 },
     hd: { kit: 'hdddosbox', rpm: 4500, seek: [3, 12], head: 1.04, body: 1370, level: 0.86 },
     cd: { kit: 'cdrom', turn: 0.85, trayless: true, head: 0.86, body: 380, level: 1.1 } },
+  // Power Macintosh 9500
+  { stations: 'copland', box: { lid: 5000, ring: 330, level: 0.55 },
+    hd: { kit: 'wd102aa', rpm: 5400, seek: [2, 10], head: 1.1, body: 1200, level: 0.8 },
+    cd: { kit: 'cdrom', turn: 0.9, head: 0.88, body: 520, level: 1 } },
   // Power Macintosh G3 All-in-One
   { stations: 'g3aio', box: { lid: 5000, ring: 270, level: 0.6 },
     hd: { kit: 'wd102aa', rpm: 5400, seek: [2, 9.5], head: 1.4, body: 1550, level: 0.7 },
