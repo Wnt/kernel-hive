@@ -1,5 +1,5 @@
 """click.py <clone dir> X,Y ... : click at places of the guest's screen through the kh-ramabs socket (sN waits N
-seconds, mX,Y only moves there)."""
+seconds, mX,Y only moves there, dX,Y is a double click)."""
 
 import socket, sys, time
 
@@ -25,7 +25,7 @@ for a in sys.argv[2:]:
     if a[0] == "s":
         time.sleep(float(a[1:]))
         continue
-    x, y = a.lstrip("m").split(",")
+    x, y = a.lstrip("md").split(",")
     print(send("MOVEA %s %s" % (x, y)))
     if a[0] == "m":
         continue
@@ -33,4 +33,9 @@ for a in sys.argv[2:]:
     send("DOWN1")
     time.sleep(0.08)
     print(send("UP1"))
+    if a[0] == "d":
+        time.sleep(0.1)
+        send("DOWN1")
+        time.sleep(0.08)
+        send("UP1")
     time.sleep(0.4)

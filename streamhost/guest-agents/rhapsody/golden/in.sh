@@ -28,4 +28,9 @@ if [ -f clockfix.pl ]; then
   echo "== the clock"
   perl clockfix.pl || exit 1
 fi
+if [ -f Default.WSShelf ]; then
+  echo "== the icons on the desktop"
+  R=/System/Library/CoreServices/Viewer.app/Resources
+  rm -f $R/Default.WSShelf && cp Default.WSShelf $R/ && chmod 444 $R/Default.WSShelf || exit 1
+fi
 echo "== all in"

@@ -235,7 +235,11 @@ defaults write NSGlobalDomain DeskTopImage /Local/Library/Backgrounds/Rhapsody.t
 ```
 
 A window of one's own behind everything hides the icons, because the Viewer draws them into its own desktop window. The icon
-places are in `Default.WSShelf` of `Viewer.app` (the first one is beside it as `.orig`).
+places are in `Default.WSShelf` of `Viewer.app` (the first one is beside it as `.orig`; ours is `streamhost/guest-agents/rhapsody/desktop/Default.WSShelf`).
+
+The login opens the guest folder as icons. A double click in the second row of that window opens the icon after the one
+clicked: HiveWrite.app turned into a second Library, every time. The start state therefore has that window shut (`bake.sh view`);
+the guest icon on the desktop opens a list, which is right.
 
 ## Commands in the guest
 
@@ -541,12 +545,13 @@ su guest -c "defaults write NSGlobalDomain NSPrinterHost hpm477"
 
 ## Golden, input, and rollback
 
-- `golden` is from a cold boot on 2026-12-30 at 13:36 with the launcher's own device set: ProjectBuilder with HiveCut's
-  `timeline.m` on the left, HiveCut on the right. The station's and the walk-in seed are of the same boot, seconds apart: the
+- `golden` is from a cold boot on 2026-12-30 at 13:57 with the launcher's own device set: ProjectBuilder with HiveCut's
+  `timeline.m` on the left, HiveCut on the right, HiveWrite and HivePaint beside HiveCut's icon. The station's and the walk-in seed are of the same boot, seconds apart: the
   seed was saved before the printer was added. Seeds: `/data/vms/walkin/seeds/rhapsody/`.
 - Pointer: absolute, see above. `SH_INPUT_BACKEND=ramabs`.
 - Credentials reference only (never values): `guest/rhapsody`
-- **Rollback**: `.pre-20261230d` (station directory and seeds) is the state of 05:11, without HivePaint and HiveWrite.
+- **Rollback**: `.pre-20261230e` (station directory and seeds) is the state of 13:36, without those two icons and with the
+  folder window open. `.pre-20261230d` (station directory and seeds) is the state of 05:11, without HivePaint and HiveWrite.
   The files with the ending `.pre-20261230b` in the station directory (four disks, launcher, `station.env`) and
   `/data/vms/walkin/seeds/rhapsody.pre-20261230b/` are the first 1600x1200 machine
   (`rhapsody.pre-20261230c/` is a seed of 03:42, before the films' sound and the clock were repaired). `.pre-tdz-20261230` is the 64 MB machine:
