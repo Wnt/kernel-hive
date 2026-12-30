@@ -50,6 +50,11 @@ static const Look looks[] = {
 - (void)showLook;
 - (void)countWords;
 - (void)arrange;
+- (void)paginate;
+- (void)textChanged;
+- (void)selectionChanged;
+- (void)text:(NSTextView *)v willReplace:(NSRange)r with:(NSString *)s;
+- (void)editArtAt:(int)i;
 @end
 
 static App *app;
@@ -121,6 +126,53 @@ static App *app;
 
 @end
 
+/* ---- the text of one page ---- */
+
+/* It tells of changes itself. A text view that goes away takes its delegate off every notification, also those of the
+   window and of the other pages; so the App is not the delegate, a Clerk is. */
+@interface PageText : NSTextView
+@end
+
+@implementation PageText
+
+- (void)didChangeText
+{
+    [super didChangeText];
+    [app textChanged];
+}
+
+- (void)setSelectedRange:(NSRange)r affinity:(NSSelectionAffinity)a stillSelecting:(BOOL)on
+{
+    [super setSelectedRange:r affinity:a stillSelecting:on];
+    if (!on)
+        [app selectionChanged];
+}
+
+@end
+
+@interface Clerk : NSObject
+@end
+
+@implementation Clerk
+
+- (BOOL)textView:(NSTextView *)v shouldChangeTextInRange:(NSRange)r replacementString:(NSString *)s
+{
+    [app text:v willReplace:r with:s];
+    return YES;
+}
+
+- (void)textView:(NSTextView *)v doubleClickedOnCell:(id)cell inRect:(NSRect)r atIndex:(unsigned)i
+{
+    [app editArtAt:i];
+}
+
+- (void)textView:(NSTextView *)v clickedOnCell:(id)cell inRect:(NSRect)r atIndex:(unsigned)i
+{
+    [v setSelectedRange:NSMakeRange(i, 1)];
+}
+
+@end
+
 /* ---- new pages in files ---- */
 
 /* AppKit writes a new page as a new line, and does not read RTF's own \page. So a word stands for it on the way. */
@@ -187,22 +239,25 @@ static NSString *formFeed(void)
     return NSMakeSize(s.width - 2 * MARGIN, s.height - 2 * MARGIN);
 }
 
-- (void)arrange /* every page and its text where it belongs */
+- (void)makeRoomFor:(int)pages
 {
-    NSArray *all = [layout textContainers];
-    int i, n = [all count];
-    NSSize p = [paper paperSize], seen, room;
-    NSScrollView *scroll = [desk enclosingScrollView];
-    if (!scroll)
+    NSSize p = [paper paperSize], seen, room = NSMakeSize(p.width + 40, pages * (p.height + GAP) + GAP);
+    if (![desk enclosingScrollView])
         return;
-    seen = [scroll contentSize];
-    room = NSMakeSize(p.width + 40, n * (p.height + GAP) + GAP);
+    seen = [[desk enclosingScrollView] contentSize];
     if (room.width < seen.width)
         room.width = seen.width;
     if (room.height < seen.height)
         room.height = seen.height;
     if (!NSEqualSizes(room, [desk frame].size))
         [desk setFrameSize:room];
+}
+
+- (void)arrange /* every page and its text where it belongs */
+{
+    NSArray *all = [layout textContainers];
+    int i, n = [all count];
+    [self makeRoomFor:n];
     for (i = 0; i < n; i++) {
         NSRect r = NSInsetRect([(Desk *)desk page:i], MARGIN, MARGIN);
         NSTextView *v = [[all objectAtIndex:i] textView];
@@ -216,8 +271,10 @@ static NSString *formFeed(void)
 {
     NSSize s = [self textSize];
     NSTextContainer *c = [[[NSTextContainer alloc] initWithContainerSize:s] autorelease];
-    NSTextView *v = [[[NSTextView alloc] initWithFrame:NSMakeRect(0, 0, s.width, s.height) textContainer:c] autorelease];
-    BOOL first = ![[layout textContainers] count];
+    NSTextView *v;
+    int n = [[layout textContainers] count];
+    [self makeRoomFor:n + 1];
+    v = [[[PageText alloc] initWithFrame:NSInsetRect([(Desk *)desk page:n], MARGIN, MARGIN) textContainer:c] autorelease];
     [c setLineFragmentPadding:0];
     [c setWidthTracksTextView:NO];
     [c setHeightTracksTextView:NO];
@@ -225,8 +282,10 @@ static NSString *formFeed(void)
     [v setHorizontallyResizable:NO];
     [v setVerticallyResizable:NO];
     [desk addSubview:v];
+    /* Rhapsody DR2 fails here ("index beyond array bounds") when a part of the text has no page yet. So none of it has. */
+    [layout invalidateLayoutForCharacterRange:NSMakeRange(0, [storage length]) isSoft:NO actualCharacterRange:NULL];
     [layout addTextContainer:c];
-    if (first) {
+    if (!n) {
         [v setRichText:YES];
         [v setImportsGraphics:YES];
         [v setAllowsUndo:YES];
@@ -234,34 +293,47 @@ static NSString *formFeed(void)
         [v setUsesRuler:YES];
         [v setSelectable:YES];
         [v setEditable:YES];
-        [v setDelegate:self];
+        [v setDelegate:[[Clerk alloc] init]];
     }
-    [self arrange];
 }
 
-- (void)layoutManager:(NSLayoutManager *)m didCompleteLayoutForTextContainer:(NSTextContainer *)c atEnd:(BOOL)end
+/* As many pages as the text needs. AppKit can also ask for more of them in the middle of its own layout, but see addPage:
+   the pages are counted here, after each change. */
+- (void)paginate
 {
-    NSArray *all = [m textContainers];
-    int i, at;
+    int n = [[layout textContainers] count], before = n;
     if (closing)
         return;
-    if (!c || !end) {
-        if (!c || c == [all lastObject])
+    for (;;) {
+        NSArray *all = [layout textContainers];
+        NSTextContainer *last = [all lastObject];
+        NSRange r = [layout glyphRangeForTextContainer:last];
+        NSString *s = [storage string];
+        int length = [s length];
+        unichar c = length ? [s characterAtIndex:length - 1] : 0;
+        BOOL newLine = c == '\n' || c == NSFormFeedCharacter; /* the insertion point is on a line after the text */
+        n = [all count];
+        if (r.length && (NSMaxRange(r) < [layout numberOfGlyphs] || (newLine && ![layout extraLineFragmentTextContainer])))
             [self addPage];
-        return;
-    }
-    at = [all indexOfObjectIdenticalTo:c];
-    i = [all count];
-    if (i - 1 <= at)
-        return;
-    while (--i > at) {
-        NSTextView *v = [[all objectAtIndex:i] textView];
-        if ([window firstResponder] == v)
-            [window makeFirstResponder:[c textView]];
-        [v removeFromSuperview];
-        [m removeTextContainerAtIndex:i];
+        else if (n > 1 && !r.length && !(newLine && [layout extraLineFragmentTextContainer] == last)) {
+            NSTextView *v = [last textView];
+            if ([window firstResponder] == v)
+                [window makeFirstResponder:[[all objectAtIndex:n - 2] textView]];
+            [v removeFromSuperview];
+            [layout removeTextContainerAtIndex:n - 1];
+            r = [layout glyphRangeForTextContainer:[[layout textContainers] lastObject]];
+            if (NSMaxRange(r) < [layout numberOfGlyphs]) /* something does not fit on any page */
+                break;
+        } else
+            break;
     }
     [self arrange];
+    if (n > before) {
+        NSTextView *v = [self view];
+        NSRange r = [v selectedRange];
+        [v setSelectedRange:r];
+        [v scrollRangeToVisible:r];
+    }
 }
 
 /* ---- the document ---- */
@@ -291,6 +363,7 @@ static NSString *formFeed(void)
     else
         [storage deleteCharactersInRange:NSMakeRange(0, [storage length])];
     [storage endEditing];
+    [self paginate];
     if (![storage length])
         [v setTypingAttributes:[self plain]];
     [[v undoManager] removeAllActions];
@@ -315,12 +388,11 @@ static NSString *formFeed(void)
     }
 }
 
-- (BOOL)textView:(NSTextView *)v shouldChangeTextInRange:(NSRange)r replacementString:(NSString *)s
+- (void)text:(NSTextView *)v willReplace:(NSRange)r with:(NSString *)s
 {
     int i = [stylePop indexOfSelectedItem];
     if ([s isEqual:@"\n"] && i >= 1 && i <= 3 && NSMaxRange(r) == [storage length]) /* after a heading comes text */
         [self performSelector:@selector(typePlain) withObject:nil afterDelay:0];
-    return YES;
 }
 
 - (void)typePlain
@@ -329,15 +401,16 @@ static NSString *formFeed(void)
     [self showLook];
 }
 
-- (void)textDidChange:(NSNotification *)n
+- (void)textChanged
 {
     [self setEdited:YES];
+    [self paginate];
     [self countWords];
 }
 
-- (void)textViewDidChangeSelection:(NSNotification *)n
+- (void)selectionChanged
 {
-    if (!closing)
+    if (!closing && [[layout textContainers] count])
         [self showLook];
 }
 
@@ -473,7 +546,8 @@ static NSString *formFeed(void)
     all = [layout textContainers];
     for (i = [all count] - 1; i >= 0; i--)
         [[all objectAtIndex:i] setContainerSize:[self textSize]];
-    [self arrange];
+    [self paginate];
+    [self countWords];
 }
 
 - (void)print:(id)sender
@@ -486,7 +560,7 @@ static NSString *formFeed(void)
     [i setBottomMargin:0];
     [i setHorizontallyCentered:NO];
     [i setVerticallyCentered:NO];
-    [layout glyphRangeForTextContainer:[[layout textContainers] lastObject]]; /* every page is ready */
+    [self paginate];
     [[NSPrintOperation printOperationWithView:desk printInfo:i] runOperation];
     [window makeKeyAndOrderFront:self];
 }
@@ -767,16 +841,6 @@ static void choose(NSPopUpButton *p, NSString *title)
     [window makeKeyAndOrderFront:self];
 }
 
-- (void)textView:(NSTextView *)v doubleClickedOnCell:(id)cell inRect:(NSRect)r atIndex:(unsigned)i
-{
-    [self editArtAt:i];
-}
-
-- (void)textView:(NSTextView *)v clickedOnCell:(id)cell inRect:(NSRect)r atIndex:(unsigned)i
-{
-    [v setSelectedRange:NSMakeRange(i, 1)];
-}
-
 - (void)scalePicture:(id)sender
 {
     NSRange where;
@@ -800,6 +864,7 @@ static void choose(NSPopUpButton *p, NSString *title)
 - (void)undo:(id)sender
 {
     [[[self view] undoManager] undo];
+    [self paginate];
     [self countWords];
     [self setEdited:YES];
 }
@@ -807,6 +872,7 @@ static void choose(NSPopUpButton *p, NSString *title)
 - (void)redo:(id)sender
 {
     [[[self view] undoManager] redo];
+    [self paginate];
     [self countWords];
     [self setEdited:YES];
 }
@@ -940,6 +1006,7 @@ static void choose(NSPopUpButton *p, NSString *title)
     [scroll setBackgroundColor:rgb(DESK)];
     desk = [[Desk alloc] initWithFrame:NSMakeRect(0, 0, w - 20, h - 120)];
     [desk setAutoresizingMask:NSViewWidthSizable];
+    [desk setAutoresizesSubviews:NO];
     [scroll setDocumentView:desk];
     [all addSubview:scroll];
 
@@ -947,7 +1014,7 @@ static void choose(NSPopUpButton *p, NSString *title)
     [storage setDelegate:self];
     layout = [[NSLayoutManager alloc] init];
     [storage addLayoutManager:layout];
-    [layout setDelegate:self];
+    [layout setBackgroundLayoutEnabled:NO];
     [self addPage];
     [self setDocument:nil from:nil];
 }

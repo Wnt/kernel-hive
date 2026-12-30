@@ -278,6 +278,8 @@ guest's home, and leaves their ProjectBuilder projects in `/Local/Users/guest/Hi
   `%%HiveWordArt:`, so a double-click can change it again. On paper it is outlines, not pixels.
 - DR2 cannot draw a letter's outline (`appendBezierPathWithGlyph:` ends in a DPS error), so `outline.c` reads the Type 1 and
   TrueType files itself. AppKit writes no BMP, and turns a new page into a new line in RTF; HiveWrite writes `\page` itself.
+- `addTextContainer:` fails in DR2 when a part of the text has no page yet ("index beyond array bounds"), and in the middle of
+  a layout it leaves the program in an endless loop. HiveWrite therefore adds pages itself after a change (`paginate`).
 - A view that is printed must be in a window, or printing ends with "Error while printing!".
 
 **QuickTimePlayer's full screen** (`streamhost/guest-agents/rhapsody/moviekeys`): Apple's own never changes the display's mode.
