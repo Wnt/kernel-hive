@@ -1,4 +1,4 @@
-// HP's 46021A on the HP 9000/370 (keys() in blender/hq/machines/hp370_layout.py). Codes: hil_keys in the emulator.
+// HP's 46021A on the HP 9000/370 (keys() in blender/hq/machines/hp370/layout.py). Codes: hil_keys in the emulator.
 import { homeBoard, typing } from './homeBoard';
 import { US, type KeyPrint } from './homeKeys';
 import { ARROWS, half, more, numbers } from './fullPages';

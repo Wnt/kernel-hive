@@ -31,7 +31,7 @@ in `blender/hq/panels.py` cuts them loose after the shade is baked. Millimetres,
 | `rides` | on a lamp or a part: the part it sits on, such as `tray_cd`, so that it goes along with it |
 | `press`, `tilt` | how far a button goes in, in mm; `{"press": (axis, degrees)}` for one that rocks, with `press` (0, 0, 0) |
 | `name` | short English name, the label of the part |
-| `runs` | a tape in two vacuum columns, such as `tape_1`: where its rollers and columns are, in mm from `at` (`runs()` in `blender/hq/machines/tape_ibm7094_run.py`). `spa/src/museum/hall/tapeRun.ts` draws it anew with its loops as far down as the panel's `loopsOf` says. Listed under `turns` too |
+| `runs` | a tape in two vacuum columns, such as `tape_1`: where its rollers and columns are, in mm from `at` (`runs()` in `blender/hq/machines/tape_ibm7094/run.py`). `spa/src/museum/hall/tapeRun.ts` draws it anew with its loops as far down as the panel's `loopsOf` says. Listed under `turns` too |
 | `spins`, `slides` | an axis about `at`, or a way in mm: what turns or goes by itself while the machine works, such as `reel_file_1`, `drum_stacker` or `cards_hopper`. The machine's panel (`turnOf` in `spa/src/museum/hall/lightPanels.ts`) says how far, in radians or as a share of the way. List such nodes under `turns` in `live_parts.json` |
 
 In the file each of these nodes also names its group: `"of": "system"`. When an open unit replaces that group, they go away with it.

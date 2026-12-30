@@ -27,16 +27,17 @@ These models are **not wired into the hall**: they are judged in a separate view
 - One module a maker (`sun.py`, `hp.py`) with `materials(a)` and a function a part, each
   returning a list of objects built round its own origin; printed matter in `<maker>_art.py`
   when the module nears 600 lines. Shared small parts are in `parts.py`.
-- `machines/<id>.py` is the machine: `art(a)` returns the artwork rects and `build(a, arts)` the
+- Every machine has a folder, `machines/<id>/`. `model.py` is the machine: `art(a)` returns the artwork rects and `build(a, arts)` the
   groups, glass, far silhouette and bake sizes, with every part placed on the desk. Beside it
-  `machines/<id>.json` holds the name, the screen picture and the camera views, and further files
-  of the machine start with its id (`<id>_art.py`). There is **no list to edit**: many machines
+  `spec.json` holds the name, the screen picture and the camera views; further modules (`art.py`, `case.py`, `open.py`)
+  and the machine's own pictures stand there too. Displays, mice and drives that several machines have are in
+  `machines/shared/`. A module is imported under its long name: `from machines.a1000 import case as a1000_case`. There is **no list to edit**: many machines
   are made at once, so a machine touches only its own files. Changes to `geo.py`, `pipeline.py`
   and the other shared files go through whoever runs the batch.
 - The kit's `panels` and `bays` (see `panels.py`) say what comes off and where the case is hollow.
   `build.py -- <id> <dir> --case` writes a model whose panels can be opened, and prints whether
   the bay is empty. A machine that comes apart fully adds `open_art` and `open_kit`.
-- `machines/<id>.sources.md` is the source table: every port, plug, logo, vent and main size, and
+- `machines/<id>/sources.md` is the source table: every port, plug, logo, vent and main size, and
   the photo or document it follows. What no photo shows is asked for, then marked ESTIMATE.
 - Order that works: outer shells and front, `--quick` render, compare with the photo, then
   controls, legends, rear, cables. About 28 materials in five groups fits the 30 draws.
@@ -45,7 +46,7 @@ These models are **not wired into the hall**: they are judged in a separate view
 
 `build.py --open <machine>` writes `<machine>.open.glb`: the whole unit that opens, with walls
 and insides, as separate named parts. `view/exploder.js` plays it. The closed near and far files
-stay as they are. First example: `c64_inside.py`, 26 parts; a disk drive as a unit of its own: `c1541_inside.py`.
+stay as they are. First example: `c64/inside.py`, 26 parts; a disk drive as a unit of its own: `c1541/inside.py`.
 
 Model the closed machine so that this can be added later:
 
@@ -69,14 +70,14 @@ A **unit** is one thing that opens: the computer, or a disk drive beside it. Eve
    `hq` extra (a JSON string) with `steps`, `replaces`, `cables`, `motions`; every other named node is a part, with an `hq` extra
    holding `name`, `note` and `motions`. `view/exploder.js` reads all of it: `new Exploder(gltf.scene)`, then `set(t)` with t from
    0 (closed) to `steps.length`; `steps`, `parts` and `find(id)` are there for buttons, labels and picking.
-2. `machines/<id>.json`, key `open`, a list with the main unit first:
+2. `machines/<id>/spec.json`, key `open`, a list with the main unit first:
 
        "open": [
         {"unit": "c64", "name": "Computer", "views": {"0": [[camera], [target]], "2": [...], "8": [...]}},
         {"unit": "c1541", "name": "Disk drive", "views": {...}}
        ]
 
-   `unit` gives the file name and, when it is not the machine itself, its own `machines/<unit>.py` with `open_art` and
+   `unit` gives the file name and, when it is not the machine itself, its own `machines/<unit>/model.py` (or, for a unit called `<id>_<name>`, `machines/<id>/<name>.py`) with `open_art` and
    `open_kit`. `name` is the button. `views` are metres in the machine's own frame, from the step named by the key until the next
    key. Three are required: 0, the **open step** and the last step. The open step is the smallest key above 0: the step after which
    one sees inside, like the C64's 2. The hall's opening stops there first.
@@ -105,7 +106,7 @@ Use it for machines that stand on such a table. When a part does not fit, lay th
 `openable.closed(build(a, arts), "system", ...)` hands over the closed machine's own objects, sorted by near group and by panel and without
 the `fill_` stand-ins, so that both files are the same machine. The picture of a built-in tube is a part of its own with the id `screen`: a live picture goes on it.
 
-The open version is a dict from `open_kit(a, arts)` in `machines/<id>.py`; `open_art(a)` there
+The open version is a dict from `open_kit(a, arts)` in `machines/<id>/model.py`; `open_art(a)` there
 draws its artwork:
 
 | key | contents |
@@ -147,7 +148,7 @@ draws its artwork:
 - Mark inner sizes MEASURED, SCALED or ESTIMATED like the outer ones, and say in the docstring
   which photos show the inside. B160L: Commons 19, 21, 85 and 90.
 
-The Ultra 20 (`ultra_open.py`, `ultra_units.py`, 24 parts, 10 steps, 84 319 triangles, 75 draws, 3.9 MB)
+The Ultra 20 (`ultra20/open.py`, `ultra20/units.py`, 24 parts, 10 steps, 84 319 triangles, 75 draws, 3.9 MB)
 is the example for a PC tower. Depths inside came from two photos of the open machine: solve each camera
 (position, direction, focal length) from points whose place is known, such as board screws and case
 corners, then cross the rays of a point seen in both. Rendering the model from the solved cameras shows
@@ -156,13 +157,13 @@ Rounding positions to 1/65536 m and texture places to 1/16384 before meshopt pac
 
 `ultra.Parts` sorts the objects of the closed machine by real part as they are made,
 so both files share one drawing; what only fakes the inside goes to `fake` and is dropped when open.
-Sockets and plugs are in `ultra_ports.py`: a lofted steel shell round a face drawn in the art stage
+Sockets and plugs are in `ultra20/ports.py`: a lofted steel shell round a face drawn in the art stage
 costs a tenth of modelled pins. A card seen only at an angle was laid out by squaring its photo up
 with a homography. `sun_mark.py` has the true outline of the Sun mark.
 
-The IBM 5160 (`ibm5160_open.py`, 19 parts, 8 steps, 103 982 triangles, 58 draws, 4.1 MB) is the example for a desktop PC with
-adapter cards. `ibm5160_layout.py` lists every chip in the pixels of one photo a board and turns them into millimetres with
-four known points; the art stage draws pads, tracks and print from that table and `ibm5160_boards.py` stands the chips on them.
+The IBM 5160 (`ibm5160/open.py`, 19 parts, 8 steps, 103 982 triangles, 58 draws, 4.1 MB) is the example for a desktop PC with
+adapter cards. `ibm5160/layout.py` lists every chip in the pixels of one photo a board and turns them into millimetres with
+four known points; the art stage draws pads, tracks and print from that table and `ibm5160/boards.py` stands the chips on them.
 Four board photos and one of the open machine took three rounds this way.
 
 `b160l` predates this: its cover is joined into `system`, and the body is solid.
@@ -244,11 +245,11 @@ Shrink textures for the browser with
 | `<machine>.near.glb` | the machine in focus | 48 700 triangles, 25 draws, 1.8 MB packed with `view/pack.mjs` | 48 846 triangles, 26 draws, 3.2 MB |
 | `<machine>.far.glb` | everything further away | 1 262 triangles with the screen, 2 draws | 460 plus 800, 2 draws |
 
-`ss5.open.glb` opens in nine steps: 68 000 triangles, 65 draws, 4.3 MB packed. `machines/ss5.sources.md`
+`ss5.open.glb` opens in nine steps: 68 000 triangles, 65 draws, 4.3 MB packed. `machines/ss5/sources.md`
 lists the picture behind each part.
 
-The Commodore 64 set (`c64.py`, `commodore.py`, `c64_art.py`: computer, 1702, 1541) comes to
-48 000 triangles in 24 draws; `machines/c64.sources.md` lists the picture behind each connector,
+The Commodore 64 set (`c64/desk.py`, `commodore.py`, `c64/art.py`: computer, 1702, 1541) comes to
+48 000 triangles in 24 draws; `machines/c64/sources.md` lists the picture behind each connector,
 plate and grille. Keep such a table for every machine. Two things there are worth copying: `commodore.swatch()` merges all
 plain-coloured small parts into one material, and `HQ_PYTHON` names the Python that has Pillow.
 
@@ -351,14 +352,14 @@ Use the Blender kit. 3D Builds is useful for trying a shape, not for the finishe
 
 ## Sun Ultra 20 (`ultra20`)
 
-For the Solaris 10 station; `ultra.py`, `ultra_art.py`. 49 906 triangles, 30 draws, 1.7 MB;
+For the Solaris 10 station; `ultra20/desk.py`, `ultra20/art.py`. 49 906 triangles, 30 draws, 1.7 MB;
 far version 673 and the 2 of the screen. Sixteen look-and-fix rounds. A full build takes 1-6 min on the M5, by its load.
 
 - The monitor is the 24.1-inch X7197A (part 365-1423), one of the four displays Sun listed for
   the machine. The 19-inch X7198A is 5:4 and would distort the station's 1280 x 800 picture.
 - The keyboard is the Type 7 with the UNIX layout (320-1367), the mouse its 371-0788, plugged
   into the keyboard's hub. The Type 6 USB mouse was not supported on this machine.
-- Labels carry no serial numbers. Sources and estimates are in the docstring of `ultra.py`.
+- Labels carry no serial numbers. Sources and estimates are in the docstring of `ultra20/desk.py`.
 - Photos show Sun's logo on the left side panel; one rendering has it on the right too, which
   is not modelled.
 

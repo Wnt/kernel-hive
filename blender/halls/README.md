@@ -94,7 +94,7 @@ before it makes it smaller, and one of 4096 x 4096 takes 64 MB of the graphics m
 
 ## Machines that come apart
 
-`assemble.py` copies `<unit>.open.glb` for every machine whose `blender/hq/machines/<id>.json`
+`assemble.py` copies `<unit>.open.glb` for every machine whose `blender/hq/machines/<id>/spec.json`
 has `open` (docs/lab/HQ-MODELS.md, "The shared form") and lists its units in `tour.json`, those of the
 terminals and printers that stand with a machine too.
 Only the cards of those machines get "Take it apart" buttons, one for each unit; the file is

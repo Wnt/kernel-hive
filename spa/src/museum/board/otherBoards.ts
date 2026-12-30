@@ -1,5 +1,5 @@
 // The keyboards of the SAM Coupé, the KC 85/4, the Kaypro and the MPF-II (blender/hq/machines:
-// sam_art.py, kc85_art.py, kaypro_keys.py, mpf2_art.py).
+// sam/art.py, kc85/art.py, kaypro/keys.py, mpf2/art.py).
 import { homeBoard, typing } from './homeBoard';
 import { figures, type HomeKey, type KeyPrint } from './homeKeys';
 import { DIGITS, LETTER_ROWS } from './pcKeys';

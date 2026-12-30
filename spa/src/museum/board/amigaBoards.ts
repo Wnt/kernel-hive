@@ -1,5 +1,5 @@
-// The keyboards of the Amigas (key_list in blender/hq/machines/a500_keys.py and
-// a1000_keys.py, layout in a3000_kbd.py). The station's keymap makes PC keys of theirs.
+// The keyboards of the Amigas (key_list in blender/hq/machines/a500/keys.py and
+// a1000/keys.py, layout in a3000/kbd.py). The station's keymap makes PC keys of theirs.
 import type { BoardLook } from './boardTypes';
 import { homeBoard, typing } from './homeBoard';
 import { figures, US, type KeyPrint } from './homeKeys';

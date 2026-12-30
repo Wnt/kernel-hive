@@ -78,7 +78,7 @@ def artwork(a, model="5"):
 
 
 def sparcstation(m, arts):
-    from machines import ss5_live
+    from machines.ss5 import live as ss5_live
 
     f, b = -D / 2, D / 2
     parts = []
@@ -149,7 +149,7 @@ def feet(m):
 
 MW, MH, SEAM = 475.0, 425.0, 74.0
 SCREEN = (380.0, 285.0)  # 4:3 raster, a few mm short of the bezel as in photos of a lit unit
-TUBE = (14.0, 1500.0, 0.0)  # middle of the glass, its radius, no curve top to bottom (Trinitron): machines/ss5.sources.md
+TUBE = (14.0, 1500.0, 0.0)  # middle of the glass, its radius, no curve top to bottom (Trinitron): machines/ss5/sources.md
 MZ, TILT = 46.0, -3.0  # bezel bottom above the foot; back-tilt
 
 
@@ -366,7 +366,7 @@ TOPCUT = (6.2, 4.4)
 
 
 def type5(m, arts):
-    from machines import ss5_live
+    from machines.ss5 import live as ss5_live
 
     keys, white = type5_keys(), arts["type5"]["white"]
     kb.assign(keys, arts["type5"])

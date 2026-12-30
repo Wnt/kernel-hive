@@ -53,12 +53,12 @@ def union(bs):
 
 
 def entry(unit):
-    """(machine id, entry) of the machines/<id>.json that lists this unit under "open"."""
-    for p in sorted(glob.glob(f"{HERE}/machines/*.json")):
+    """(machine id, entry) of the machines/<id>/spec.json that lists this unit under "open"."""
+    for p in sorted(glob.glob(f"{HERE}/machines/*/spec.json")):
         with open(p, encoding="utf-8") as f:
             for e in json.load(f).get("open", []):
                 if e.get("unit") == unit:
-                    return os.path.basename(p)[:-5], e
+                    return os.path.basename(os.path.dirname(p)), e
     return None, None
 
 
@@ -95,7 +95,7 @@ def check(path):
     size |= {"parts": len(data), "steps": len(steps)}
     machine, e = entry(unit)
     if not e:
-        return unit, [*bad, 'no machines/<id>.json lists it under "open"'], size
+        return unit, [*bad, 'no machines/<id>/spec.json lists it under "open"'], size
     views = e.get("views", {})
     if not {"0", str(len(steps))} <= set(views) or any(not 0 <= int(k) <= len(steps) for k in views):
         bad.append(f"views in {machine}.json must cover step 0 and step {len(steps)}, no others beyond")

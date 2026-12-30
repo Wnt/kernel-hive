@@ -1,5 +1,5 @@
-// The keyboards of the workstations (blender/hq: hp_art.py, sgi_art.py, sun.py, ultra.py;
-// blender/hq/machines: o2_keys.py, fuel_keys_art.py, next_kbd.py, nws3260_art.py) and of the FM TOWNS (fmtowns_input.py).
+// The keyboards of the workstations (blender/hq: hp_art.py, sgi_art.py, sun.py, ultra20/desk.py;
+// blender/hq/machines: o2/keys.py, fuel/keys_art.py, next/kbd.py, nws3260/art.py) and of the FM TOWNS (fmtowns/input.py).
 import type { Board, BoardLook } from './boardTypes';
 import { ARROWS, half, more, numbers, SIGN_ROW } from './fullPages';
 import { homeBoard, typing } from './homeBoard';
@@ -90,7 +90,7 @@ export const SUN_TYPE_7 = sun({
   bottom: [['CapsLock', 1.75], 'AltLeft', ['MetaLeft', 1.5], ['Space', 7.25], ['MetaRight', 1.5], 'ContextMenu', 'AltRight'],
 });
 
-/** The Compact 1 of the SPARCstation Voyager (blender/hq/machines/voyager_layout.py): the figures of the number pad are on the fronts of the letters. */
+/** The Compact 1 of the SPARCstation Voyager (blender/hq/machines/voyager/layout.py): the figures of the number pad are on the fronts of the letters. */
 const SIDE = 0.833;
 const narrowKeys = (ids: string[]): Row => ids.map((id) => [id, SIDE]);
 const PAD_FRONTS: [ids: string[], fronts: string][] = [

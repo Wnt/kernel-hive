@@ -1,4 +1,4 @@
-// The office printer's model (blender/hq/machines/m477.py): which of its nodes
+// The office printer's model (blender/hq/machines/m477/model.py): which of its nodes
 // move and how, and where on it one can take hold of something. Millimetres in
 // the model's own axes: x to the viewer's right, y up, z towards the viewer.
 // Every name of a node is here. One the model does not have is left out.

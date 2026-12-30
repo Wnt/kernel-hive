@@ -5,13 +5,13 @@ MEASURED  computer 13.6 x 9.6 x 10.9 in (published specification, everymac.com);
           (Museums Victoria 1223787), its height 37 mm from the owner's guide 030-0687-B, page 150.
 SCALED    side profile, front, back and top: cameras fitted to two flank photos and two photos of the
           back, front and top flattened (seller photos and video, M0001 and M0001P cases); the numbers
-          are in machines/mac128k.sources.md; badge from Commons
+          are in machines/mac128k/sources.md; badge from Commons
           "Macintosh 128K - Badge direct"; keyboard depth, bevels and key block from seller
           photos of an M0110 by the 19.05 mm key pitch.
 ESTIMATED picture area, screen recess depth, mouse flanks, the
           keyboard's lower shell, all small relief.
 
-          The back, its plugs and the cord sockets have their own source list in mac_rear.py.
+          The back, its plugs and the cord sockets have their own source list in mac128k/rear.py.
 
 The rear plate says "Macintosh" as on the first 1984 machines; later ones read "128K".
 """
@@ -20,7 +20,7 @@ import math
 
 import geo
 import keyboard as kb
-import mac_rear
+from machines.mac128k import rear as mac_rear
 import pipeline as pl
 from apple_art import TOPCUT, m0110_keys
 from parts import mark
@@ -30,7 +30,7 @@ OZ = 237.5  # centre of the screen opening, before the front leans
 RASTER = (174.0, 116.2)  # 512 x 342 square pixels
 LIP = 56.0  # lower edge of the front frame
 JACK = (88.0, 27.5)  # keyboard socket in the foot: x, z
-TUBE = (10.0, 500.0)  # middle of the glass and its radius, curved both ways: machines/mac128k.sources.md
+TUBE = (10.0, 500.0)  # middle of the glass and its radius, curved both ways: machines/mac128k/sources.md
 
 
 def materials(a):

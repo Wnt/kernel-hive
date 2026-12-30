@@ -11,7 +11,7 @@ SCALED    front, seam, louvres and badges from Commons "SGI indy front.jpg" and 
           (part 9500900) from deskthority.net "Sgi granite 101.jpg", scaled by the 19.05 mm
           key pitch; IndyCam from Commons "IndyCam (1993).jpg".
 ESTIMATED monitor depths behind the bezel (axonometric drawing), stand depth, mouse size
-          and all relief. Detail by detail: machines/indy.sources.md. The museum's keyboard has Ctrl outside and Alt inside.
+          and all relief. Detail by detail: machines/indy/sources.md. The museum's keyboard has Ctrl outside and Alt inside.
 """
 
 import math
@@ -19,7 +19,7 @@ import math
 import geo
 import pipeline as pl
 import sgi_rear
-from machines.dim8100_live import tag
+from machines.dim8100.live import tag
 from parts import connector, mark, wide
 from sgi_art import cube_paths
 
@@ -153,7 +153,7 @@ SHELL, DEPTH = 122.0, 450.0
 REAR = 274.0  # width of the back, scaled from the mains inlet in the photo of it
 OW, OH, OZ = 339.0, 252.0, 6.5  # opening and its centre above the bezel's
 RASTER = (322.0, 240.0)
-TUBE = (8.0, 1300.0, 0.0)  # middle of the glass, its radius, no curve top to bottom (Trinitron): machines/indy.sources.md
+TUBE = (8.0, 1300.0, 0.0)  # middle of the glass, its radius, no curve top to bottom (Trinitron): machines/indy/sources.md
 MZ, TILT = 73.0, -4.0  # bezel bottom above the stand's foot; back-tilt
 
 

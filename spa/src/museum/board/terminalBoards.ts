@@ -1,4 +1,4 @@
-// The keyboards of the terminals (blender/hq/machines: vt100_art.py, vt52_art.py, vip7801_art.py, ibm3033_art.py).
+// The keyboards of the terminals (blender/hq/machines: vt100/art.py, vt52/art.py, vip7801/art.py, ibm3033/art.py).
 // The hall's VT100 is an xterm; the others send the characters on their keys, for theirs stand where no PC has them.
 import type { Board } from './boardTypes';
 import { ARROWS, half, SIGN_ROW } from './fullPages';

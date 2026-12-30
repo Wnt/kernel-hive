@@ -4,7 +4,7 @@ import math
 
 import geo
 import keyboard as kb
-from machines.dim8100_live import tag
+from machines.dim8100.live import tag
 from parts import mark
 from sgi_art import TOPCUT, at101_keys
 

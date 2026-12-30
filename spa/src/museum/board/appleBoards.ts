@@ -1,4 +1,4 @@
-// The keyboards of the Apple II line (keys() in blender/hq/machines/apple2e_art.py, key_list in apple_adb_input.py).
+// The keyboards of the Apple II line (keys() in blender/hq/machines/apple2e/art.py, key_list in shared/apple_adb_input.py).
 import { homeBoard, typing } from './homeBoard';
 import { US, type KeyPrint } from './homeKeys';
 import { DIGITS, LETTER_ROWS } from './pcKeys';
