@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 PATH = Path(__file__).resolve().parent / "lint" / "private-values.py"
 _spec = importlib.util.spec_from_file_location("kh_private_values", PATH)
@@ -22,10 +27,10 @@ RESERVATIONS="02:00:00:00:00:aa=10.99.0.10 02:00:00:00:00:bb=10.99.0.11"
 """
 
 
-def log(*added: str, message: str = "Change", path: str = "a.py") -> str:
+def log(*added: str, message: str = "Change", path: str = "a.py") -> list[str]:
     lines = "\n".join(f"+{a}" for a in added)
-    head = f"\x01{'c' * 40}\n{message}\n\ndiff --git a/{path} b/{path}\n"
-    return f"{head}--- a/{path}\n+++ b/{path}\n@@ -1 +1 @@\n{lines}\n"
+    head = f"\x01{'c' * 40}\n{message}\n\x02\n\ndiff --git a/{path} b/{path}\n"
+    return f"{head}--- a/{path}\n+++ b/{path}\n@@ -1 +1 @@\n{lines}\n".splitlines(keepends=True)
 
 
 class TestPrivateValues(unittest.TestCase):
@@ -53,7 +58,7 @@ class TestPrivateValues(unittest.TestCase):
 
     def test_neighbours_and_removed_lines_are_not(self):
         text = log("198.51.100.70", "1198.51.100.7", "198.51.100.7.5", "public.example.com", "10.99.0.10", "12345")
-        self.assertEqual(lint.scan(text + "-198.51.100.7\n", self.values), [])
+        self.assertEqual(lint.scan([*text, "-198.51.100.7\n"], self.values), [])
 
     def test_the_exempt_key_is_left_out_and_every_other_value_is_still_caught(self):
         self.assertEqual(lint.EXEMPT_KEYS, {"DEBIAN22_GALLERY_PASS"})
@@ -63,6 +68,70 @@ class TestPrivateValues(unittest.TestCase):
         self.assertEqual(lint.scan(log("lighthouse"), values), [])
         for value, key in values.items():
             self.assertEqual(lint.scan(log(f"lighthouse {value}"), values), [f"{'c' * 12} a.py: the value of {key}"])
+
+    def test_a_message_that_quotes_a_diff_is_read_to_its_end(self):
+        found = lint.scan(log("x", message="Undo\ndiff --git a/b b/b\n198.51.100.7"), self.values)
+        self.assertEqual(found, [f"{'c' * 12} commit message: the value of SH_HOST_IP"])
+
+
+class TestInARepository(unittest.TestCase):
+    """The whole program in a throwaway repository, with made-up values."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root, self.server = Path(tmp.name) / "repo", Path(tmp.name) / "server"
+        for base in (self.root, self.server):
+            (base / "registry").mkdir(parents=True)
+        (self.root / "registry/local.env.example").write_text(EXAMPLE)
+        (self.root / "registry/local.env").write_text("SMALL_PASS=pebblestone\n")
+        (self.server / "registry/local.env").write_text("FULL_PASS=cobblestone\n")
+        self.git("init", "-q")
+        self.commit("start", "nothing here")
+        for name, value in (("ROOT", self.root), ("SERVER", self.server)):
+            patch = mock.patch.object(lint, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+        patch = mock.patch.object(lint.Path, "home", return_value=self.root)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def git(self, *args: str) -> None:
+        who = ["-c", "user.name=t", "-c", "user.email=t@example.com"]
+        subprocess.run(["git", *who, *args], cwd=self.root, check=True, capture_output=True)
+
+    def commit(self, message: str, text: str) -> None:
+        (self.root / "a.txt").write_text(text + "\n")
+        self.git("add", "a.txt")
+        self.git("commit", "-q", "--no-verify", "-m", message)
+
+    def run_main(self) -> tuple[int, str]:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = lint.main(["HEAD"])
+        return code, out.getvalue()
+
+    def test_every_file_counts_and_no_value_is_printed(self):
+        self.assertEqual(
+            self.run_main(), (0, "private-values: ok, 2 private value(s) from 2 file(s) are not in HEAD\n")
+        )
+        self.commit("one", "a pebblestone")
+        self.commit("two", "a Cobblestone")
+        self.commit("three", "removed again")
+        code, out = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("a.txt: the value of SMALL_PASS", out)
+        self.assertIn("a.txt: the value of FULL_PASS", out)
+        self.assertNotIn("blestone", out.lower())
+
+    def test_it_warns_without_the_server_s_file(self):
+        (self.server / "registry/local.env").unlink()
+        code, out = self.run_main()
+        self.assertEqual(code, 0)
+        self.assertIn("WARNING", out)
+        self.assertIn("only 1 value(s)", out)
+        (self.root / "registry/local.env").unlink()
+        self.assertIn("SKIPPED", self.run_main()[1])
 
 
 if __name__ == "__main__":
