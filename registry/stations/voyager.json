@@ -223,5 +223,18 @@
   "ui": "desktop",
   "notes": [
     "The disk is our own installation from Sun's CD, carried in by hand; docs/guests/voyager.md has the origin of the media and the hashes."
-  ]
+  ],
+  "retronet": {
+    "planes": [
+      "web",
+      "icq",
+      "print"
+    ],
+    "address": "10.99.0.218",
+    "addressing": "static",
+    "link": "tap voyagerrn0 on vmbr-rn",
+    "guard": "VOYAGERRN-IN",
+    "joined": "2026-12-28",
+    "doc": "docs/lab/retronet/STATION-voyager.md"
+  }
 }
