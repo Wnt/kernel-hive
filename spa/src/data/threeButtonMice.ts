@@ -42,6 +42,7 @@ const THREE_BUTTONS: ReadonlySet<string> = new Set([
   'ultra45',
   'ultra80',
   'v120',
+  'vaxstation',
   'voyager',
 ]);
 

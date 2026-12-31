@@ -435,6 +435,15 @@ const DEMO_PROGRAMS = {
     "runCommand": "fortune",
     "perCharMs": 80
   },
+  "vaxstation": {
+    "label": "Ask VMS who and what it is (click in the DECterm window first)",
+    "lines": [
+      "SHOW TIME",
+      "SHOW USERS"
+    ],
+    "runCommand": "SHOW SYSTEM",
+    "perCharMs": 90
+  },
   "vic20": {
     "label": "Type in a demo program",
     "lines": [

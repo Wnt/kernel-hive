@@ -295,6 +295,7 @@ export const OS_FAMILY: Record<string, Family> = {
   chokanji: 'pc', // 超漢字 / B-right/V (BTRON3) — menu-driven, Japanese-IME desktop; no PC chord set to profile
   newsos: 'generic', // NEWS-OS 4.1R: sxdm login + twm/xterm — no shell chord set to profile
   openvms: 'generic',
+  vaxstation: 'generic', // VMS 5.5 with DECwindows: DCL in a DECterm, no chord set to profile
   ubuntu: 'pc', // Ubuntu 4.10 live CD, GNOME 2.8 — Alt+F2 Run dialog; no shell chord set to profile
   alpine: 'linux-tty',
   // Minix 2.0.4: an 80x25 console at a root ash prompt with no pointer and no X.

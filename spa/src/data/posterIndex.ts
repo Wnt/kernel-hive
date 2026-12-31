@@ -441,6 +441,9 @@ const POSTER_INDEX = {
   "vax43bsd": {
     "hero": "/posters/vax43bsd/desktop.webp"
   },
+  "vaxstation": {
+    "hero": "/posters/vaxstation/desktop.webp"
+  },
   "vic20": {
     "hero": "/posters/vic20/desktop.webp"
   },

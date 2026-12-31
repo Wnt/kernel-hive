@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "id": "vaxstation",
+  "era_year": 1986,
+  "enabled": true,
+  "build": {
+    "rows": [
+      {
+        "order": 164,
+        "prelude": "",
+        "value": {
+          "key": "vaxstation",
+          "script": "tiles/vaxstation.sh",
+          "outputDir": "VAXstation",
+          "class": "graphical",
+          "estimated": "~3m",
+          "automation": "partial",
+          "produces": "assets/vaxstation/bin/microvax2 (SIMH's VAXstation II/GPX, tenox7's fork with two patches) and the VMS 5.5-2 kit; the saved desktop desk.sav + desk.dsk is made from the kit by hand (docs/guests/vaxstation.md); the container tree is that of perq",
+          "flags": []
+        }
+      }
+    ]
+  },
+  "operator": {
+    "labctl": {
+      "dir": "/data/vms/streamhost/stations/vaxstation",
+      "qmp": null,
+      "pointer_mode": "abs",
+      "warpd_port": null,
+      "warpd_addr": null,
+      "ssh_port": null,
+      "exec_port": null,
+      "exec_kind": null,
+      "exec_user": null,
+      "exec_key": null,
+      "console": "x11",
+      "udp_port": 54163,
+      "notes": "SIMH's microvax2 as a VAXstation II/GPX with VMS 5.5-2 and DECwindows, in an nspawn container (docs/guests/vaxstation.md): Xvfb and one window, the picture of the emulated GPX card. `labctl shot` reads the X root. mame.pid is the simulator's host pid; the daemon SIGSTOPs it when nobody watches. Reset=relaunch: a fresh copy of the disk and SIMH's RESTORE of the saved desktop, 3 s. The container tree is perq's, read-only. No exec kind: VMS answers DCL on its serial line, telnet port 2455 on the container's loopback, SYSTEM / password. XUI menus open while the button is held."
+    }
+  },
+  "render": {
+    "signalOrder": 164,
+    "stationsManifestOrder": 164,
+    "stationsManifestPrelude": "\n# vaxstation — a VAXstation II/GPX with VMS 5.5-2 and DECwindows, contained:\n# Xvfb + SIMH microvax2, which restores a saved desktop at every start.\n",
+    "bringUpGroup": 8,
+    "bindingOrder": 171,
+    "bindingPrelude": "",
+    "bindingComment": "ideal: the VAXstation II/GPX: a BA23 pedestal, a 19-inch VR290, LK201 and the round mouse",
+    "goldenOrder": 164
+  },
+  "stationDir": "vaxstation",
+  "lifecycle": "production",
+  "stream": {
+    "transport": "streamhost",
+    "udpPort": 54163,
+    "fps": 25,
+    "audio": false,
+    "touch": false,
+    "pointer": {
+      "transport": "abs",
+      "backend": "x11test",
+      "method": "x11-xtest",
+      "absolute": true,
+      "present": true,
+      "threeButton": true,
+      "device": "XTEST motion on the Xvfb root; SIMH's `set vs track` steers the VAX's relative mouse until the card's own cursor register agrees. Ten of ten positions exact against XQueryPointer on the VAX's X server.",
+      "scale": 1.0,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    "slot": 163
+  },
+  "guestDoc": "docs/guests/vaxstation.md",
+  "credentialsRef": "guest/vaxstation",
+  "runtime": {
+    "stationEnv": {
+      "SH_STATION": "vaxstation",
+      "SH_STATION_RUNTIME": "x11",
+      "SH_INPUT_BACKEND": "x11test",
+      "SH_AUDIO": "off",
+      "SH_CAPTURE": "x11",
+      "SH_X11_DISPLAY": ":163",
+      "SH_PORT": "54163",
+      "SH_FPS": "25",
+      "SH_HOST_IP": "192.0.2.10",
+      "SH_ADVERTISE_HOST": "192.0.2.10",
+      "SH_HASH_FILE": "/data/vms/streamhost/stations/vaxstation/cert_hash_b64.txt",
+      "SH_SIGNALING_JSON": "/data/vms/streamhost/stations/vaxstation/signaling.json",
+      "SH_CERT_ROTATE_DAYS": "10",
+      "SH_X11_CMD_FILE": "/data/vms/streamhost/stations/vaxstation/vaxstation_cmd"
+    },
+    "bringUpOrder": 171,
+    "x11": {
+      "display": ":163",
+      "geometry": "1024x864x24",
+      "capture": "x11",
+      "launcher": "streamhost/stations/vaxstation/x11-runtime.sh",
+      "resetMode": "relaunch",
+      "emitArgs": [
+        "--tile",
+        "vaxstation",
+        "--udp",
+        "54163",
+        "--x11",
+        "--x11-display",
+        ":163",
+        "--capture",
+        "x11",
+        "--pointer",
+        "abs",
+        "--input-backend",
+        "x11test",
+        "--audio",
+        "off",
+        "--fps",
+        "25",
+        "--x11-runtime-file",
+        "$T/vaxstation/x11-runtime.sh",
+        "--aux-file",
+        "$T/vaxstation/nspawn-inner.sh",
+        "--env-append-file",
+        "$T/vaxstation/station.env.fixture"
+      ],
+      "auxFiles": [
+        "streamhost/stations/vaxstation/nspawn-inner.sh",
+        "streamhost/stations/vaxstation/station.env.fixture"
+      ]
+    }
+  },
+  "spa": {
+    "archetypeId": "beige-tower-crt",
+    "transport": "streamhost",
+    "accentColor": "#A03A48",
+    "eraLabel": "1986 · VAXstation II/GPX — VMS with DECwindows"
+  },
+  "museum": {
+    "id": "vaxstation",
+    "displayName": "VAXstation II/GPX",
+    "year": 1986,
+    "lineage": "VAX-11/780 (1977) → MicroVAX II (1985) → VAXstation II/GPX (1986) → VAXstation 3100 (1989); VMS 5.5-2 → OpenVMS",
+    "arch": "MicroVAX 78032 at 5 MHz, 16 MB, GPX graphics with four planes: 1024x864 in 16 colours",
+    "ramMB": 16,
+    "era": "1980s",
+    "accent": "#A03A48",
+    "eraSoftware": [
+      "DECwindows Session Manager and FileView",
+      "DECterm with DCL",
+      "DECwrite, DECchart and DECpresent",
+      "DECdecision Calc",
+      "VAX Notes",
+      "LSE, the language-sensitive editor",
+      "XPool",
+      "FLIGHT"
+    ],
+    "periodBrowser": "none — the station has no network",
+    "iconicApps": [
+      "DECterm",
+      "FileView",
+      "DECwrite",
+      "XPool"
+    ],
+    "blurb": "Digital's colour workstation, with VMS, its big computers' system. Write a letter or play pool. A menu stays open only while you hold the button.",
+    "notes": "See docs/guests/vaxstation.md. It stands beside the OpenVMS of 2024. Everything is one emulator: the picture comes from the emulated GPX card."
+  },
+  "emulator": {
+    "family": "simh",
+    "version": "tenox7/simh 7a3e8e2 with scripts/build-guests/vaxstation/simh-vaxstation.patch and patches/simh-idle-after-host-stop.patch",
+    "source": "github.com/tenox7/simh (MIT-style licence), a fork of SIMH, built by scripts/build-guests/tiles/vaxstation.sh; the disk is the kit vaxstation2gpx-vms552-simh of osarchive.dmtr.ru",
+    "driver": "microvax2 (SIMH), KA630 with QDSS"
+  },
+  "ui": "desktop",
+  "network": {
+    "status": "none",
+    "note": "No network plane. The container has only a loopback; VMS has DECnet and TCP/IP installed, and SIMH could give it a tap on the retronet later."
+  },
+  "reset": {
+    "stationDir": "vaxstation",
+    "pointer": "abs",
+    "touch": false,
+    "resetMode": "relaunch",
+    "snapshot": null,
+    "mouse": "PASS 2026-12-31 — ten of ten positions exact against XQueryPointer on the VAX's X server; clicks, a held menu, window drags.",
+    "keyboard": "PASS 2026-12-31 in the station's container on labhost — `show time` typed over XTEST in the DECterm and answered, also right after a minute under SIGSTOP.",
+    "fixture": "DECwindows after login as SYSTEM: Session Manager at the top left, an empty DECterm with the keyboard focus at the lower right, FileView as an icon in the Icon Box. SIMH restores desk.sav on a fresh copy of desk.dsk, 3 s."
+  },
+  "notes": [],
+  "demoProgram": {
+    "label": "Ask VMS who and what it is (click in the DECterm window first)",
+    "lines": [
+      "SHOW TIME",
+      "SHOW USERS"
+    ],
+    "runCommand": "SHOW SYSTEM",
+    "perCharMs": 90
+  }
+}
