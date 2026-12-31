@@ -66,12 +66,12 @@ has the console's messages turned off.
 ## Idle pause
 
 The daemon stops the simulator after 60 seconds without a visitor (`SH_IDLE_PAUSE_SECS`) and lets it go on when one comes.
-After a minute stopped, typed keys and the pointer were on the screen within a second.
+After one minute stopped, and after ten, typed keys and the pointer were on the screen within a second.
 VMS notices nothing: its clock goes on from where it stopped.
 
 ## Load
 
-On labhost: 11 % of a core with the desktop at rest, 150 MB. A reset takes 3 seconds. The assets are 1.3 GB, of which the
+On labhost: 11 to 16 % of a core with the desktop at rest, about half a core in the first minute after a start; 150 MB. A reset takes 3 seconds. The assets are 1.3 GB, of which the
 disk takes 1.2; the station's copy of it shares the blocks.
 
 ## What does not work
